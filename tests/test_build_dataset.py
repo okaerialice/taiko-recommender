@@ -102,6 +102,9 @@ class TitleAndEstimateTest(unittest.TestCase):
         self.assertEqual(item["ppPerHour"], round(expected_pp * 3600.0 / max(60.0, 120 / 1.5), 1))
         self.assertEqual(item["url"], "https://osu.ppy.sh/beatmaps/123")
         self.assertIn("1000", item["note"])
+        self.assertEqual(item["od"], 5.0)
+        self.assertEqual(item["totalHits"], 400)
+        self.assertEqual(item["monoStamina"], 0.1)
         self.assertEqual(set(item.keys()), set(vd.REQUIRED_ITEM_FIELDS))
 
 
@@ -189,12 +192,16 @@ class DatasetTest(unittest.TestCase):
         broken["items"][0]["ppPerHour"] += 500
         broken["items"][1]["mods"] = ["XX"]
         broken["items"][2]["url"] = "https://example.com/"
+        broken["items"][3]["totalHits"] = 0
+        broken["items"][4]["od"] = 42
         broken["items"].append(dict(broken["items"][0]))
         problems = vd.validate_dataset(broken)
         text = "\n".join(problems)
         self.assertIn("ppPerHour", text)
         self.assertIn("unsupported values", text)
         self.assertIn(".url", text)
+        self.assertIn(".totalHits", text)
+        self.assertIn(".od", text)
         self.assertIn("duplicate", text)
 
     def test_validator_rejects_wrong_top_level_shape(self):

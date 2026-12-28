@@ -18,6 +18,7 @@ import sys
 REQUIRED_ITEM_FIELDS = (
     "id", "title", "star", "mods", "lengthSec", "gameMode",
     "passRate", "netPP", "ppPerHour", "note", "url",
+    "od", "totalHits", "monoStamina",
 )
 ALLOWED_MODS = {"NM", "HD", "HR", "DT"}
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
@@ -117,6 +118,18 @@ def validate_dataset(payload):
         url = item["url"]
         if url != f"https://osu.ppy.sh/beatmaps/{bid}":
             problems.append(f"{prefix}.url must be https://osu.ppy.sh/beatmaps/{bid}, got {url!r}")
+
+        od = item["od"]
+        if not _is_number(od) or not (0 <= od <= 10):
+            problems.append(f"{prefix}.od out of range: {od!r}")
+
+        total_hits = item["totalHits"]
+        if not isinstance(total_hits, int) or isinstance(total_hits, bool) or total_hits <= 0:
+            problems.append(f"{prefix}.totalHits invalid: {total_hits!r}")
+
+        mono = item["monoStamina"]
+        if not _is_number(mono) or not (0 <= mono <= 1):
+            problems.append(f"{prefix}.monoStamina out of range: {mono!r}")
 
         key = (bid, tuple(sorted(mods)))
         if key in seen:

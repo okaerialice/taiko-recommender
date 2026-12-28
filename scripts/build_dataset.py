@@ -305,6 +305,7 @@ def estimate(beatmap: dict, mods_label: list, mods_api: list, attributes: dict,
     if total_hits <= 0:
         total_hits = int(attributes.get("max_combo") or beatmap.get("max_combo") or 1)
     od = float(beatmap.get("accuracy", 5.0))
+    mono_stamina = float(attributes.get("mono_stamina_factor") or 0.0)
     pp = taiko_pp(
         star,
         attributes.get("rhythm_difficulty"),
@@ -312,7 +313,7 @@ def estimate(beatmap: dict, mods_label: list, mods_api: list, attributes: dict,
         mods_api,
         total_hits,
         reference_accuracy,
-        float(attributes.get("mono_stamina_factor") or 0.0),
+        mono_stamina,
     )
 
     length_sec = int(beatmap.get("hit_length") or beatmap.get("total_length") or 0)
@@ -331,6 +332,11 @@ def estimate(beatmap: dict, mods_label: list, mods_api: list, attributes: dict,
         "ppPerHour": pp_per_hour,
         "note": f"社区样本 {plays} 次游玩 · 全连 {round(reference_accuracy * 100)}% 准确率基准（估算）",
         "url": f"https://osu.ppy.sh/beatmaps/{beatmap['id']}",
+        # Inputs of taiko_pp, kept so local personal analysis can re-estimate PP
+        # at the player's own accuracy instead of the fixed reference value.
+        "od": round(od, 2),
+        "totalHits": total_hits,
+        "monoStamina": round(mono_stamina, 5),
     }
 
 
