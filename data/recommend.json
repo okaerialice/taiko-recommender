@@ -1,84 +1,3006 @@
 {
   "generatedAt": "2026-12-28",
-  "notice": "示例数据，仅供界面预览；运行 scripts/build_dataset.py 生成真实公开数据。",
+  "notice": "公开社区数据：存活率为 osu! API passcount/playcount 聚合值（全 Mod 综合，已做小样本平滑）；预计 PP 基于 osu!lazer 公开 taiko 算法按全连 97% 准确率基准估算，非个性化预测。",
   "items": [
     {
-      "id": 1000001,
-      "title": "Example A",
-      "star": 5.82,
-      "mods": ["HR"],
-      "lengthSec": 134,
+      "id": 1763478,
+      "title": "Will Stetson - Harumachi Clover (Swing Arrangement) [Dictate Edit] [Ayyri's Muzukashii]",
+      "star": 2.66,
+      "mods": [
+        "NM"
+      ],
+      "lengthSec": 30,
       "gameMode": 1,
-      "passRate": 0.91,
-      "netPP": 14.2,
-      "ppPerHour": 18.4,
-      "note": "同星段历史准确率 96.2%",
-      "url": "https://osu.ppy.sh/beatmaps/1000001"
+      "passRate": 0.22,
+      "netPP": 61.2,
+      "ppPerHour": 3670.3,
+      "note": "社区样本 229887 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1763478"
     },
     {
-      "id": 1000002,
-      "title": "Example B",
-      "star": 6.14,
-      "mods": ["NM"],
-      "lengthSec": 168,
+      "id": 1763478,
+      "title": "Will Stetson - Harumachi Clover (Swing Arrangement) [Dictate Edit] [Ayyri's Muzukashii]",
+      "star": 2.66,
+      "mods": [
+        "HD"
+      ],
+      "lengthSec": 30,
       "gameMode": 1,
-      "passRate": 0.84,
-      "netPP": 16.5,
-      "ppPerHour": 16.9,
-      "note": "同星段历史准确率 94.8%",
-      "url": "https://osu.ppy.sh/beatmaps/1000002"
+      "passRate": 0.22,
+      "netPP": 64.4,
+      "ppPerHour": 3866.9,
+      "note": "社区样本 229887 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1763478"
     },
     {
-      "id": 1000003,
-      "title": "Example C",
-      "star": 5.46,
-      "mods": ["DT"],
-      "lengthSec": 112,
+      "id": 1763478,
+      "title": "Will Stetson - Harumachi Clover (Swing Arrangement) [Dictate Edit] [Ayyri's Muzukashii]",
+      "star": 2.71,
+      "mods": [
+        "HR"
+      ],
+      "lengthSec": 30,
       "gameMode": 1,
-      "passRate": 0.76,
-      "netPP": 11.8,
-      "ppPerHour": 15.1,
-      "note": "同星段历史准确率 92.1%",
-      "url": "https://osu.ppy.sh/beatmaps/1000003"
+      "passRate": 0.22,
+      "netPP": 85.4,
+      "ppPerHour": 5122.2,
+      "note": "社区样本 229887 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1763478"
     },
     {
-      "id": 1000004,
-      "title": "Example D",
-      "star": 4.93,
-      "mods": ["HD", "HR"],
-      "lengthSec": 121,
+      "id": 1763478,
+      "title": "Will Stetson - Harumachi Clover (Swing Arrangement) [Dictate Edit] [Ayyri's Muzukashii]",
+      "star": 3.65,
+      "mods": [
+        "DT"
+      ],
+      "lengthSec": 30,
       "gameMode": 1,
-      "passRate": 0.95,
-      "netPP": 10.4,
-      "ppPerHour": 14.8,
-      "note": "同星段历史准确率 97.5%",
-      "url": "https://osu.ppy.sh/beatmaps/1000004"
+      "passRate": 0.22,
+      "netPP": 157.1,
+      "ppPerHour": 9425.5,
+      "note": "社区样本 229887 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1763478"
     },
     {
-      "id": 1000005,
-      "title": "Example E",
+      "id": 1763479,
+      "title": "Will Stetson - Harumachi Clover (Swing Arrangement) [Dictate Edit] [Ayyri's Oni]",
+      "star": 3.32,
+      "mods": [
+        "NM"
+      ],
+      "lengthSec": 30,
+      "gameMode": 1,
+      "passRate": 0.23,
+      "netPP": 98.6,
+      "ppPerHour": 5914.7,
+      "note": "社区样本 122355 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1763479"
+    },
+    {
+      "id": 1763479,
+      "title": "Will Stetson - Harumachi Clover (Swing Arrangement) [Dictate Edit] [Ayyri's Oni]",
+      "star": 3.32,
+      "mods": [
+        "HD"
+      ],
+      "lengthSec": 30,
+      "gameMode": 1,
+      "passRate": 0.23,
+      "netPP": 103.3,
+      "ppPerHour": 6198.1,
+      "note": "社区样本 122355 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1763479"
+    },
+    {
+      "id": 1763479,
+      "title": "Will Stetson - Harumachi Clover (Swing Arrangement) [Dictate Edit] [Ayyri's Oni]",
+      "star": 3.37,
+      "mods": [
+        "HR"
+      ],
+      "lengthSec": 30,
+      "gameMode": 1,
+      "passRate": 0.23,
+      "netPP": 143.5,
+      "ppPerHour": 8608.8,
+      "note": "社区样本 122355 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1763479"
+    },
+    {
+      "id": 1763479,
+      "title": "Will Stetson - Harumachi Clover (Swing Arrangement) [Dictate Edit] [Ayyri's Oni]",
+      "star": 4.61,
+      "mods": [
+        "DT"
+      ],
+      "lengthSec": 30,
+      "gameMode": 1,
+      "passRate": 0.23,
+      "netPP": 248.1,
+      "ppPerHour": 14885.3,
+      "note": "社区样本 122355 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1763479"
+    },
+    {
+      "id": 1845315,
+      "title": "dj TAKA - quaver [Ayyri's Oni]",
+      "star": 4.1,
+      "mods": [
+        "NM"
+      ],
+      "lengthSec": 59,
+      "gameMode": 1,
+      "passRate": 0.19,
+      "netPP": 154.2,
+      "ppPerHour": 9251.2,
+      "note": "社区样本 103626 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1845315"
+    },
+    {
+      "id": 1845315,
+      "title": "dj TAKA - quaver [Ayyri's Oni]",
+      "star": 4.1,
+      "mods": [
+        "HD"
+      ],
+      "lengthSec": 59,
+      "gameMode": 1,
+      "passRate": 0.19,
+      "netPP": 160.5,
+      "ppPerHour": 9631.5,
+      "note": "社区样本 103626 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1845315"
+    },
+    {
+      "id": 1845315,
+      "title": "dj TAKA - quaver [Ayyri's Oni]",
+      "star": 4.17,
+      "mods": [
+        "HR"
+      ],
+      "lengthSec": 59,
+      "gameMode": 1,
+      "passRate": 0.19,
+      "netPP": 205.7,
+      "ppPerHour": 12342.0,
+      "note": "社区样本 103626 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1845315"
+    },
+    {
+      "id": 1845315,
+      "title": "dj TAKA - quaver [Ayyri's Oni]",
+      "star": 5.74,
+      "mods": [
+        "DT"
+      ],
+      "lengthSec": 59,
+      "gameMode": 1,
+      "passRate": 0.19,
+      "netPP": 359.0,
+      "ppPerHour": 21541.0,
+      "note": "社区样本 103626 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1845315"
+    },
+    {
+      "id": 1846962,
+      "title": "dj TAKA - quaver [Ayyri's Muzukashii]",
+      "star": 3.05,
+      "mods": [
+        "NM"
+      ],
+      "lengthSec": 59,
+      "gameMode": 1,
+      "passRate": 0.22,
+      "netPP": 82.1,
+      "ppPerHour": 4923.0,
+      "note": "社区样本 187848 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1846962"
+    },
+    {
+      "id": 1846962,
+      "title": "dj TAKA - quaver [Ayyri's Muzukashii]",
+      "star": 3.05,
+      "mods": [
+        "HD"
+      ],
+      "lengthSec": 59,
+      "gameMode": 1,
+      "passRate": 0.22,
+      "netPP": 86.2,
+      "ppPerHour": 5169.8,
+      "note": "社区样本 187848 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1846962"
+    },
+    {
+      "id": 1846962,
+      "title": "dj TAKA - quaver [Ayyri's Muzukashii]",
+      "star": 3.11,
+      "mods": [
+        "HR"
+      ],
+      "lengthSec": 59,
+      "gameMode": 1,
+      "passRate": 0.22,
+      "netPP": 109.7,
+      "ppPerHour": 6584.5,
+      "note": "社区样本 187848 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1846962"
+    },
+    {
+      "id": 1846962,
+      "title": "dj TAKA - quaver [Ayyri's Muzukashii]",
+      "star": 4.17,
+      "mods": [
+        "DT"
+      ],
+      "lengthSec": 59,
+      "gameMode": 1,
+      "passRate": 0.22,
+      "netPP": 204.6,
+      "ppPerHour": 12276.1,
+      "note": "社区样本 187848 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1846962"
+    },
+    {
+      "id": 1666640,
+      "title": "Vickeblanka - Black Rover (TV Size) [Nao's Muzukashii]",
+      "star": 3.41,
+      "mods": [
+        "NM"
+      ],
+      "lengthSec": 85,
+      "gameMode": 1,
+      "passRate": 0.13,
+      "netPP": 98.6,
+      "ppPerHour": 4175.1,
+      "note": "社区样本 181602 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1666640"
+    },
+    {
+      "id": 1666640,
+      "title": "Vickeblanka - Black Rover (TV Size) [Nao's Muzukashii]",
+      "star": 3.41,
+      "mods": [
+        "HD"
+      ],
+      "lengthSec": 85,
+      "gameMode": 1,
+      "passRate": 0.13,
+      "netPP": 103.1,
+      "ppPerHour": 4364.9,
+      "note": "社区样本 181602 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1666640"
+    },
+    {
+      "id": 1666640,
+      "title": "Vickeblanka - Black Rover (TV Size) [Nao's Muzukashii]",
+      "star": 3.52,
+      "mods": [
+        "HR"
+      ],
+      "lengthSec": 85,
+      "gameMode": 1,
+      "passRate": 0.13,
+      "netPP": 124.3,
+      "ppPerHour": 5263.5,
+      "note": "社区样本 181602 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1666640"
+    },
+    {
+      "id": 1666640,
+      "title": "Vickeblanka - Black Rover (TV Size) [Nao's Muzukashii]",
+      "star": 4.76,
+      "mods": [
+        "DT"
+      ],
+      "lengthSec": 85,
+      "gameMode": 1,
+      "passRate": 0.13,
+      "netPP": 256.7,
+      "ppPerHour": 15401.1,
+      "note": "社区样本 181602 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1666640"
+    },
+    {
+      "id": 1666641,
+      "title": "Vickeblanka - Black Rover (TV Size) [Nao's Oni]",
+      "star": 4.57,
+      "mods": [
+        "NM"
+      ],
+      "lengthSec": 85,
+      "gameMode": 1,
+      "passRate": 0.18,
+      "netPP": 183.5,
+      "ppPerHour": 7771.5,
+      "note": "社区样本 106461 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1666641"
+    },
+    {
+      "id": 1666641,
+      "title": "Vickeblanka - Black Rover (TV Size) [Nao's Oni]",
+      "star": 4.57,
+      "mods": [
+        "HD"
+      ],
+      "lengthSec": 85,
+      "gameMode": 1,
+      "passRate": 0.18,
+      "netPP": 190.0,
+      "ppPerHour": 8046.8,
+      "note": "社区样本 106461 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1666641"
+    },
+    {
+      "id": 1666641,
+      "title": "Vickeblanka - Black Rover (TV Size) [Nao's Oni]",
+      "star": 4.69,
+      "mods": [
+        "HR"
+      ],
+      "lengthSec": 85,
+      "gameMode": 1,
+      "passRate": 0.18,
+      "netPP": 224.4,
+      "ppPerHour": 9502.4,
+      "note": "社区样本 106461 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1666641"
+    },
+    {
+      "id": 1666641,
+      "title": "Vickeblanka - Black Rover (TV Size) [Nao's Oni]",
       "star": 6.42,
-      "mods": ["HR", "DT"],
-      "lengthSec": 185,
+      "mods": [
+        "DT"
+      ],
+      "lengthSec": 85,
       "gameMode": 1,
-      "passRate": 0.68,
-      "netPP": 21.7,
-      "ppPerHour": 14.1,
-      "note": "同星段历史准确率 90.3%",
-      "url": "https://osu.ppy.sh/beatmaps/1000005"
+      "passRate": 0.18,
+      "netPP": 419.3,
+      "ppPerHour": 25158.4,
+      "note": "社区样本 106461 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1666641"
     },
     {
-      "id": 1000006,
-      "title": "Example F",
-      "star": 5.21,
-      "mods": ["NM"],
-      "lengthSec": 145,
+      "id": 1205930,
+      "title": "Elmo and Cookie Monster - Cookie-Butter-Choco-Cookie [Ozzy's Oni]",
+      "star": 2.81,
+      "mods": [
+        "NM"
+      ],
+      "lengthSec": 39,
       "gameMode": 1,
-      "passRate": 0.93,
-      "netPP": 12.0,
-      "ppPerHour": 13.2,
-      "note": "同星段历史准确率 96.8%",
-      "url": "https://osu.ppy.sh/beatmaps/1000006"
+      "passRate": 0.32,
+      "netPP": 67.3,
+      "ppPerHour": 4035.9,
+      "note": "社区样本 70734 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1205930"
+    },
+    {
+      "id": 1205930,
+      "title": "Elmo and Cookie Monster - Cookie-Butter-Choco-Cookie [Ozzy's Oni]",
+      "star": 2.81,
+      "mods": [
+        "HD"
+      ],
+      "lengthSec": 39,
+      "gameMode": 1,
+      "passRate": 0.32,
+      "netPP": 70.7,
+      "ppPerHour": 4244.6,
+      "note": "社区样本 70734 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1205930"
+    },
+    {
+      "id": 1205930,
+      "title": "Elmo and Cookie Monster - Cookie-Butter-Choco-Cookie [Ozzy's Oni]",
+      "star": 2.81,
+      "mods": [
+        "HR"
+      ],
+      "lengthSec": 39,
+      "gameMode": 1,
+      "passRate": 0.32,
+      "netPP": 90.6,
+      "ppPerHour": 5437.7,
+      "note": "社区样本 70734 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1205930"
+    },
+    {
+      "id": 1205930,
+      "title": "Elmo and Cookie Monster - Cookie-Butter-Choco-Cookie [Ozzy's Oni]",
+      "star": 3.78,
+      "mods": [
+        "DT"
+      ],
+      "lengthSec": 39,
+      "gameMode": 1,
+      "passRate": 0.32,
+      "netPP": 167.2,
+      "ppPerHour": 10032.3,
+      "note": "社区样本 70734 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1205930"
+    },
+    {
+      "id": 1205931,
+      "title": "Elmo and Cookie Monster - Cookie-Butter-Choco-Cookie [Ozzy's Muzukashii]",
+      "star": 2.28,
+      "mods": [
+        "NM"
+      ],
+      "lengthSec": 39,
+      "gameMode": 1,
+      "passRate": 0.43,
+      "netPP": 50.7,
+      "ppPerHour": 3040.9,
+      "note": "社区样本 129500 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1205931"
+    },
+    {
+      "id": 1205931,
+      "title": "Elmo and Cookie Monster - Cookie-Butter-Choco-Cookie [Ozzy's Muzukashii]",
+      "star": 2.28,
+      "mods": [
+        "HD"
+      ],
+      "lengthSec": 39,
+      "gameMode": 1,
+      "passRate": 0.43,
+      "netPP": 53.7,
+      "ppPerHour": 3220.4,
+      "note": "社区样本 129500 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1205931"
+    },
+    {
+      "id": 1205931,
+      "title": "Elmo and Cookie Monster - Cookie-Butter-Choco-Cookie [Ozzy's Muzukashii]",
+      "star": 2.28,
+      "mods": [
+        "HR"
+      ],
+      "lengthSec": 39,
+      "gameMode": 1,
+      "passRate": 0.43,
+      "netPP": 72.7,
+      "ppPerHour": 4360.3,
+      "note": "社区样本 129500 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1205931"
+    },
+    {
+      "id": 1205931,
+      "title": "Elmo and Cookie Monster - Cookie-Butter-Choco-Cookie [Ozzy's Muzukashii]",
+      "star": 3.01,
+      "mods": [
+        "DT"
+      ],
+      "lengthSec": 39,
+      "gameMode": 1,
+      "passRate": 0.43,
+      "netPP": 124.7,
+      "ppPerHour": 7480.7,
+      "note": "社区样本 129500 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1205931"
+    },
+    {
+      "id": 1675835,
+      "title": "Will Stetson - Despacito ft. R3 Music Box [Kin's Muzukashii]",
+      "star": 2.8,
+      "mods": [
+        "NM"
+      ],
+      "lengthSec": 46,
+      "gameMode": 1,
+      "passRate": 0.22,
+      "netPP": 70.7,
+      "ppPerHour": 4239.5,
+      "note": "社区样本 81693 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1675835"
+    },
+    {
+      "id": 1675835,
+      "title": "Will Stetson - Despacito ft. R3 Music Box [Kin's Muzukashii]",
+      "star": 2.8,
+      "mods": [
+        "HD"
+      ],
+      "lengthSec": 46,
+      "gameMode": 1,
+      "passRate": 0.22,
+      "netPP": 74.4,
+      "ppPerHour": 4463.6,
+      "note": "社区样本 81693 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1675835"
+    },
+    {
+      "id": 1675835,
+      "title": "Will Stetson - Despacito ft. R3 Music Box [Kin's Muzukashii]",
+      "star": 2.8,
+      "mods": [
+        "HR"
+      ],
+      "lengthSec": 46,
+      "gameMode": 1,
+      "passRate": 0.22,
+      "netPP": 94.9,
+      "ppPerHour": 5693.1,
+      "note": "社区样本 81693 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1675835"
+    },
+    {
+      "id": 1675835,
+      "title": "Will Stetson - Despacito ft. R3 Music Box [Kin's Muzukashii]",
+      "star": 3.87,
+      "mods": [
+        "DT"
+      ],
+      "lengthSec": 46,
+      "gameMode": 1,
+      "passRate": 0.22,
+      "netPP": 178.9,
+      "ppPerHour": 10736.8,
+      "note": "社区样本 81693 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1675835"
+    },
+    {
+      "id": 1675836,
+      "title": "Will Stetson - Despacito ft. R3 Music Box [Kin's Oni]",
+      "star": 3.41,
+      "mods": [
+        "NM"
+      ],
+      "lengthSec": 46,
+      "gameMode": 1,
+      "passRate": 0.23,
+      "netPP": 104.4,
+      "ppPerHour": 6265.5,
+      "note": "社区样本 40410 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1675836"
+    },
+    {
+      "id": 1675836,
+      "title": "Will Stetson - Despacito ft. R3 Music Box [Kin's Oni]",
+      "star": 3.41,
+      "mods": [
+        "HD"
+      ],
+      "lengthSec": 46,
+      "gameMode": 1,
+      "passRate": 0.23,
+      "netPP": 109.3,
+      "ppPerHour": 6559.7,
+      "note": "社区样本 40410 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1675836"
+    },
+    {
+      "id": 1675836,
+      "title": "Will Stetson - Despacito ft. R3 Music Box [Kin's Oni]",
+      "star": 3.41,
+      "mods": [
+        "HR"
+      ],
+      "lengthSec": 46,
+      "gameMode": 1,
+      "passRate": 0.23,
+      "netPP": 139.3,
+      "ppPerHour": 8355.4,
+      "note": "社区样本 40410 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1675836"
+    },
+    {
+      "id": 1675836,
+      "title": "Will Stetson - Despacito ft. R3 Music Box [Kin's Oni]",
+      "star": 4.7,
+      "mods": [
+        "DT"
+      ],
+      "lengthSec": 46,
+      "gameMode": 1,
+      "passRate": 0.23,
+      "netPP": 259.1,
+      "ppPerHour": 15544.8,
+      "note": "社区样本 40410 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1675836"
+    },
+    {
+      "id": 1907676,
+      "title": "Koda Kumi - Guess Who Is Back (TV Size) [Ayyri's Oni]",
+      "star": 3.85,
+      "mods": [
+        "NM"
+      ],
+      "lengthSec": 87,
+      "gameMode": 1,
+      "passRate": 0.21,
+      "netPP": 139.7,
+      "ppPerHour": 5779.6,
+      "note": "社区样本 40869 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1907676"
+    },
+    {
+      "id": 1907676,
+      "title": "Koda Kumi - Guess Who Is Back (TV Size) [Ayyri's Oni]",
+      "star": 3.85,
+      "mods": [
+        "HD"
+      ],
+      "lengthSec": 87,
+      "gameMode": 1,
+      "passRate": 0.21,
+      "netPP": 145.8,
+      "ppPerHour": 6033.6,
+      "note": "社区样本 40869 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1907676"
+    },
+    {
+      "id": 1907676,
+      "title": "Koda Kumi - Guess Who Is Back (TV Size) [Ayyri's Oni]",
+      "star": 3.92,
+      "mods": [
+        "HR"
+      ],
+      "lengthSec": 87,
+      "gameMode": 1,
+      "passRate": 0.21,
+      "netPP": 190.6,
+      "ppPerHour": 7888.1,
+      "note": "社区样本 40869 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1907676"
+    },
+    {
+      "id": 1907676,
+      "title": "Koda Kumi - Guess Who Is Back (TV Size) [Ayyri's Oni]",
+      "star": 5.34,
+      "mods": [
+        "DT"
+      ],
+      "lengthSec": 87,
+      "gameMode": 1,
+      "passRate": 0.21,
+      "netPP": 326.5,
+      "ppPerHour": 19591.9,
+      "note": "社区样本 40869 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1907676"
+    },
+    {
+      "id": 1908408,
+      "title": "Koda Kumi - Guess Who Is Back (TV Size) [Ayyri's Muzukashii]",
+      "star": 3.1,
+      "mods": [
+        "NM"
+      ],
+      "lengthSec": 87,
+      "gameMode": 1,
+      "passRate": 0.18,
+      "netPP": 86.9,
+      "ppPerHour": 3594.5,
+      "note": "社区样本 67851 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1908408"
+    },
+    {
+      "id": 1908408,
+      "title": "Koda Kumi - Guess Who Is Back (TV Size) [Ayyri's Muzukashii]",
+      "star": 3.1,
+      "mods": [
+        "HD"
+      ],
+      "lengthSec": 87,
+      "gameMode": 1,
+      "passRate": 0.18,
+      "netPP": 91.2,
+      "ppPerHour": 3774.4,
+      "note": "社区样本 67851 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1908408"
+    },
+    {
+      "id": 1908408,
+      "title": "Koda Kumi - Guess Who Is Back (TV Size) [Ayyri's Muzukashii]",
+      "star": 3.16,
+      "mods": [
+        "HR"
+      ],
+      "lengthSec": 87,
+      "gameMode": 1,
+      "passRate": 0.18,
+      "netPP": 115.4,
+      "ppPerHour": 4773.4,
+      "note": "社区样本 67851 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1908408"
+    },
+    {
+      "id": 1908408,
+      "title": "Koda Kumi - Guess Who Is Back (TV Size) [Ayyri's Muzukashii]",
+      "star": 4.26,
+      "mods": [
+        "DT"
+      ],
+      "lengthSec": 87,
+      "gameMode": 1,
+      "passRate": 0.18,
+      "netPP": 216.0,
+      "ppPerHour": 12962.4,
+      "note": "社区样本 67851 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1908408"
+    },
+    {
+      "id": 240259,
+      "title": "Linked Horizon - Guren no Yumiya (TV Size) [qoot8123's Muzukashii]",
+      "star": 2.67,
+      "mods": [
+        "NM"
+      ],
+      "lengthSec": 88,
+      "gameMode": 1,
+      "passRate": 0.17,
+      "netPP": 62.9,
+      "ppPerHour": 2575.1,
+      "note": "社区样本 554552 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/240259"
+    },
+    {
+      "id": 240259,
+      "title": "Linked Horizon - Guren no Yumiya (TV Size) [qoot8123's Muzukashii]",
+      "star": 2.67,
+      "mods": [
+        "HD"
+      ],
+      "lengthSec": 88,
+      "gameMode": 1,
+      "passRate": 0.17,
+      "netPP": 66.3,
+      "ppPerHour": 2713.3,
+      "note": "社区样本 554552 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/240259"
+    },
+    {
+      "id": 240259,
+      "title": "Linked Horizon - Guren no Yumiya (TV Size) [qoot8123's Muzukashii]",
+      "star": 2.73,
+      "mods": [
+        "HR"
+      ],
+      "lengthSec": 88,
+      "gameMode": 1,
+      "passRate": 0.17,
+      "netPP": 81.8,
+      "ppPerHour": 3348.1,
+      "note": "社区样本 554552 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/240259"
+    },
+    {
+      "id": 240259,
+      "title": "Linked Horizon - Guren no Yumiya (TV Size) [qoot8123's Muzukashii]",
+      "star": 3.72,
+      "mods": [
+        "DT"
+      ],
+      "lengthSec": 88,
+      "gameMode": 1,
+      "passRate": 0.17,
+      "netPP": 164.7,
+      "ppPerHour": 9883.9,
+      "note": "社区样本 554552 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/240259"
+    },
+    {
+      "id": 240260,
+      "title": "Linked Horizon - Guren no Yumiya (TV Size) [qoot8123's Oni]",
+      "star": 4.48,
+      "mods": [
+        "NM"
+      ],
+      "lengthSec": 88,
+      "gameMode": 1,
+      "passRate": 0.22,
+      "netPP": 178.1,
+      "ppPerHour": 7286.5,
+      "note": "社区样本 243917 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/240260"
+    },
+    {
+      "id": 240260,
+      "title": "Linked Horizon - Guren no Yumiya (TV Size) [qoot8123's Oni]",
+      "star": 4.48,
+      "mods": [
+        "HD"
+      ],
+      "lengthSec": 88,
+      "gameMode": 1,
+      "passRate": 0.22,
+      "netPP": 184.6,
+      "ppPerHour": 7550.6,
+      "note": "社区样本 243917 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/240260"
+    },
+    {
+      "id": 240260,
+      "title": "Linked Horizon - Guren no Yumiya (TV Size) [qoot8123's Oni]",
+      "star": 4.56,
+      "mods": [
+        "HR"
+      ],
+      "lengthSec": 88,
+      "gameMode": 1,
+      "passRate": 0.22,
+      "netPP": 213.8,
+      "ppPerHour": 8745.2,
+      "note": "社区样本 243917 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/240260"
+    },
+    {
+      "id": 240260,
+      "title": "Linked Horizon - Guren no Yumiya (TV Size) [qoot8123's Oni]",
+      "star": 6.26,
+      "mods": [
+        "DT"
+      ],
+      "lengthSec": 88,
+      "gameMode": 1,
+      "passRate": 0.22,
+      "netPP": 405.4,
+      "ppPerHour": 24321.6,
+      "note": "社区样本 243917 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/240260"
+    },
+    {
+      "id": 1492009,
+      "title": "Unknown Artist - Miniministop Hitoyasumi no Uta[Mokuyoubi]Gakusei no Uta [Chromstrata's Futsuu]",
+      "star": 1.43,
+      "mods": [
+        "NM"
+      ],
+      "lengthSec": 31,
+      "gameMode": 1,
+      "passRate": 0.51,
+      "netPP": 25.5,
+      "ppPerHour": 1530.1,
+      "note": "社区样本 96399 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1492009"
+    },
+    {
+      "id": 1492009,
+      "title": "Unknown Artist - Miniministop Hitoyasumi no Uta[Mokuyoubi]Gakusei no Uta [Chromstrata's Futsuu]",
+      "star": 1.43,
+      "mods": [
+        "HD"
+      ],
+      "lengthSec": 31,
+      "gameMode": 1,
+      "passRate": 0.51,
+      "netPP": 27.2,
+      "ppPerHour": 1634.6,
+      "note": "社区样本 96399 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1492009"
+    },
+    {
+      "id": 1492009,
+      "title": "Unknown Artist - Miniministop Hitoyasumi no Uta[Mokuyoubi]Gakusei no Uta [Chromstrata's Futsuu]",
+      "star": 1.43,
+      "mods": [
+        "HR"
+      ],
+      "lengthSec": 31,
+      "gameMode": 1,
+      "passRate": 0.51,
+      "netPP": 37.4,
+      "ppPerHour": 2242.7,
+      "note": "社区样本 96399 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1492009"
+    },
+    {
+      "id": 1492009,
+      "title": "Unknown Artist - Miniministop Hitoyasumi no Uta[Mokuyoubi]Gakusei no Uta [Chromstrata's Futsuu]",
+      "star": 1.88,
+      "mods": [
+        "DT"
+      ],
+      "lengthSec": 31,
+      "gameMode": 1,
+      "passRate": 0.51,
+      "netPP": 72.3,
+      "ppPerHour": 4336.6,
+      "note": "社区样本 96399 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1492009"
+    },
+    {
+      "id": 1492013,
+      "title": "Unknown Artist - Miniministop Hitoyasumi no Uta[Mokuyoubi]Gakusei no Uta [Chromstrata's Kantan]",
+      "star": 0.99,
+      "mods": [
+        "NM"
+      ],
+      "lengthSec": 31,
+      "gameMode": 1,
+      "passRate": 0.92,
+      "netPP": 16.5,
+      "ppPerHour": 993.0,
+      "note": "社区样本 123966 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1492013"
+    },
+    {
+      "id": 1492013,
+      "title": "Unknown Artist - Miniministop Hitoyasumi no Uta[Mokuyoubi]Gakusei no Uta [Chromstrata's Kantan]",
+      "star": 0.99,
+      "mods": [
+        "HD"
+      ],
+      "lengthSec": 31,
+      "gameMode": 1,
+      "passRate": 0.92,
+      "netPP": 17.7,
+      "ppPerHour": 1064.6,
+      "note": "社区样本 123966 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1492013"
+    },
+    {
+      "id": 1492013,
+      "title": "Unknown Artist - Miniministop Hitoyasumi no Uta[Mokuyoubi]Gakusei no Uta [Chromstrata's Kantan]",
+      "star": 0.99,
+      "mods": [
+        "HR"
+      ],
+      "lengthSec": 31,
+      "gameMode": 1,
+      "passRate": 0.92,
+      "netPP": 26.0,
+      "ppPerHour": 1557.1,
+      "note": "社区样本 123966 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1492013"
+    },
+    {
+      "id": 1492013,
+      "title": "Unknown Artist - Miniministop Hitoyasumi no Uta[Mokuyoubi]Gakusei no Uta [Chromstrata's Kantan]",
+      "star": 1.26,
+      "mods": [
+        "DT"
+      ],
+      "lengthSec": 31,
+      "gameMode": 1,
+      "passRate": 0.92,
+      "netPP": 52.6,
+      "ppPerHour": 3156.9,
+      "note": "社区样本 123966 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1492013"
+    },
+    {
+      "id": 1492014,
+      "title": "Unknown Artist - Miniministop Hitoyasumi no Uta[Mokuyoubi]Gakusei no Uta [Chromstrata's Muzukashii]",
+      "star": 1.85,
+      "mods": [
+        "NM"
+      ],
+      "lengthSec": 31,
+      "gameMode": 1,
+      "passRate": 0.43,
+      "netPP": 37.5,
+      "ppPerHour": 2247.8,
+      "note": "社区样本 115515 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1492014"
+    },
+    {
+      "id": 1492014,
+      "title": "Unknown Artist - Miniministop Hitoyasumi no Uta[Mokuyoubi]Gakusei no Uta [Chromstrata's Muzukashii]",
+      "star": 1.85,
+      "mods": [
+        "HD"
+      ],
+      "lengthSec": 31,
+      "gameMode": 1,
+      "passRate": 0.43,
+      "netPP": 39.9,
+      "ppPerHour": 2391.8,
+      "note": "社区样本 115515 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1492014"
+    },
+    {
+      "id": 1492014,
+      "title": "Unknown Artist - Miniministop Hitoyasumi no Uta[Mokuyoubi]Gakusei no Uta [Chromstrata's Muzukashii]",
+      "star": 1.85,
+      "mods": [
+        "HR"
+      ],
+      "lengthSec": 31,
+      "gameMode": 1,
+      "passRate": 0.43,
+      "netPP": 52.7,
+      "ppPerHour": 3161.7,
+      "note": "社区样本 115515 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1492014"
+    },
+    {
+      "id": 1492014,
+      "title": "Unknown Artist - Miniministop Hitoyasumi no Uta[Mokuyoubi]Gakusei no Uta [Chromstrata's Muzukashii]",
+      "star": 2.46,
+      "mods": [
+        "DT"
+      ],
+      "lengthSec": 31,
+      "gameMode": 1,
+      "passRate": 0.43,
+      "netPP": 97.5,
+      "ppPerHour": 5849.3,
+      "note": "社区样本 115515 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1492014"
+    },
+    {
+      "id": 1492016,
+      "title": "Unknown Artist - Miniministop Hitoyasumi no Uta[Mokuyoubi]Gakusei no Uta [Chromstrata's Oni]",
+      "star": 2.4,
+      "mods": [
+        "NM"
+      ],
+      "lengthSec": 31,
+      "gameMode": 1,
+      "passRate": 0.37,
+      "netPP": 53.0,
+      "ppPerHour": 3179.6,
+      "note": "社区样本 124929 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1492016"
+    },
+    {
+      "id": 1492016,
+      "title": "Unknown Artist - Miniministop Hitoyasumi no Uta[Mokuyoubi]Gakusei no Uta [Chromstrata's Oni]",
+      "star": 2.4,
+      "mods": [
+        "HD"
+      ],
+      "lengthSec": 31,
+      "gameMode": 1,
+      "passRate": 0.37,
+      "netPP": 56.0,
+      "ppPerHour": 3361.2,
+      "note": "社区样本 124929 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1492016"
+    },
+    {
+      "id": 1492016,
+      "title": "Unknown Artist - Miniministop Hitoyasumi no Uta[Mokuyoubi]Gakusei no Uta [Chromstrata's Oni]",
+      "star": 2.4,
+      "mods": [
+        "HR"
+      ],
+      "lengthSec": 31,
+      "gameMode": 1,
+      "passRate": 0.37,
+      "netPP": 75.0,
+      "ppPerHour": 4502.3,
+      "note": "社区样本 124929 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1492016"
+    },
+    {
+      "id": 1492016,
+      "title": "Unknown Artist - Miniministop Hitoyasumi no Uta[Mokuyoubi]Gakusei no Uta [Chromstrata's Oni]",
+      "star": 3.25,
+      "mods": [
+        "DT"
+      ],
+      "lengthSec": 31,
+      "gameMode": 1,
+      "passRate": 0.37,
+      "netPP": 134.2,
+      "ppPerHour": 8050.1,
+      "note": "社区样本 124929 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1492016"
+    },
+    {
+      "id": 557816,
+      "title": "Soleily - Renatus [Futsuu]",
+      "star": 1.95,
+      "mods": [
+        "NM"
+      ],
+      "lengthSec": 227,
+      "gameMode": 1,
+      "passRate": 0.24,
+      "netPP": 49.9,
+      "ppPerHour": 790.6,
+      "note": "社区样本 2021879 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/557816"
+    },
+    {
+      "id": 557816,
+      "title": "Soleily - Renatus [Futsuu]",
+      "star": 1.95,
+      "mods": [
+        "HD"
+      ],
+      "lengthSec": 227,
+      "gameMode": 1,
+      "passRate": 0.24,
+      "netPP": 53.1,
+      "ppPerHour": 841.9,
+      "note": "社区样本 2021879 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/557816"
+    },
+    {
+      "id": 557816,
+      "title": "Soleily - Renatus [Futsuu]",
+      "star": 2.0,
+      "mods": [
+        "HR"
+      ],
+      "lengthSec": 227,
+      "gameMode": 1,
+      "passRate": 0.24,
+      "netPP": 67.6,
+      "ppPerHour": 1072.2,
+      "note": "社区样本 2021879 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/557816"
+    },
+    {
+      "id": 557816,
+      "title": "Soleily - Renatus [Futsuu]",
+      "star": 2.64,
+      "mods": [
+        "DT"
+      ],
+      "lengthSec": 227,
+      "gameMode": 1,
+      "passRate": 0.24,
+      "netPP": 120.8,
+      "ppPerHour": 2874.8,
+      "note": "社区样本 2021879 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/557816"
+    },
+    {
+      "id": 557817,
+      "title": "Soleily - Renatus [Muzukashii]",
+      "star": 2.86,
+      "mods": [
+        "NM"
+      ],
+      "lengthSec": 227,
+      "gameMode": 1,
+      "passRate": 0.09,
+      "netPP": 85.8,
+      "ppPerHour": 1360.6,
+      "note": "社区样本 539321 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/557817"
+    },
+    {
+      "id": 557817,
+      "title": "Soleily - Renatus [Muzukashii]",
+      "star": 2.86,
+      "mods": [
+        "HD"
+      ],
+      "lengthSec": 227,
+      "gameMode": 1,
+      "passRate": 0.09,
+      "netPP": 90.5,
+      "ppPerHour": 1435.0,
+      "note": "社区样本 539321 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/557817"
+    },
+    {
+      "id": 557817,
+      "title": "Soleily - Renatus [Muzukashii]",
+      "star": 2.92,
+      "mods": [
+        "HR"
+      ],
+      "lengthSec": 227,
+      "gameMode": 1,
+      "passRate": 0.09,
+      "netPP": 115.4,
+      "ppPerHour": 1829.4,
+      "note": "社区样本 539321 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/557817"
+    },
+    {
+      "id": 557817,
+      "title": "Soleily - Renatus [Muzukashii]",
+      "star": 3.88,
+      "mods": [
+        "DT"
+      ],
+      "lengthSec": 227,
+      "gameMode": 1,
+      "passRate": 0.09,
+      "netPP": 200.8,
+      "ppPerHour": 4776.3,
+      "note": "社区样本 539321 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/557817"
+    },
+    {
+      "id": 557818,
+      "title": "Soleily - Renatus [Oni]",
+      "star": 5.78,
+      "mods": [
+        "NM"
+      ],
+      "lengthSec": 227,
+      "gameMode": 1,
+      "passRate": 0.04,
+      "netPP": 315.4,
+      "ppPerHour": 5001.8,
+      "note": "社区样本 888476 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/557818"
+    },
+    {
+      "id": 557818,
+      "title": "Soleily - Renatus [Oni]",
+      "star": 5.78,
+      "mods": [
+        "HD"
+      ],
+      "lengthSec": 227,
+      "gameMode": 1,
+      "passRate": 0.04,
+      "netPP": 325.7,
+      "ppPerHour": 5164.6,
+      "note": "社区样本 888476 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/557818"
+    },
+    {
+      "id": 557818,
+      "title": "Soleily - Renatus [Oni]",
+      "star": 5.86,
+      "mods": [
+        "HR"
+      ],
+      "lengthSec": 227,
+      "gameMode": 1,
+      "passRate": 0.04,
+      "netPP": 377.3,
+      "ppPerHour": 5983.2,
+      "note": "社区样本 888476 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/557818"
+    },
+    {
+      "id": 557818,
+      "title": "Soleily - Renatus [Oni]",
+      "star": 8.01,
+      "mods": [
+        "DT"
+      ],
+      "lengthSec": 227,
+      "gameMode": 1,
+      "passRate": 0.04,
+      "netPP": 672.1,
+      "ppPerHour": 15988.2,
+      "note": "社区样本 888476 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/557818"
+    },
+    {
+      "id": 1991391,
+      "title": "HAG - Colorful [Ayyri's Oni]",
+      "star": 3.75,
+      "mods": [
+        "NM"
+      ],
+      "lengthSec": 128,
+      "gameMode": 1,
+      "passRate": 0.21,
+      "netPP": 138.7,
+      "ppPerHour": 3902.1,
+      "note": "社区样本 32328 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1991391"
+    },
+    {
+      "id": 1991391,
+      "title": "HAG - Colorful [Ayyri's Oni]",
+      "star": 3.75,
+      "mods": [
+        "HD"
+      ],
+      "lengthSec": 128,
+      "gameMode": 1,
+      "passRate": 0.21,
+      "netPP": 145.1,
+      "ppPerHour": 4081.0,
+      "note": "社区样本 32328 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1991391"
+    },
+    {
+      "id": 1991391,
+      "title": "HAG - Colorful [Ayyri's Oni]",
+      "star": 3.82,
+      "mods": [
+        "HR"
+      ],
+      "lengthSec": 128,
+      "gameMode": 1,
+      "passRate": 0.21,
+      "netPP": 191.4,
+      "ppPerHour": 5384.3,
+      "note": "社区样本 32328 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1991391"
+    },
+    {
+      "id": 1991391,
+      "title": "HAG - Colorful [Ayyri's Oni]",
+      "star": 5.24,
+      "mods": [
+        "DT"
+      ],
+      "lengthSec": 128,
+      "gameMode": 1,
+      "passRate": 0.21,
+      "netPP": 326.8,
+      "ppPerHour": 13787.3,
+      "note": "社区样本 32328 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1991391"
+    },
+    {
+      "id": 1992345,
+      "title": "HAG - Colorful [Ayyri's Muzukashii]",
+      "star": 3.2,
+      "mods": [
+        "NM"
+      ],
+      "lengthSec": 128,
+      "gameMode": 1,
+      "passRate": 0.16,
+      "netPP": 95.8,
+      "ppPerHour": 2693.9,
+      "note": "社区样本 47484 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1992345"
+    },
+    {
+      "id": 1992345,
+      "title": "HAG - Colorful [Ayyri's Muzukashii]",
+      "star": 3.2,
+      "mods": [
+        "HD"
+      ],
+      "lengthSec": 128,
+      "gameMode": 1,
+      "passRate": 0.16,
+      "netPP": 100.5,
+      "ppPerHour": 2827.6,
+      "note": "社区样本 47484 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1992345"
+    },
+    {
+      "id": 1992345,
+      "title": "HAG - Colorful [Ayyri's Muzukashii]",
+      "star": 3.27,
+      "mods": [
+        "HR"
+      ],
+      "lengthSec": 128,
+      "gameMode": 1,
+      "passRate": 0.16,
+      "netPP": 126.1,
+      "ppPerHour": 3546.0,
+      "note": "社区样本 47484 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1992345"
+    },
+    {
+      "id": 1992345,
+      "title": "HAG - Colorful [Ayyri's Muzukashii]",
+      "star": 4.5,
+      "mods": [
+        "DT"
+      ],
+      "lengthSec": 128,
+      "gameMode": 1,
+      "passRate": 0.16,
+      "netPP": 243.5,
+      "ppPerHour": 10274.5,
+      "note": "社区样本 47484 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1992345"
+    },
+    {
+      "id": 341042,
+      "title": "Hanatan - Airman ga Taosenai (SOUND HOLIC Ver.) [m1ng's Taiko Muzukashii]",
+      "star": 3.02,
+      "mods": [
+        "NM"
+      ],
+      "lengthSec": 225,
+      "gameMode": 1,
+      "passRate": 0.13,
+      "netPP": 93.4,
+      "ppPerHour": 1494.6,
+      "note": "社区样本 215237 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/341042"
+    },
+    {
+      "id": 341042,
+      "title": "Hanatan - Airman ga Taosenai (SOUND HOLIC Ver.) [m1ng's Taiko Muzukashii]",
+      "star": 3.02,
+      "mods": [
+        "HD"
+      ],
+      "lengthSec": 225,
+      "gameMode": 1,
+      "passRate": 0.13,
+      "netPP": 98.3,
+      "ppPerHour": 1573.3,
+      "note": "社区样本 215237 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/341042"
+    },
+    {
+      "id": 341042,
+      "title": "Hanatan - Airman ga Taosenai (SOUND HOLIC Ver.) [m1ng's Taiko Muzukashii]",
+      "star": 3.08,
+      "mods": [
+        "HR"
+      ],
+      "lengthSec": 225,
+      "gameMode": 1,
+      "passRate": 0.13,
+      "netPP": 123.6,
+      "ppPerHour": 1977.9,
+      "note": "社区样本 215237 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/341042"
+    },
+    {
+      "id": 341042,
+      "title": "Hanatan - Airman ga Taosenai (SOUND HOLIC Ver.) [m1ng's Taiko Muzukashii]",
+      "star": 4.07,
+      "mods": [
+        "DT"
+      ],
+      "lengthSec": 225,
+      "gameMode": 1,
+      "passRate": 0.13,
+      "netPP": 217.1,
+      "ppPerHour": 5211.0,
+      "note": "社区样本 215237 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/341042"
+    },
+    {
+      "id": 365129,
+      "title": "Hanatan - Airman ga Taosenai (SOUND HOLIC Ver.) [aabc's Taiko Oni]",
+      "star": 4.35,
+      "mods": [
+        "NM"
+      ],
+      "lengthSec": 226,
+      "gameMode": 1,
+      "passRate": 0.19,
+      "netPP": 176.1,
+      "ppPerHour": 2804.6,
+      "note": "社区样本 114380 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/365129"
+    },
+    {
+      "id": 365129,
+      "title": "Hanatan - Airman ga Taosenai (SOUND HOLIC Ver.) [aabc's Taiko Oni]",
+      "star": 4.35,
+      "mods": [
+        "HD"
+      ],
+      "lengthSec": 226,
+      "gameMode": 1,
+      "passRate": 0.19,
+      "netPP": 182.8,
+      "ppPerHour": 2911.5,
+      "note": "社区样本 114380 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/365129"
+    },
+    {
+      "id": 365129,
+      "title": "Hanatan - Airman ga Taosenai (SOUND HOLIC Ver.) [aabc's Taiko Oni]",
+      "star": 4.71,
+      "mods": [
+        "HR"
+      ],
+      "lengthSec": 226,
+      "gameMode": 1,
+      "passRate": 0.19,
+      "netPP": 239.3,
+      "ppPerHour": 3811.5,
+      "note": "社区样本 114380 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/365129"
+    },
+    {
+      "id": 365129,
+      "title": "Hanatan - Airman ga Taosenai (SOUND HOLIC Ver.) [aabc's Taiko Oni]",
+      "star": 6.05,
+      "mods": [
+        "DT"
+      ],
+      "lengthSec": 226,
+      "gameMode": 1,
+      "passRate": 0.19,
+      "netPP": 399.8,
+      "ppPerHour": 9552.0,
+      "note": "社区样本 114380 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/365129"
+    },
+    {
+      "id": 2016123,
+      "title": "Getter Jaani - Rockefeller Street (Nightcore Mix) [AyyLazy's Muzukashii]",
+      "star": 2.56,
+      "mods": [
+        "NM"
+      ],
+      "lengthSec": 94,
+      "gameMode": 1,
+      "passRate": 0.22,
+      "netPP": 68.3,
+      "ppPerHour": 2615.4,
+      "note": "社区样本 112401 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/2016123"
+    },
+    {
+      "id": 2016123,
+      "title": "Getter Jaani - Rockefeller Street (Nightcore Mix) [AyyLazy's Muzukashii]",
+      "star": 2.56,
+      "mods": [
+        "HD"
+      ],
+      "lengthSec": 94,
+      "gameMode": 1,
+      "passRate": 0.22,
+      "netPP": 72.2,
+      "ppPerHour": 2765.5,
+      "note": "社区样本 112401 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/2016123"
+    },
+    {
+      "id": 2016123,
+      "title": "Getter Jaani - Rockefeller Street (Nightcore Mix) [AyyLazy's Muzukashii]",
+      "star": 2.59,
+      "mods": [
+        "HR"
+      ],
+      "lengthSec": 94,
+      "gameMode": 1,
+      "passRate": 0.22,
+      "netPP": 94.0,
+      "ppPerHour": 3601.5,
+      "note": "社区样本 112401 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/2016123"
+    },
+    {
+      "id": 2016123,
+      "title": "Getter Jaani - Rockefeller Street (Nightcore Mix) [AyyLazy's Muzukashii]",
+      "star": 3.61,
+      "mods": [
+        "DT"
+      ],
+      "lengthSec": 94,
+      "gameMode": 1,
+      "passRate": 0.22,
+      "netPP": 170.3,
+      "ppPerHour": 9780.6,
+      "note": "社区样本 112401 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/2016123"
+    },
+    {
+      "id": 2016124,
+      "title": "Getter Jaani - Rockefeller Street (Nightcore Mix) [AyyLazy's Oni]",
+      "star": 3.87,
+      "mods": [
+        "NM"
+      ],
+      "lengthSec": 94,
+      "gameMode": 1,
+      "passRate": 0.29,
+      "netPP": 126.6,
+      "ppPerHour": 4848.2,
+      "note": "社区样本 69552 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/2016124"
+    },
+    {
+      "id": 2016124,
+      "title": "Getter Jaani - Rockefeller Street (Nightcore Mix) [AyyLazy's Oni]",
+      "star": 3.87,
+      "mods": [
+        "HD"
+      ],
+      "lengthSec": 94,
+      "gameMode": 1,
+      "passRate": 0.29,
+      "netPP": 131.8,
+      "ppPerHour": 5046.9,
+      "note": "社区样本 69552 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/2016124"
+    },
+    {
+      "id": 2016124,
+      "title": "Getter Jaani - Rockefeller Street (Nightcore Mix) [AyyLazy's Oni]",
+      "star": 3.89,
+      "mods": [
+        "HR"
+      ],
+      "lengthSec": 94,
+      "gameMode": 1,
+      "passRate": 0.29,
+      "netPP": 155.3,
+      "ppPerHour": 5949.1,
+      "note": "社区样本 69552 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/2016124"
+    },
+    {
+      "id": 2016124,
+      "title": "Getter Jaani - Rockefeller Street (Nightcore Mix) [AyyLazy's Oni]",
+      "star": 5.28,
+      "mods": [
+        "DT"
+      ],
+      "lengthSec": 94,
+      "gameMode": 1,
+      "passRate": 0.29,
+      "netPP": 302.1,
+      "ppPerHour": 17355.0,
+      "note": "社区样本 69552 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/2016124"
+    },
+    {
+      "id": 46803,
+      "title": "Ikimono Gakari - Blue Bird (TV Size) [lepido's Taiko Futsuu]",
+      "star": 1.37,
+      "mods": [
+        "NM"
+      ],
+      "lengthSec": 84,
+      "gameMode": 1,
+      "passRate": 0.74,
+      "netPP": 26.4,
+      "ppPerHour": 1133.4,
+      "note": "社区样本 888472 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/46803"
+    },
+    {
+      "id": 46803,
+      "title": "Ikimono Gakari - Blue Bird (TV Size) [lepido's Taiko Futsuu]",
+      "star": 1.37,
+      "mods": [
+        "HD"
+      ],
+      "lengthSec": 84,
+      "gameMode": 1,
+      "passRate": 0.74,
+      "netPP": 28.3,
+      "ppPerHour": 1212.0,
+      "note": "社区样本 888472 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/46803"
+    },
+    {
+      "id": 46803,
+      "title": "Ikimono Gakari - Blue Bird (TV Size) [lepido's Taiko Futsuu]",
+      "star": 1.37,
+      "mods": [
+        "HR"
+      ],
+      "lengthSec": 84,
+      "gameMode": 1,
+      "passRate": 0.74,
+      "netPP": 35.1,
+      "ppPerHour": 1502.9,
+      "note": "社区样本 888472 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/46803"
+    },
+    {
+      "id": 46803,
+      "title": "Ikimono Gakari - Blue Bird (TV Size) [lepido's Taiko Futsuu]",
+      "star": 1.75,
+      "mods": [
+        "DT"
+      ],
+      "lengthSec": 84,
+      "gameMode": 1,
+      "passRate": 0.74,
+      "netPP": 73.3,
+      "ppPerHour": 4396.2,
+      "note": "社区样本 888472 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/46803"
+    },
+    {
+      "id": 46804,
+      "title": "Ikimono Gakari - Blue Bird (TV Size) [lepido's Taiko Muzukashii]",
+      "star": 2.19,
+      "mods": [
+        "NM"
+      ],
+      "lengthSec": 84,
+      "gameMode": 1,
+      "passRate": 0.33,
+      "netPP": 57.5,
+      "ppPerHour": 2465.1,
+      "note": "社区样本 374448 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/46804"
+    },
+    {
+      "id": 46804,
+      "title": "Ikimono Gakari - Blue Bird (TV Size) [lepido's Taiko Muzukashii]",
+      "star": 2.19,
+      "mods": [
+        "HD"
+      ],
+      "lengthSec": 84,
+      "gameMode": 1,
+      "passRate": 0.33,
+      "netPP": 61.1,
+      "ppPerHour": 2618.5,
+      "note": "社区样本 374448 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/46804"
+    },
+    {
+      "id": 46804,
+      "title": "Ikimono Gakari - Blue Bird (TV Size) [lepido's Taiko Muzukashii]",
+      "star": 2.2,
+      "mods": [
+        "HR"
+      ],
+      "lengthSec": 84,
+      "gameMode": 1,
+      "passRate": 0.33,
+      "netPP": 81.8,
+      "ppPerHour": 3503.7,
+      "note": "社区样本 374448 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/46804"
+    },
+    {
+      "id": 46804,
+      "title": "Ikimono Gakari - Blue Bird (TV Size) [lepido's Taiko Muzukashii]",
+      "star": 2.97,
+      "mods": [
+        "DT"
+      ],
+      "lengthSec": 84,
+      "gameMode": 1,
+      "passRate": 0.33,
+      "netPP": 136.9,
+      "ppPerHour": 8213.8,
+      "note": "社区样本 374448 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/46804"
+    },
+    {
+      "id": 46805,
+      "title": "Ikimono Gakari - Blue Bird (TV Size) [lepido's Taiko Oni]",
+      "star": 2.98,
+      "mods": [
+        "NM"
+      ],
+      "lengthSec": 84,
+      "gameMode": 1,
+      "passRate": 0.21,
+      "netPP": 82.9,
+      "ppPerHour": 3551.4,
+      "note": "社区样本 302550 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/46805"
+    },
+    {
+      "id": 46805,
+      "title": "Ikimono Gakari - Blue Bird (TV Size) [lepido's Taiko Oni]",
+      "star": 2.98,
+      "mods": [
+        "HD"
+      ],
+      "lengthSec": 84,
+      "gameMode": 1,
+      "passRate": 0.21,
+      "netPP": 87.2,
+      "ppPerHour": 3735.1,
+      "note": "社区样本 302550 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/46805"
+    },
+    {
+      "id": 46805,
+      "title": "Ikimono Gakari - Blue Bird (TV Size) [lepido's Taiko Oni]",
+      "star": 2.98,
+      "mods": [
+        "HR"
+      ],
+      "lengthSec": 84,
+      "gameMode": 1,
+      "passRate": 0.21,
+      "netPP": 108.7,
+      "ppPerHour": 4659.8,
+      "note": "社区样本 302550 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/46805"
+    },
+    {
+      "id": 46805,
+      "title": "Ikimono Gakari - Blue Bird (TV Size) [lepido's Taiko Oni]",
+      "star": 4.19,
+      "mods": [
+        "DT"
+      ],
+      "lengthSec": 84,
+      "gameMode": 1,
+      "passRate": 0.21,
+      "netPP": 210.9,
+      "ppPerHour": 12656.5,
+      "note": "社区样本 302550 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/46805"
+    },
+    {
+      "id": 2452376,
+      "title": "The Cab - Angel With A Shotgun (Sped Up Ver.) [Ayyri's Futsuu]",
+      "star": 1.71,
+      "mods": [
+        "NM"
+      ],
+      "lengthSec": 80,
+      "gameMode": 1,
+      "passRate": 0.36,
+      "netPP": 32.3,
+      "ppPerHour": 1453.2,
+      "note": "社区样本 61327 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/2452376"
+    },
+    {
+      "id": 2452376,
+      "title": "The Cab - Angel With A Shotgun (Sped Up Ver.) [Ayyri's Futsuu]",
+      "star": 1.71,
+      "mods": [
+        "HD"
+      ],
+      "lengthSec": 80,
+      "gameMode": 1,
+      "passRate": 0.36,
+      "netPP": 34.4,
+      "ppPerHour": 1548.1,
+      "note": "社区样本 61327 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/2452376"
+    },
+    {
+      "id": 2452376,
+      "title": "The Cab - Angel With A Shotgun (Sped Up Ver.) [Ayyri's Futsuu]",
+      "star": 1.71,
+      "mods": [
+        "HR"
+      ],
+      "lengthSec": 80,
+      "gameMode": 1,
+      "passRate": 0.36,
+      "netPP": 41.7,
+      "ppPerHour": 1874.4,
+      "note": "社区样本 61327 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/2452376"
+    },
+    {
+      "id": 2452376,
+      "title": "The Cab - Angel With A Shotgun (Sped Up Ver.) [Ayyri's Futsuu]",
+      "star": 2.34,
+      "mods": [
+        "DT"
+      ],
+      "lengthSec": 80,
+      "gameMode": 1,
+      "passRate": 0.36,
+      "netPP": 88.6,
+      "ppPerHour": 5317.8,
+      "note": "社区样本 61327 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/2452376"
+    },
+    {
+      "id": 2452377,
+      "title": "The Cab - Angel With A Shotgun (Sped Up Ver.) [Ayyri's Muzukashii]",
+      "star": 2.53,
+      "mods": [
+        "NM"
+      ],
+      "lengthSec": 80,
+      "gameMode": 1,
+      "passRate": 0.24,
+      "netPP": 56.2,
+      "ppPerHour": 2529.0,
+      "note": "社区样本 29278 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/2452377"
+    },
+    {
+      "id": 2452377,
+      "title": "The Cab - Angel With A Shotgun (Sped Up Ver.) [Ayyri's Muzukashii]",
+      "star": 2.53,
+      "mods": [
+        "HD"
+      ],
+      "lengthSec": 80,
+      "gameMode": 1,
+      "passRate": 0.24,
+      "netPP": 59.3,
+      "ppPerHour": 2668.5,
+      "note": "社区样本 29278 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/2452377"
+    },
+    {
+      "id": 2452377,
+      "title": "The Cab - Angel With A Shotgun (Sped Up Ver.) [Ayyri's Muzukashii]",
+      "star": 2.53,
+      "mods": [
+        "HR"
+      ],
+      "lengthSec": 80,
+      "gameMode": 1,
+      "passRate": 0.24,
+      "netPP": 72.5,
+      "ppPerHour": 3260.4,
+      "note": "社区样本 29278 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/2452377"
+    },
+    {
+      "id": 2452377,
+      "title": "The Cab - Angel With A Shotgun (Sped Up Ver.) [Ayyri's Muzukashii]",
+      "star": 3.47,
+      "mods": [
+        "DT"
+      ],
+      "lengthSec": 80,
+      "gameMode": 1,
+      "passRate": 0.24,
+      "netPP": 145.8,
+      "ppPerHour": 8750.5,
+      "note": "社区样本 29278 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/2452377"
+    },
+    {
+      "id": 2452378,
+      "title": "The Cab - Angel With A Shotgun (Sped Up Ver.) [Ayyri's Oni]",
+      "star": 3.03,
+      "mods": [
+        "NM"
+      ],
+      "lengthSec": 80,
+      "gameMode": 1,
+      "passRate": 0.24,
+      "netPP": 83.5,
+      "ppPerHour": 3757.1,
+      "note": "社区样本 20944 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/2452378"
+    },
+    {
+      "id": 2452378,
+      "title": "The Cab - Angel With A Shotgun (Sped Up Ver.) [Ayyri's Oni]",
+      "star": 3.03,
+      "mods": [
+        "HD"
+      ],
+      "lengthSec": 80,
+      "gameMode": 1,
+      "passRate": 0.24,
+      "netPP": 87.7,
+      "ppPerHour": 3947.9,
+      "note": "社区样本 20944 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/2452378"
+    },
+    {
+      "id": 2452378,
+      "title": "The Cab - Angel With A Shotgun (Sped Up Ver.) [Ayyri's Oni]",
+      "star": 3.03,
+      "mods": [
+        "HR"
+      ],
+      "lengthSec": 80,
+      "gameMode": 1,
+      "passRate": 0.24,
+      "netPP": 109.1,
+      "ppPerHour": 4909.4,
+      "note": "社区样本 20944 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/2452378"
+    },
+    {
+      "id": 2452378,
+      "title": "The Cab - Angel With A Shotgun (Sped Up Ver.) [Ayyri's Oni]",
+      "star": 4.24,
+      "mods": [
+        "DT"
+      ],
+      "lengthSec": 80,
+      "gameMode": 1,
+      "passRate": 0.24,
+      "netPP": 213.2,
+      "ppPerHour": 12794.6,
+      "note": "社区样本 20944 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/2452378"
+    },
+    {
+      "id": 819315,
+      "title": "Ni-Sokkususu - Blade Dance [Nardo's Muzukashii]",
+      "star": 3.3,
+      "mods": [
+        "NM"
+      ],
+      "lengthSec": 87,
+      "gameMode": 1,
+      "passRate": 0.19,
+      "netPP": 87.5,
+      "ppPerHour": 3618.7,
+      "note": "社区样本 98101 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/819315"
+    },
+    {
+      "id": 819315,
+      "title": "Ni-Sokkususu - Blade Dance [Nardo's Muzukashii]",
+      "star": 3.3,
+      "mods": [
+        "HD"
+      ],
+      "lengthSec": 87,
+      "gameMode": 1,
+      "passRate": 0.19,
+      "netPP": 91.4,
+      "ppPerHour": 3782.0,
+      "note": "社区样本 98101 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/819315"
+    },
+    {
+      "id": 819315,
+      "title": "Ni-Sokkususu - Blade Dance [Nardo's Muzukashii]",
+      "star": 3.37,
+      "mods": [
+        "HR"
+      ],
+      "lengthSec": 87,
+      "gameMode": 1,
+      "passRate": 0.19,
+      "netPP": 108.6,
+      "ppPerHour": 4492.7,
+      "note": "社区样本 98101 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/819315"
+    },
+    {
+      "id": 819315,
+      "title": "Ni-Sokkususu - Blade Dance [Nardo's Muzukashii]",
+      "star": 4.59,
+      "mods": [
+        "DT"
+      ],
+      "lengthSec": 87,
+      "gameMode": 1,
+      "passRate": 0.19,
+      "netPP": 232.9,
+      "ppPerHour": 13975.3,
+      "note": "社区样本 98101 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/819315"
+    },
+    {
+      "id": 819316,
+      "title": "Ni-Sokkususu - Blade Dance [Nardo's Oni]",
+      "star": 4.19,
+      "mods": [
+        "NM"
+      ],
+      "lengthSec": 87,
+      "gameMode": 1,
+      "passRate": 0.29,
+      "netPP": 153.2,
+      "ppPerHour": 6339.5,
+      "note": "社区样本 89243 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/819316"
+    },
+    {
+      "id": 819316,
+      "title": "Ni-Sokkususu - Blade Dance [Nardo's Oni]",
+      "star": 4.19,
+      "mods": [
+        "HD"
+      ],
+      "lengthSec": 87,
+      "gameMode": 1,
+      "passRate": 0.29,
+      "netPP": 159.1,
+      "ppPerHour": 6583.3,
+      "note": "社区样本 89243 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/819316"
+    },
+    {
+      "id": 819316,
+      "title": "Ni-Sokkususu - Blade Dance [Nardo's Oni]",
+      "star": 4.27,
+      "mods": [
+        "HR"
+      ],
+      "lengthSec": 87,
+      "gameMode": 1,
+      "passRate": 0.29,
+      "netPP": 187.6,
+      "ppPerHour": 7763.9,
+      "note": "社区样本 89243 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/819316"
+    },
+    {
+      "id": 819316,
+      "title": "Ni-Sokkususu - Blade Dance [Nardo's Oni]",
+      "star": 5.81,
+      "mods": [
+        "DT"
+      ],
+      "lengthSec": 87,
+      "gameMode": 1,
+      "passRate": 0.29,
+      "netPP": 356.9,
+      "ppPerHour": 21411.4,
+      "note": "社区样本 89243 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/819316"
+    },
+    {
+      "id": 169846,
+      "title": "Saiya - Remote Control [Tasha's Taiko Muzukashii]",
+      "star": 2.84,
+      "mods": [
+        "NM"
+      ],
+      "lengthSec": 130,
+      "gameMode": 1,
+      "passRate": 0.23,
+      "netPP": 81.5,
+      "ppPerHour": 2257.3,
+      "note": "社区样本 312039 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/169846"
+    },
+    {
+      "id": 169846,
+      "title": "Saiya - Remote Control [Tasha's Taiko Muzukashii]",
+      "star": 2.84,
+      "mods": [
+        "HD"
+      ],
+      "lengthSec": 130,
+      "gameMode": 1,
+      "passRate": 0.23,
+      "netPP": 85.9,
+      "ppPerHour": 2380.1,
+      "note": "社区样本 312039 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/169846"
+    },
+    {
+      "id": 169846,
+      "title": "Saiya - Remote Control [Tasha's Taiko Muzukashii]",
+      "star": 2.9,
+      "mods": [
+        "HR"
+      ],
+      "lengthSec": 130,
+      "gameMode": 1,
+      "passRate": 0.23,
+      "netPP": 110.3,
+      "ppPerHour": 3054.0,
+      "note": "社区样本 312039 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/169846"
+    },
+    {
+      "id": 169846,
+      "title": "Saiya - Remote Control [Tasha's Taiko Muzukashii]",
+      "star": 3.93,
+      "mods": [
+        "DT"
+      ],
+      "lengthSec": 130,
+      "gameMode": 1,
+      "passRate": 0.23,
+      "netPP": 198.2,
+      "ppPerHour": 8234.4,
+      "note": "社区样本 312039 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/169846"
+    },
+    {
+      "id": 173361,
+      "title": "Saiya - Remote Control [inaba's Taiko Oni]",
+      "star": 4.29,
+      "mods": [
+        "NM"
+      ],
+      "lengthSec": 130,
+      "gameMode": 1,
+      "passRate": 0.24,
+      "netPP": 164.5,
+      "ppPerHour": 4554.7,
+      "note": "社区样本 186328 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/173361"
+    },
+    {
+      "id": 173361,
+      "title": "Saiya - Remote Control [inaba's Taiko Oni]",
+      "star": 4.29,
+      "mods": [
+        "HD"
+      ],
+      "lengthSec": 130,
+      "gameMode": 1,
+      "passRate": 0.24,
+      "netPP": 170.7,
+      "ppPerHour": 4728.3,
+      "note": "社区样本 186328 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/173361"
+    },
+    {
+      "id": 173361,
+      "title": "Saiya - Remote Control [inaba's Taiko Oni]",
+      "star": 4.37,
+      "mods": [
+        "HR"
+      ],
+      "lengthSec": 130,
+      "gameMode": 1,
+      "passRate": 0.24,
+      "netPP": 200.7,
+      "ppPerHour": 5557.1,
+      "note": "社区样本 186328 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/173361"
+    },
+    {
+      "id": 173361,
+      "title": "Saiya - Remote Control [inaba's Taiko Oni]",
+      "star": 5.93,
+      "mods": [
+        "DT"
+      ],
+      "lengthSec": 130,
+      "gameMode": 1,
+      "passRate": 0.24,
+      "netPP": 376.0,
+      "ppPerHour": 15617.3,
+      "note": "社区样本 186328 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/173361"
+    },
+    {
+      "id": 65313,
+      "title": "Masayoshi Minoshima feat. nomico - Bad Apple!! [lepidon! - Taiko Oni]",
+      "star": 4.15,
+      "mods": [
+        "NM"
+      ],
+      "lengthSec": 209,
+      "gameMode": 1,
+      "passRate": 0.09,
+      "netPP": 159.9,
+      "ppPerHour": 2754.7,
+      "note": "社区样本 508772 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/65313"
+    },
+    {
+      "id": 65313,
+      "title": "Masayoshi Minoshima feat. nomico - Bad Apple!! [lepidon! - Taiko Oni]",
+      "star": 4.15,
+      "mods": [
+        "HD"
+      ],
+      "lengthSec": 209,
+      "gameMode": 1,
+      "passRate": 0.09,
+      "netPP": 166.3,
+      "ppPerHour": 2864.9,
+      "note": "社区样本 508772 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/65313"
+    },
+    {
+      "id": 65313,
+      "title": "Masayoshi Minoshima feat. nomico - Bad Apple!! [lepidon! - Taiko Oni]",
+      "star": 4.15,
+      "mods": [
+        "HR"
+      ],
+      "lengthSec": 209,
+      "gameMode": 1,
+      "passRate": 0.09,
+      "netPP": 190.3,
+      "ppPerHour": 3278.6,
+      "note": "社区样本 508772 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/65313"
+    },
+    {
+      "id": 65313,
+      "title": "Masayoshi Minoshima feat. nomico - Bad Apple!! [lepidon! - Taiko Oni]",
+      "star": 5.81,
+      "mods": [
+        "DT"
+      ],
+      "lengthSec": 209,
+      "gameMode": 1,
+      "passRate": 0.09,
+      "netPP": 375.9,
+      "ppPerHour": 9712.0,
+      "note": "社区样本 508772 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/65313"
+    },
+    {
+      "id": 435821,
+      "title": "yuikonnu & ayaponzu* - Super Nuko World [D.N.Angel's Muzukashii]",
+      "star": 2.95,
+      "mods": [
+        "NM"
+      ],
+      "lengthSec": 218,
+      "gameMode": 1,
+      "passRate": 0.15,
+      "netPP": 80.5,
+      "ppPerHour": 1328.8,
+      "note": "社区样本 113700 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/435821"
+    },
+    {
+      "id": 435821,
+      "title": "yuikonnu & ayaponzu* - Super Nuko World [D.N.Angel's Muzukashii]",
+      "star": 2.95,
+      "mods": [
+        "HD"
+      ],
+      "lengthSec": 218,
+      "gameMode": 1,
+      "passRate": 0.15,
+      "netPP": 84.6,
+      "ppPerHour": 1396.9,
+      "note": "社区样本 113700 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/435821"
+    },
+    {
+      "id": 435821,
+      "title": "yuikonnu & ayaponzu* - Super Nuko World [D.N.Angel's Muzukashii]",
+      "star": 3.02,
+      "mods": [
+        "HR"
+      ],
+      "lengthSec": 218,
+      "gameMode": 1,
+      "passRate": 0.15,
+      "netPP": 102.1,
+      "ppPerHour": 1685.7,
+      "note": "社区样本 113700 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/435821"
+    },
+    {
+      "id": 435821,
+      "title": "yuikonnu & ayaponzu* - Super Nuko World [D.N.Angel's Muzukashii]",
+      "star": 4.2,
+      "mods": [
+        "DT"
+      ],
+      "lengthSec": 218,
+      "gameMode": 1,
+      "passRate": 0.15,
+      "netPP": 212.9,
+      "ppPerHour": 5273.6,
+      "note": "社区样本 113700 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/435821"
+    },
+    {
+      "id": 435822,
+      "title": "yuikonnu & ayaponzu* - Super Nuko World [Yia & D.N.Angel's Oni]",
+      "star": 5.34,
+      "mods": [
+        "NM"
+      ],
+      "lengthSec": 218,
+      "gameMode": 1,
+      "passRate": 0.17,
+      "netPP": 263.6,
+      "ppPerHour": 4353.4,
+      "note": "社区样本 171008 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/435822"
+    },
+    {
+      "id": 435822,
+      "title": "yuikonnu & ayaponzu* - Super Nuko World [Yia & D.N.Angel's Oni]",
+      "star": 5.34,
+      "mods": [
+        "HD"
+      ],
+      "lengthSec": 218,
+      "gameMode": 1,
+      "passRate": 0.17,
+      "netPP": 272.2,
+      "ppPerHour": 4495.2,
+      "note": "社区样本 171008 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/435822"
+    },
+    {
+      "id": 435822,
+      "title": "yuikonnu & ayaponzu* - Super Nuko World [Yia & D.N.Angel's Oni]",
+      "star": 5.44,
+      "mods": [
+        "HR"
+      ],
+      "lengthSec": 218,
+      "gameMode": 1,
+      "passRate": 0.17,
+      "netPP": 305.1,
+      "ppPerHour": 5037.9,
+      "note": "社区样本 171008 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/435822"
+    },
+    {
+      "id": 435822,
+      "title": "yuikonnu & ayaponzu* - Super Nuko World [Yia & D.N.Angel's Oni]",
+      "star": 7.34,
+      "mods": [
+        "DT"
+      ],
+      "lengthSec": 218,
+      "gameMode": 1,
+      "passRate": 0.17,
+      "netPP": 562.8,
+      "ppPerHour": 13940.1,
+      "note": "社区样本 171008 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/435822"
+    },
+    {
+      "id": 1756837,
+      "title": "Will Stetson - Super Driver [AyyLazy's Muzukashii]",
+      "star": 3.15,
+      "mods": [
+        "NM"
+      ],
+      "lengthSec": 95,
+      "gameMode": 1,
+      "passRate": 0.11,
+      "netPP": 91.8,
+      "ppPerHour": 3478.7,
+      "note": "社区样本 31473 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1756837"
+    },
+    {
+      "id": 1756837,
+      "title": "Will Stetson - Super Driver [AyyLazy's Muzukashii]",
+      "star": 3.15,
+      "mods": [
+        "HD"
+      ],
+      "lengthSec": 95,
+      "gameMode": 1,
+      "passRate": 0.11,
+      "netPP": 96.4,
+      "ppPerHour": 3652.3,
+      "note": "社区样本 31473 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1756837"
+    },
+    {
+      "id": 1756837,
+      "title": "Will Stetson - Super Driver [AyyLazy's Muzukashii]",
+      "star": 3.24,
+      "mods": [
+        "HR"
+      ],
+      "lengthSec": 95,
+      "gameMode": 1,
+      "passRate": 0.11,
+      "netPP": 122.1,
+      "ppPerHour": 4627.7,
+      "note": "社区样本 31473 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1756837"
+    },
+    {
+      "id": 1756837,
+      "title": "Will Stetson - Super Driver [AyyLazy's Muzukashii]",
+      "star": 4.34,
+      "mods": [
+        "DT"
+      ],
+      "lengthSec": 95,
+      "gameMode": 1,
+      "passRate": 0.11,
+      "netPP": 226.8,
+      "ppPerHour": 12891.0,
+      "note": "社区样本 31473 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1756837"
+    },
+    {
+      "id": 1756838,
+      "title": "Will Stetson - Super Driver [AyyLazy's Oni]",
+      "star": 4.03,
+      "mods": [
+        "NM"
+      ],
+      "lengthSec": 95,
+      "gameMode": 1,
+      "passRate": 0.2,
+      "netPP": 155.6,
+      "ppPerHour": 5898.1,
+      "note": "社区样本 20871 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1756838"
+    },
+    {
+      "id": 1756838,
+      "title": "Will Stetson - Super Driver [AyyLazy's Oni]",
+      "star": 4.03,
+      "mods": [
+        "HD"
+      ],
+      "lengthSec": 95,
+      "gameMode": 1,
+      "passRate": 0.2,
+      "netPP": 162.3,
+      "ppPerHour": 6149.0,
+      "note": "社区样本 20871 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1756838"
+    },
+    {
+      "id": 1756838,
+      "title": "Will Stetson - Super Driver [AyyLazy's Oni]",
+      "star": 4.13,
+      "mods": [
+        "HR"
+      ],
+      "lengthSec": 95,
+      "gameMode": 1,
+      "passRate": 0.2,
+      "netPP": 210.5,
+      "ppPerHour": 7978.1,
+      "note": "社区样本 20871 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1756838"
+    },
+    {
+      "id": 1756838,
+      "title": "Will Stetson - Super Driver [AyyLazy's Oni]",
+      "star": 5.54,
+      "mods": [
+        "DT"
+      ],
+      "lengthSec": 95,
+      "gameMode": 1,
+      "passRate": 0.2,
+      "netPP": 350.2,
+      "ppPerHour": 19907.5,
+      "note": "社区样本 20871 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/1756838"
+    },
+    {
+      "id": 220928,
+      "title": "Sagara Kokoro - Hoshizora no Ima [0gre's Oni]",
+      "star": 4.57,
+      "mods": [
+        "NM"
+      ],
+      "lengthSec": 94,
+      "gameMode": 1,
+      "passRate": 0.36,
+      "netPP": 183.9,
+      "ppPerHour": 7041.3,
+      "note": "社区样本 103087 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/220928"
+    },
+    {
+      "id": 220928,
+      "title": "Sagara Kokoro - Hoshizora no Ima [0gre's Oni]",
+      "star": 4.57,
+      "mods": [
+        "HD"
+      ],
+      "lengthSec": 94,
+      "gameMode": 1,
+      "passRate": 0.36,
+      "netPP": 190.4,
+      "ppPerHour": 7290.5,
+      "note": "社区样本 103087 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/220928"
+    },
+    {
+      "id": 220928,
+      "title": "Sagara Kokoro - Hoshizora no Ima [0gre's Oni]",
+      "star": 4.65,
+      "mods": [
+        "HR"
+      ],
+      "lengthSec": 94,
+      "gameMode": 1,
+      "passRate": 0.36,
+      "netPP": 220.4,
+      "ppPerHour": 8441.8,
+      "note": "社区样本 103087 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/220928"
+    },
+    {
+      "id": 220928,
+      "title": "Sagara Kokoro - Hoshizora no Ima [0gre's Oni]",
+      "star": 6.45,
+      "mods": [
+        "DT"
+      ],
+      "lengthSec": 94,
+      "gameMode": 1,
+      "passRate": 0.36,
+      "netPP": 423.2,
+      "ppPerHour": 24312.2,
+      "note": "社区样本 103087 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/220928"
+    },
+    {
+      "id": 221408,
+      "title": "Sagara Kokoro - Hoshizora no Ima [ReySHeL's Oni]",
+      "star": 4.49,
+      "mods": [
+        "NM"
+      ],
+      "lengthSec": 94,
+      "gameMode": 1,
+      "passRate": 0.3,
+      "netPP": 177.4,
+      "ppPerHour": 6795.8,
+      "note": "社区样本 81371 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/221408"
+    },
+    {
+      "id": 221408,
+      "title": "Sagara Kokoro - Hoshizora no Ima [ReySHeL's Oni]",
+      "star": 4.49,
+      "mods": [
+        "HD"
+      ],
+      "lengthSec": 94,
+      "gameMode": 1,
+      "passRate": 0.3,
+      "netPP": 183.8,
+      "ppPerHour": 7040.6,
+      "note": "社区样本 81371 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/221408"
+    },
+    {
+      "id": 221408,
+      "title": "Sagara Kokoro - Hoshizora no Ima [ReySHeL's Oni]",
+      "star": 4.57,
+      "mods": [
+        "HR"
+      ],
+      "lengthSec": 94,
+      "gameMode": 1,
+      "passRate": 0.3,
+      "netPP": 212.9,
+      "ppPerHour": 8155.3,
+      "note": "社区样本 81371 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/221408"
+    },
+    {
+      "id": 221408,
+      "title": "Sagara Kokoro - Hoshizora no Ima [ReySHeL's Oni]",
+      "star": 6.28,
+      "mods": [
+        "DT"
+      ],
+      "lengthSec": 94,
+      "gameMode": 1,
+      "passRate": 0.3,
+      "netPP": 405.2,
+      "ppPerHour": 23277.9,
+      "note": "社区样本 81371 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/221408"
+    },
+    {
+      "id": 221949,
+      "title": "Sagara Kokoro - Hoshizora no Ima [ReySHeL's Muzu]",
+      "star": 3.24,
+      "mods": [
+        "NM"
+      ],
+      "lengthSec": 95,
+      "gameMode": 1,
+      "passRate": 0.25,
+      "netPP": 84.9,
+      "ppPerHour": 3216.5,
+      "note": "社区样本 96946 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/221949"
+    },
+    {
+      "id": 221949,
+      "title": "Sagara Kokoro - Hoshizora no Ima [ReySHeL's Muzu]",
+      "star": 3.24,
+      "mods": [
+        "HD"
+      ],
+      "lengthSec": 95,
+      "gameMode": 1,
+      "passRate": 0.25,
+      "netPP": 88.8,
+      "ppPerHour": 3364.6,
+      "note": "社区样本 96946 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/221949"
+    },
+    {
+      "id": 221949,
+      "title": "Sagara Kokoro - Hoshizora no Ima [ReySHeL's Muzu]",
+      "star": 3.3,
+      "mods": [
+        "HR"
+      ],
+      "lengthSec": 95,
+      "gameMode": 1,
+      "passRate": 0.25,
+      "netPP": 105.8,
+      "ppPerHour": 4007.6,
+      "note": "社区样本 96946 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/221949"
+    },
+    {
+      "id": 221949,
+      "title": "Sagara Kokoro - Hoshizora no Ima [ReySHeL's Muzu]",
+      "star": 4.46,
+      "mods": [
+        "DT"
+      ],
+      "lengthSec": 95,
+      "gameMode": 1,
+      "passRate": 0.25,
+      "netPP": 221.9,
+      "ppPerHour": 12611.8,
+      "note": "社区样本 96946 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/221949"
+    },
+    {
+      "id": 779319,
+      "title": "Doma Umaru [CV.Tanaka Aimi] - Kakushinteki*Metamaruphose! [Gezo's Oni]",
+      "star": 3.43,
+      "mods": [
+        "NM"
+      ],
+      "lengthSec": 88,
+      "gameMode": 1,
+      "passRate": 0.33,
+      "netPP": 116.5,
+      "ppPerHour": 4767.5,
+      "note": "社区样本 76979 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/779319"
+    },
+    {
+      "id": 779319,
+      "title": "Doma Umaru [CV.Tanaka Aimi] - Kakushinteki*Metamaruphose! [Gezo's Oni]",
+      "star": 3.43,
+      "mods": [
+        "HD"
+      ],
+      "lengthSec": 88,
+      "gameMode": 1,
+      "passRate": 0.33,
+      "netPP": 122.2,
+      "ppPerHour": 5000.8,
+      "note": "社区样本 76979 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/779319"
+    },
+    {
+      "id": 779319,
+      "title": "Doma Umaru [CV.Tanaka Aimi] - Kakushinteki*Metamaruphose! [Gezo's Oni]",
+      "star": 3.49,
+      "mods": [
+        "HR"
+      ],
+      "lengthSec": 88,
+      "gameMode": 1,
+      "passRate": 0.33,
+      "netPP": 165.9,
+      "ppPerHour": 6788.2,
+      "note": "社区样本 76979 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/779319"
+    },
+    {
+      "id": 779319,
+      "title": "Doma Umaru [CV.Tanaka Aimi] - Kakushinteki*Metamaruphose! [Gezo's Oni]",
+      "star": 4.74,
+      "mods": [
+        "DT"
+      ],
+      "lengthSec": 88,
+      "gameMode": 1,
+      "passRate": 0.33,
+      "netPP": 279.4,
+      "ppPerHour": 16766.3,
+      "note": "社区样本 76979 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/779319"
+    },
+    {
+      "id": 779320,
+      "title": "Doma Umaru [CV.Tanaka Aimi] - Kakushinteki*Metamaruphose! [Nardo's Muzukashii]",
+      "star": 2.48,
+      "mods": [
+        "NM"
+      ],
+      "lengthSec": 88,
+      "gameMode": 1,
+      "passRate": 0.24,
+      "netPP": 56.8,
+      "ppPerHour": 2324.4,
+      "note": "社区样本 169568 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/779320"
+    },
+    {
+      "id": 779320,
+      "title": "Doma Umaru [CV.Tanaka Aimi] - Kakushinteki*Metamaruphose! [Nardo's Muzukashii]",
+      "star": 2.48,
+      "mods": [
+        "HD"
+      ],
+      "lengthSec": 88,
+      "gameMode": 1,
+      "passRate": 0.24,
+      "netPP": 60.0,
+      "ppPerHour": 2455.4,
+      "note": "社区样本 169568 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/779320"
+    },
+    {
+      "id": 779320,
+      "title": "Doma Umaru [CV.Tanaka Aimi] - Kakushinteki*Metamaruphose! [Nardo's Muzukashii]",
+      "star": 2.48,
+      "mods": [
+        "HR"
+      ],
+      "lengthSec": 88,
+      "gameMode": 1,
+      "passRate": 0.24,
+      "netPP": 73.4,
+      "ppPerHour": 3002.6,
+      "note": "社区样本 169568 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/779320"
+    },
+    {
+      "id": 779320,
+      "title": "Doma Umaru [CV.Tanaka Aimi] - Kakushinteki*Metamaruphose! [Nardo's Muzukashii]",
+      "star": 3.44,
+      "mods": [
+        "DT"
+      ],
+      "lengthSec": 88,
+      "gameMode": 1,
+      "passRate": 0.24,
+      "netPP": 147.4,
+      "ppPerHour": 8844.6,
+      "note": "社区样本 169568 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/779320"
+    },
+    {
+      "id": 664472,
+      "title": "yes we cant - wh [0920's Muzukashii]",
+      "star": 2.62,
+      "mods": [
+        "NM"
+      ],
+      "lengthSec": 36,
+      "gameMode": 1,
+      "passRate": 0.35,
+      "netPP": 52.9,
+      "ppPerHour": 3171.8,
+      "note": "社区样本 147763 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/664472"
+    },
+    {
+      "id": 664472,
+      "title": "yes we cant - wh [0920's Muzukashii]",
+      "star": 2.62,
+      "mods": [
+        "HD"
+      ],
+      "lengthSec": 36,
+      "gameMode": 1,
+      "passRate": 0.35,
+      "netPP": 55.6,
+      "ppPerHour": 3336.6,
+      "note": "社区样本 147763 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/664472"
+    },
+    {
+      "id": 664472,
+      "title": "yes we cant - wh [0920's Muzukashii]",
+      "star": 2.62,
+      "mods": [
+        "HR"
+      ],
+      "lengthSec": 36,
+      "gameMode": 1,
+      "passRate": 0.35,
+      "netPP": 68.0,
+      "ppPerHour": 4082.8,
+      "note": "社区样本 147763 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/664472"
+    },
+    {
+      "id": 664472,
+      "title": "yes we cant - wh [0920's Muzukashii]",
+      "star": 3.57,
+      "mods": [
+        "DT"
+      ],
+      "lengthSec": 36,
+      "gameMode": 1,
+      "passRate": 0.35,
+      "netPP": 141.4,
+      "ppPerHour": 8484.0,
+      "note": "社区样本 147763 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/664472"
+    },
+    {
+      "id": 664473,
+      "title": "yes we cant - wh [0920's Oni]",
+      "star": 3.76,
+      "mods": [
+        "NM"
+      ],
+      "lengthSec": 36,
+      "gameMode": 1,
+      "passRate": 0.27,
+      "netPP": 113.4,
+      "ppPerHour": 6803.4,
+      "note": "社区样本 48470 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/664473"
+    },
+    {
+      "id": 664473,
+      "title": "yes we cant - wh [0920's Oni]",
+      "star": 3.76,
+      "mods": [
+        "HD"
+      ],
+      "lengthSec": 36,
+      "gameMode": 1,
+      "passRate": 0.27,
+      "netPP": 118.0,
+      "ppPerHour": 7080.6,
+      "note": "社区样本 48470 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/664473"
+    },
+    {
+      "id": 664473,
+      "title": "yes we cant - wh [0920's Oni]",
+      "star": 3.76,
+      "mods": [
+        "HR"
+      ],
+      "lengthSec": 36,
+      "gameMode": 1,
+      "passRate": 0.27,
+      "netPP": 139.2,
+      "ppPerHour": 8353.7,
+      "note": "社区样本 48470 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/664473"
+    },
+    {
+      "id": 664473,
+      "title": "yes we cant - wh [0920's Oni]",
+      "star": 5.19,
+      "mods": [
+        "DT"
+      ],
+      "lengthSec": 36,
+      "gameMode": 1,
+      "passRate": 0.27,
+      "netPP": 283.4,
+      "ppPerHour": 17001.1,
+      "note": "社区样本 48470 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/664473"
+    },
+    {
+      "id": 678445,
+      "title": "yes we cant - wh [Gezo's Inner Oni]",
+      "star": 4.44,
+      "mods": [
+        "NM"
+      ],
+      "lengthSec": 37,
+      "gameMode": 1,
+      "passRate": 0.23,
+      "netPP": 190.7,
+      "ppPerHour": 11440.8,
+      "note": "社区样本 45297 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/678445"
+    },
+    {
+      "id": 678445,
+      "title": "yes we cant - wh [Gezo's Inner Oni]",
+      "star": 4.44,
+      "mods": [
+        "HD"
+      ],
+      "lengthSec": 37,
+      "gameMode": 1,
+      "passRate": 0.23,
+      "netPP": 198.3,
+      "ppPerHour": 11896.3,
+      "note": "社区样本 45297 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/678445"
+    },
+    {
+      "id": 678445,
+      "title": "yes we cant - wh [Gezo's Inner Oni]",
+      "star": 5.05,
+      "mods": [
+        "HR"
+      ],
+      "lengthSec": 37,
+      "gameMode": 1,
+      "passRate": 0.23,
+      "netPP": 305.8,
+      "ppPerHour": 18349.1,
+      "note": "社区样本 45297 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/678445"
+    },
+    {
+      "id": 678445,
+      "title": "yes we cant - wh [Gezo's Inner Oni]",
+      "star": 6.2,
+      "mods": [
+        "DT"
+      ],
+      "lengthSec": 37,
+      "gameMode": 1,
+      "passRate": 0.23,
+      "netPP": 417.4,
+      "ppPerHour": 25042.5,
+      "note": "社区样本 45297 次游玩 · 全连 97% 准确率基准（估算）",
+      "url": "https://osu.ppy.sh/beatmaps/678445"
     }
   ]
 }
