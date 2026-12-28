@@ -10,20 +10,169 @@
   const $ = (id) => document.getElementById(id);
   const HISTORY_KEY = 'taiko-personal-history';
   const FILTER_KEY = 'taiko-personal-filter';
+  const LANG_KEY = 'taiko-personal-lang';
   const MAX_HISTORY = 5;
   const ALL_MODS = ['NM', 'HD', 'HR', 'DT', 'HD+HR', 'HD+DT', 'HR+DT', 'HD+HR+DT'];
   const MOD_SCHEMA = 8;
-  const SORT_LABELS = {
-    gainExpect: 'PP 提升潜力', gainBreak: 'PP 提升（破纪录）', ppPred: '预测 PP',
-    breakProb: '破纪录概率', passRate: '上榜概率', star: '难度星级',
+
+  const I18N = {
+    zh: {
+      navAria: '页面导航', navPool: '公开推荐池', navPersonal: '个人查询',
+      heroLede: '输入 osu! 用户名或 ID，读取你的公开 <b>Taiko Top100</b> 拟合个人准确率曲线，对候选谱面按你的预测成绩重算 PP，并估算插入 Top100 后的净提升——<b>打开就能查</b>，无需登录授权，也无需配置任何密钥。',
+      uidLabel: 'osu! 用户名或 ID', uidPlaceholder: '例如 villkiss520 或 18484921', analyzeBtn: '分析',
+      historyLabel: '历史分析账号',
+      entryHint: '直接输入 osu! 用户名或数字 ID（也支持别人的 ID），点「分析」即可。查询的是 osu! 公开资料与公开 Top100 成绩，不需要账号密码或 OAuth 授权；历史查询账号只保存在你自己浏览器的 localStorage 里。',
+      backBtn: '← 换个账号', profileHead: '账号画像', filterToggle: '过滤谱面', syncBtn: '立即同步 osu! 数据',
+      searchLabel: '搜索谱面', searchPlaceholder: '谱面名称、谱面 id、谱面作者或版本',
+      passLabel: '上榜概率', passMinAria: '最低上榜概率', passMaxAria: '最高上榜概率',
+      breakLabel: '破纪录概率', breakMinAria: '最低破纪录概率', breakMaxAria: '最高破纪录概率',
+      starLabel: '难度星级', starMinAria: '最低难度星级', starMaxAria: '最高难度星级',
+      hidePlayedLabel: '隐藏游玩过的谱面', hidePlayedHint: '按你公开 Top100 中出现的谱面判断（非 Top100 的旧成绩无法识别）',
+      onlyReachableLabel: '只看可达候选', sortLabel: '排序',
+      sortOptGainExpect: 'PP 提升潜力（期望净提升）', sortOptGainBreak: 'PP 提升（破纪录）',
+      sortOptPpPred: '预测 PP', sortOptBreakProb: '破纪录概率', sortOptPassRate: '上榜概率（通过率）', sortOptStar: '难度星级',
+      shortlistHead: '个性化推荐', thMap: '谱面', thStar: '难度', thCurPP: '目前 PP', thPredPP: '预测 PP',
+      thBreakProb: '破纪录概率', thGainBreak: 'PP 提升（破纪录）',
+      thGainBreakTitle: '已游玩：破纪录时对 Top100 的提升；未游玩：新图进入 Top100 的净提升',
+      thPassRate: '上榜概率', thPassRateTitle: '以社区通过率 passcount / playcount 近似', thPotential: 'PP 提升潜力',
+      methodSummary: '这次分析怎么算的？',
+      methodLimits: '<b>已知局限</b>：全连假设偏乐观、没有考虑 miss、近期手感与图池熟悉度；准确率是按 Top100 的粗略外推，舒适星数以上的预测可信度会明显下降。仅用于选图参考，不是真实成绩预测。',
+      methodPrivacy: '个人分析只读取 osu! 公开资料与公开 Top100，不把个人成绩写入仓库或数据库；历史查询记录只保存在你自己的浏览器里。',
+      footerLeft: '个人刷图分析 · 读取 osu! API v2 公开数据 · 免登录免配置 · <a href="index.html">查看公开推荐池</a>',
+      metaTitle: '个人分析 · 刷图推荐 osu!taiko',
+      metaDesc: '个人刷图分析：输入 osu! 用户名或 ID 即可查询，基于公开 Taiko Top100 拟合准确率，计算预测 PP、破纪录概率与 Top100 提升推荐。无需登录、无需配置密钥。',
+      sortLabels: { gainExpect: 'PP 提升潜力', gainBreak: 'PP 提升（破纪录）', ppPred: '预测 PP', breakProb: '破纪录概率', passRate: '上榜概率', star: '难度星级' },
+      sortByLabel: (name) => `按${name}排序`,
+      passReadout: (a, b) => `${a}% – ${b}%（社区通过率近似）`,
+      breakReadout: (a, b) => `${a}% – ${b}%`,
+      starReadout: (a, b) => `${a.toFixed(1)} – ${b.toFixed(1)} ★`,
+      gateDefault: 'Modded★ ≤ 舒适点 + 1.15★ 且通过率 ≥ 25%',
+      badgeChecking: '检测分析服务…', badgeLocal: '分析服务已连接 · 本地', badgeOnline: '在线分析服务已连接 · 免配置', badgeOffline: '分析服务暂未连接（点分析重试）',
+      analyzingBtn: '分析中…', syncingBtn: '同步中…',
+      historyTitle: (name) => `重新分析 ${name}`,
+      warnTitle: '外推较远或触及准确率下限：由于数据外推范围较大，本推荐结果可能不准确',
+      playsUnit: '次游玩',
+      profileLabel: 'osu!taiko profile · 公开数据',
+      profileFoot: (p) => `Top100 共 ${p.topCount} 条：普通池 ${p.plainCount} 条（中位 ${(p.plainAcc * 100).toFixed(2)}% @ ${Number(p.plainStar).toFixed(2)}★），改速池 ${p.rateCount} 条`
+        + (p.minStar != null ? `；星数 ${Number(p.minStar).toFixed(2)}–${Number(p.maxStar).toFixed(2)}★` : ''),
+      tileComfort: '舒适星数', tileComfortFoot: (cap) => `普通池中位 · 门控上限 ${cap}★`,
+      tileAcc: '普通池准确率', tileAccFoot: (n) => `Top100 中位（${n} 条）`,
+      tileBpFoot: 'Top100 PP 门槛', tileReach: '可达候选', tileReachFoot: (cap, pass) => `Modded★ ≤ ${cap}★ 且通过率 ≥ ${pass}%`,
+      tileBase: '加权 Top100 基线', tileBaseFoot: '0.95ⁿ 衰减求和',
+      emptyRow: '没有符合条件的谱面，放宽过滤条件试试。',
+      baseStar: (s) => `基础 ${s}★`, lengthLabel: (t) => `时长 ${t}`, playedTag: '已游玩',
+      predAcc: (a) => `预测准确率 ${a}%`,
+      unplayedBreakTitle: '未游玩过：没有旧纪录可破；右侧提升按新图直接进入 Top100 计算',
+      unplayedGainTitle: '未游玩：新图成绩进入 Top100 带来的净提升',
+      passProxyTitle: '社区通过率（passcount / playcount）作为上榜概率的近似',
+      summaryText: (n, total) => `共 ${n} 条（已过滤）· 总计 ${total} 条候选`,
+      resultMeta: (name, ds) => `分析 ${name} · 数据快照 ${ds.generatedAt || '—'}（${ds.mapCount || 0} 张谱面 / ${ds.itemCount || 0} 条）`,
+      footerStats: '不保存任何成绩 · 过滤条件保存在本机 localStorage',
+      gateText: (cap, pass) => `Modded★ ≤ ${cap}★（舒适点 + 1.15★） 且通过率 ≥ ${pass}%`,
+      methodDataset: (ds) => `候选数据：仓库 data/recommend.json 中的 ${ds.mapCount} 张 ranked taiko 谱面，共 ${ds.itemCount} 个「谱面 × Mod 组合」条目（数据快照 ${ds.generatedAt}），全部来自 osu! API v2 公开端点。`,
+      methodProfile: (p) => `画像拟合：osu! 公开 Top100 中普通池 ${p.plainCount} 条（中位 ${(p.plainAcc * 100).toFixed(2)}% @ ${Number(p.plainStar).toFixed(2)}★）作为舒适点；每高 1★ 扣 2.2%，Mod 惩罚可叠加（DT 扣 1.2%、HD 扣 0.8%、HR 扣 1.5%），下限 80%。`,
+      methodPp: '预测 PP：按预测准确率用 osu!lazer 公开 taiko 公式（全连假设）重算；目前 PP 取你在该谱面上现有最高成绩的 PP（含其使用的 Mod，未游玩过显示 —）。',
+      methodGate: '破纪录概率与提升列参考 AlphaOSU：已游玩的谱面用「预测 PP 高于目前 PP 的概率」正态近似破纪录概率（标准差 = 预测 PP × 15%），PP 提升（破纪录）= 破纪录时对 Top100 加权总和（0.95ⁿ）的提升；未游玩的谱面没有旧纪录（破纪录概率显示 —），提升按新图直接进入 Top100 的净变化计算；PP 提升潜力 = PP 提升 × 破纪录概率 × Pass 概率（未游玩时破纪录概率按 100% 计）。',
+      alphaStrong: '与 AlphaOSU 的口径差异（重要）',
+      alphaBody: '：AlphaOSU 的「上榜概率」是模型估计的个人通过概率（通过且进入 BP 的概率），本站用社区通过率 passRate 近似；过滤面板默认区间与持久化行为参考其 Recommend 页（搜索词不持久化）；标题旁 ⚠ 表示外推较远/触及准确率下限，结果仅供参考。过滤条件的默认值与行为可自由调整。',
+      errorHead: '无法完成分析',
+      errApiTitle: '暂时连不上分析服务（可能正在启动或过载），请稍后再点一次「分析」。',
+      errApiLink: '点此直接打开在线查询站 →', errApiPrefix: '也可以 ', errRetryLater: '请稍后重试。',
+      err400: '缺少或无效的 osu! 用户名 / ID 参数。', err404: (term) => `找不到 osu! 用户「${term}」（或该用户没有 taiko 资料）`,
+      err429: '查询太频繁了或同时使用的人数较多，请稍后再试。', err503: '分析服务暂时不可用，请稍后重试。',
+      errHint404: '请检查 osu! 用户名或 ID 是否正确（支持直接输入数字 ID，如 18484921）。',
+      errHint429: '查询频率过高或同时使用的人数较多，休息十几秒再试即可。',
+      errHint503: '分析服务暂时不可用，请稍后重试。', errHintGeneric: '请稍后重试，或切换网络后再试。',
+    },
+    en: {
+      navAria: 'Page navigation', navPool: 'Public Pool', navPersonal: 'Personal',
+      heroLede: 'Type an osu! username or user ID. We fit your accuracy curve from public <b>Taiko Top100</b> scores, recalculate PP on candidate maps and estimate your net Top100 gain — <b>instant results</b>, no login and no API keys required.',
+      uidLabel: 'osu! username or user ID', uidPlaceholder: 'e.g. villkiss520 or 18484921', analyzeBtn: 'Analyze',
+      historyLabel: 'Recent players',
+      entryHint: 'Enter any osu! username or numeric ID (yours or someone else’s) and click Analyze. Uses only public osu! profile and Top100 scores — no password or OAuth sign-in needed. Recent searches stay only in your browser’s localStorage.',
+      backBtn: '← Another player', profileHead: 'Player Profile', filterToggle: 'Filter maps', syncBtn: 'Sync osu! data now',
+      searchLabel: 'Search maps', searchPlaceholder: 'Beatmap title, ID, artist or difficulty name',
+      passLabel: 'Top100 chance', passMinAria: 'Minimum Top100 chance', passMaxAria: 'Maximum Top100 chance',
+      breakLabel: 'Break chance', breakMinAria: 'Minimum break chance', breakMaxAria: 'Maximum break chance',
+      starLabel: 'Star rating', starMinAria: 'Minimum star rating', starMaxAria: 'Maximum star rating',
+      hidePlayedLabel: 'Hide played maps', hidePlayedHint: 'Based on maps in your public Top100 (older scores outside Top100 cannot be detected)',
+      onlyReachableLabel: 'Reachable only', sortLabel: 'Sort by',
+      sortOptGainExpect: 'Potential PP gain (expected net)', sortOptGainBreak: 'PP gain (if beaten)',
+      sortOptPpPred: 'Predicted PP', sortOptBreakProb: 'Break chance', sortOptPassRate: 'Top100 chance (pass rate)', sortOptStar: 'Star rating',
+      shortlistHead: 'Personalized Picks', thMap: 'Beatmap', thStar: 'Stars', thCurPP: 'Current PP', thPredPP: 'Est. PP',
+      thBreakProb: 'Break chance', thGainBreak: 'Gain (if beaten)',
+      thGainBreakTitle: 'Played: Top100 gain when beating your score; unplayed: net gain from a new score entering Top100',
+      thPassRate: 'Top100 chance', thPassRateTitle: 'Approximated by community pass rate (passcount / playcount)', thPotential: 'Potential gain',
+      methodSummary: 'How this analysis works',
+      methodLimits: '<b>Known limitations</b>: the full-combo assumption is optimistic and ignores misses, current form and map familiarity; accuracy is a rough extrapolation from Top100 and becomes much less reliable well above your comfort star rating. Use for map-picking guidance only, not as a score prediction.',
+      methodPrivacy: 'Personal analysis only reads public osu! profile data and public Top100 scores; your scores are never written to a database or repository. Recent player names stay in your own browser.',
+      footerLeft: 'Personal PP analysis · Public osu! API v2 data · No login or setup · <a href="index.html">Public pool (中文)</a>',
+      metaTitle: 'Personal PP Analysis · osu!taiko Beatmap Picker',
+      metaDesc: 'osu!taiko personal PP analysis: enter an osu! username or ID to get predicted PP, break chance and Top100 gain recommendations from your public Top100. No login or API key needed.',
+      sortLabels: { gainExpect: 'potential gain', gainBreak: 'PP gain (if beaten)', ppPred: 'predicted PP', breakProb: 'break chance', passRate: 'Top100 chance', star: 'star rating' },
+      sortByLabel: (name) => `Sorted by ${name}`,
+      passReadout: (a, b) => `${a}% – ${b}% (community pass rate proxy)`,
+      breakReadout: (a, b) => `${a}% – ${b}%`,
+      starReadout: (a, b) => `${a.toFixed(1)} – ${b.toFixed(1)} ★`,
+      gateDefault: 'Modded★ ≤ comfort + 1.15★ and pass rate ≥ 25%',
+      badgeChecking: 'Checking service…', badgeLocal: 'API connected · local', badgeOnline: 'Online API connected · zero setup', badgeOffline: 'Service offline (click Analyze)',
+      analyzingBtn: 'Analyzing…', syncingBtn: 'Syncing…',
+      historyTitle: (name) => `Analyze ${name} again`,
+      warnTitle: 'Heavily extrapolated or at the accuracy floor: this estimate may be inaccurate',
+      playsUnit: 'plays',
+      profileLabel: 'osu!taiko profile · public data',
+      profileFoot: (p) => `Top100 (${p.topCount} scores): ${p.plainCount} non-rate (median ${(p.plainAcc * 100).toFixed(2)}% @ ${Number(p.plainStar).toFixed(2)}★), ${p.rateCount} rate-modified`
+        + (p.minStar != null ? `; star range ${Number(p.minStar).toFixed(2)}–${Number(p.maxStar).toFixed(2)}★` : ''),
+      tileComfort: 'Comfort star', tileComfortFoot: (cap) => `Non-rate median · gate cap ${cap}★`,
+      tileAcc: 'Non-rate accuracy', tileAccFoot: (n) => `Top100 median (${n} scores)`,
+      tileBpFoot: 'Top100 PP thresholds', tileReach: 'Reachable maps', tileReachFoot: (cap, pass) => `Modded★ ≤ ${cap}★ and pass rate ≥ ${pass}%`,
+      tileBase: 'Weighted Top100 base', tileBaseFoot: '0.95ⁿ decayed sum',
+      emptyRow: 'No maps match these filters. Try widening your filter ranges.',
+      baseStar: (s) => `Base ${s}★`, lengthLabel: (t) => `Length ${t}`, playedTag: 'Played',
+      predAcc: (a) => `Est. accuracy ${a}%`,
+      unplayedBreakTitle: 'Unplayed: no personal score to beat; gain on the right is for a new score entering Top100',
+      unplayedGainTitle: 'Unplayed: net Top100 PP gain from a new score',
+      passProxyTitle: 'Community pass rate (passcount / playcount) used as a proxy for Top100 chance',
+      summaryText: (n, total) => `${n} shown (filtered) · ${total} total candidates`,
+      resultMeta: (name, ds) => `Analyzing ${name} · dataset ${ds.generatedAt || '—'} (${ds.mapCount || 0} beatmaps / ${ds.itemCount || 0} entries)`,
+      footerStats: 'Scores are not stored · filters saved in browser localStorage',
+      gateText: (cap, pass) => `Modded★ ≤ ${cap}★ (comfort + 1.15★) and pass rate ≥ ${pass}%`,
+      methodDataset: (ds) => `Candidate pool: ${ds.mapCount} ranked taiko beatmaps and ${ds.itemCount} beatmap × mod combinations from data/recommend.json (snapshot ${ds.generatedAt}), all from public osu! API v2 endpoints.`,
+      methodProfile: (p) => `Profile fit: comfort point is the median of your ${p.plainCount} non-rate Top100 plays (${(p.plainAcc * 100).toFixed(2)}% @ ${Number(p.plainStar).toFixed(2)}★); -2.2% accuracy per extra ★ above it, plus stacking mod penalties (DT 1.2%, HD 0.8%, HR 1.5%), clamped at an 80% floor.`,
+      methodPp: 'Predicted PP: recalculated with the public osu!lazer taiko formula (full combo) at the predicted accuracy; Current PP is your best existing score PP on that map (with its mods, — if unplayed).',
+      methodGate: 'Break chance and gain columns follow AlphaOSU conventions: for played maps, Break chance approximates P(predicted PP > current PP) with a normal distribution (std = 15% of predicted PP), and Gain (if beaten) is the change in weighted Top100 sum (0.95ⁿ) when replacing the old score. Unplayed maps have no record to break (—), so their gain is the net change of inserting a new score into Top100. Potential gain = gain × break chance × pass chance (break chance treated as 100% for unplayed maps).',
+      alphaStrong: 'Difference from AlphaOSU (important)',
+      alphaBody: ': AlphaOSU\'s "BP chance" models personal pass-and-into-BP probability, whereas this site uses the community pass rate (passRate) as a proxy. Filter ranges and persistence follow AlphaOSU\'s Recommend page (search queries are not persisted). ⚠ next to a title means heavy extrapolation or hitting the accuracy floor — treat results as a guide only.',
+      errorHead: 'Analysis failed',
+      errApiTitle: 'Cannot reach the analysis service right now (it may be starting or busy). Please click Analyze again shortly.',
+      errApiLink: 'Open the online query site directly →', errApiPrefix: 'Or ', errRetryLater: 'Please try again later.',
+      err400: 'Missing or invalid osu! username / ID parameter.', err404: (term) => `Player “${term}” was not found (or has no osu!taiko profile).`,
+      err429: 'Too many requests right now, or the server is busy. Please try again shortly.', err503: 'The analysis service is temporarily unavailable. Please try again later.',
+      errHint404: 'Check the spelling of the osu! username or numeric ID (you can type a user ID directly, e.g. 18484921).',
+      errHint429: 'Queries are rate-limited per minute to protect the shared osu! API quota. Waiting ~15 seconds usually helps.',
+      errHint503: 'The analysis service could not complete your request right now. Please retry in a moment.', errHintGeneric: 'Please try again in a moment or check your network connection.',
+    },
   };
 
+  function t() { return I18N[state.lang] || I18N.zh; }
+
+  function resolveInitialLang() {
+    try {
+      const q = new URLSearchParams(location.search).get('lang');
+      if (q === 'en' || q === 'zh') return q;
+      const saved = localStorage.getItem(LANG_KEY);
+      if (saved === 'en' || saved === 'zh') return saved;
+    } catch (e) { /* storage unavailable */ }
+    return 'zh';
+  }
+
   const state = {
+    lang: resolveInitialLang(),
     data: null,
     busy: false,
     term: '',
     apiBase: null, // null = not checked yet; '' = same-origin; URL = hosted API
-    apiLabel: '在线',
+    apiStatus: 'checking', // 'checking' | 'local' | 'online' | 'offline'
     f: {
       search: '', passMin: 20, passMax: 100, breakMin: 20, breakMax: 100,
       starMin: 0, starMax: 12, hidePlayed: false, onlyReachable: true,
@@ -120,7 +269,7 @@
       b.type = 'button';
       b.className = 'chip';
       b.textContent = name;
-      b.title = `重新分析 ${name}`;
+      b.title = t().historyTitle(name);
       b.onclick = () => {
         $('uid-input').value = name;
         analyze(name);
@@ -173,30 +322,46 @@
     const panel = $('error-panel');
     panel.classList.remove('hidden');
     const msg = err && err.message ? err.message : String(err);
+    const L = t();
     const onlineBase = String(window.TAIKO_PUBLIC_API || '').replace(/\/+$/, '');
     if (msg === 'API_UNAVAILABLE') {
-      $('error-text').textContent = '暂时连不上分析服务（可能正在启动或过载），请稍后再点一次「分析」。';
+      $('error-text').textContent = L.errApiTitle;
       if (onlineBase) {
         const link = document.createElement('a');
-        link.href = onlineBase + '/';
+        const qs = [];
+        if (state.lang === 'en') qs.push('lang=en');
+        const code = String(window.TAIKO_PUBLIC_SHARECODE || '').trim();
+        if (code) qs.push('sharecode=' + encodeURIComponent(code));
+        link.href = onlineBase + '/' + (qs.length ? '?' + qs.join('&') : '');
         link.target = '_blank';
         link.rel = 'noopener';
-        link.textContent = '点此直接打开在线查询站 →';
-        $('error-hint').textContent = '也可以 ';
+        link.textContent = L.errApiLink;
+        $('error-hint').textContent = L.errApiPrefix;
         $('error-hint').appendChild(link);
       } else {
-        $('error-hint').textContent = '请稍后重试。';
+        $('error-hint').textContent = L.errRetryLater;
       }
     } else {
-      $('error-text').textContent = msg;
-      if (err && err.status === 404) {
-        $('error-hint').textContent = '请检查 osu! 用户名或 ID 是否正确（支持直接输入数字 ID，如 18484921）。';
-      } else if (err && err.status === 429) {
-        $('error-hint').textContent = '查询频率过高或同时使用的人数较多，休息十几秒再试即可。';
-      } else if (err && err.status === 503) {
-        $('error-hint').textContent = '分析服务暂时不可用，请稍后重试。';
+      const status = err && err.status;
+      if (status === 400) {
+        $('error-text').textContent = L.err400;
+      } else if (status === 404) {
+        $('error-text').textContent = L.err404(state.querying || $('uid-input').value.trim());
+      } else if (status === 429) {
+        $('error-text').textContent = L.err429;
+      } else if (status === 503) {
+        $('error-text').textContent = L.err503;
       } else {
-        $('error-hint').textContent = '';
+        $('error-text').textContent = msg;
+      }
+      if (status === 404) {
+        $('error-hint').textContent = L.errHint404;
+      } else if (status === 429) {
+        $('error-hint').textContent = L.errHint429;
+      } else if (status === 503) {
+        $('error-hint').textContent = L.errHint503;
+      } else {
+        $('error-hint').textContent = L.errHintGeneric;
       }
     }
     if (!options.keepResult) showEntry();
@@ -249,6 +414,7 @@
   }
 
   function renderProfile(profile) {
+    const L = t();
     const box = $('profile-bento');
     box.innerHTML = '';
 
@@ -256,34 +422,33 @@
     featured.className = 'panel featured';
     const label = document.createElement('small');
     label.className = 'tile-label';
-    label.textContent = 'osu!taiko profile · 公开数据';
+    label.textContent = L.profileLabel;
     const name = document.createElement('div');
     name.className = 'profile-name';
     name.textContent = profile.username || '—';
     const note = document.createElement('p');
     note.className = 'featured-note';
     note.textContent = `#${fmtInt(profile.globalRank)} · ${Number(profile.pp).toFixed(2)} PP · `
-      + `${Number(profile.accuracy).toFixed(2)}% · ${fmtInt(profile.playCount)} 次游玩`
+      + `${Number(profile.accuracy).toFixed(2)}% · ${fmtInt(profile.playCount)} ${L.playsUnit}`
       + (profile.country ? ` · ${profile.country}` : '');
     const foot = document.createElement('span');
     foot.className = 'tile-foot';
-    foot.textContent = `Top100 共 ${profile.topCount} 条：普通池 ${profile.plainCount} 条`
-      + `（中位 ${(profile.plainAcc * 100).toFixed(2)}% @ ${Number(profile.plainStar).toFixed(2)}★），改速池 ${profile.rateCount} 条`
-      + (profile.minStar != null ? `；星数 ${Number(profile.minStar).toFixed(2)}–${Number(profile.maxStar).toFixed(2)}★` : '');
+    foot.textContent = L.profileFoot(profile);
     featured.append(label, name, note, foot);
     box.appendChild(featured);
 
     box.append(
-      tile('舒适星数', `${Number(profile.plainStar).toFixed(2)}★`, `普通池中位 · 门控上限 ${Number(profile.starCap).toFixed(2)}★`),
-      tile('普通池准确率', `${(profile.plainAcc * 100).toFixed(2)}%`, `Top100 中位（${profile.plainCount} 条）`),
-      tile('BP1 / BP100', `${profile.top1Pp != null ? Number(profile.top1Pp).toFixed(1) : '—'} / ${profile.bp100Pp != null ? Number(profile.bp100Pp).toFixed(1) : '—'}`, 'Top100 PP 门槛'),
-      tile('可达候选', `${profile.reachableCount} / ${profile.candidateCount}`,
-        `Modded★ ≤ ${Number(profile.starCap).toFixed(2)}★ 且通过率 ≥ ${Math.round(Number(profile.minPassRate) * 100)}%`, 'tile-b'),
-      tile('加权 Top100 基线', `${Math.round(Number(profile.baseWeightedPp))}`, '0.95ⁿ 衰减求和'),
+      tile(L.tileComfort, `${Number(profile.plainStar).toFixed(2)}★`, L.tileComfortFoot(Number(profile.starCap).toFixed(2))),
+      tile(L.tileAcc, `${(profile.plainAcc * 100).toFixed(2)}%`, L.tileAccFoot(profile.plainCount)),
+      tile('BP1 / BP100', `${profile.top1Pp != null ? Number(profile.top1Pp).toFixed(1) : '—'} / ${profile.bp100Pp != null ? Number(profile.bp100Pp).toFixed(1) : '—'}`, L.tileBpFoot),
+      tile(L.tileReach, `${profile.reachableCount} / ${profile.candidateCount}`,
+        L.tileReachFoot(Number(profile.starCap).toFixed(2), Math.round(Number(profile.minPassRate) * 100)), 'tile-b'),
+      tile(L.tileBase, `${Math.round(Number(profile.baseWeightedPp))}`, L.tileBaseFoot),
     );
   }
 
   function renderRows(rows) {
+    const L = t();
     const box = $('rows');
     box.innerHTML = '';
     if (!rows.length) {
@@ -291,7 +456,7 @@
       tr.className = 'empty-row';
       const td = document.createElement('td');
       td.colSpan = 10;
-      td.textContent = '没有符合条件的谱面，放宽过滤条件试试。';
+      td.textContent = L.emptyRow;
       tr.appendChild(td);
       box.appendChild(tr);
       return;
@@ -319,16 +484,16 @@
       link.textContent = r.title || `Beatmap ${r.id}`;
       mapWrap.appendChild(link);
       if (!r.accurate) {
-        mapWrap.appendChild(warnIcon('外推较远或触及准确率下限：由于数据外推范围较大，本推荐结果可能不准确'));
+        mapWrap.appendChild(warnIcon(L.warnTitle));
       }
       const sub = document.createElement('span');
       sub.className = 'map-sub';
-      const baseBits = [`基础 ${Number(r.baseStar).toFixed(2)}★`, `时长 ${fmtTime(r.lengthSec)}`];
-      if (r.played) baseBits.push('已游玩');
+      const baseBits = [L.baseStar(Number(r.baseStar).toFixed(2)), L.lengthLabel(fmtTime(r.lengthSec))];
+      if (r.played) baseBits.push(L.playedTag);
       sub.textContent = baseBits.join(' · ');
       const sub2 = document.createElement('span');
       sub2.className = 'map-sub';
-      sub2.textContent = `预测准确率 ${(Number(r.accPred) * 100).toFixed(1)}%`;
+      sub2.textContent = L.predAcc((Number(r.accPred) * 100).toFixed(1));
       tdMap.append(mapWrap, sub, sub2);
       tr.appendChild(tdMap);
 
@@ -388,7 +553,7 @@
         const dash = document.createElement('span');
         dash.className = 'len-value';
         dash.textContent = '—';
-        dash.title = '未游玩过：没有旧纪录可破；右侧提升按新图直接进入 Top100 计算';
+        dash.title = L.unplayedBreakTitle;
         tdBreak.appendChild(dash);
       }
       tr.appendChild(tdBreak);
@@ -399,7 +564,7 @@
       const gbVal = Number(r.gainBreak);
       gb.className = gbVal >= 0.05 ? 'gain-pos' : 'gain-zero';
       gb.textContent = gbVal >= 0.05 ? `+${gbVal.toFixed(2)}` : '0';
-      if (!r.played) gb.title = '未游玩：新图成绩进入 Top100 带来的净提升';
+      if (!r.played) gb.title = L.unplayedGainTitle;
       tdGainBreak.appendChild(gb);
       tr.appendChild(tdGainBreak);
 
@@ -409,7 +574,7 @@
       passSpan.className = 'pct-text';
       passSpan.style.color = pctColor(r.passRate);
       passSpan.textContent = `${Math.round(Number(r.passRate) * 100)}%`;
-      passSpan.title = '社区通过率（passcount / playcount）作为上榜概率的近似';
+      passSpan.title = L.passProxyTitle;
       tdPass.appendChild(passSpan);
       tr.appendChild(tdPass);
 
@@ -455,8 +620,9 @@
       }
       return Number(b[f.sort]) - Number(a[f.sort]);
     });
-    $('table-summary').textContent = `共 ${rows.length} 条（已过滤）· 总计 ${all.length} 条候选`;
-    $('table-sort-label').textContent = `按${SORT_LABELS[f.sort] || 'PP 提升潜力'}排序`;
+    const L = t();
+    $('table-summary').textContent = L.summaryText(rows.length, all.length);
+    $('table-sort-label').textContent = L.sortByLabel(L.sortLabels[f.sort] || L.sortLabels.gainExpect);
     renderRows(rows);
     saveFilter();
   }
@@ -478,7 +644,7 @@
       ? saved.mods.filter((m) => ALL_MODS.includes(m))
       : ALL_MODS.slice();
     f.mods = new Set(savedMods);
-    f.sort = SORT_LABELS[saved.sort] ? saved.sort : 'gainExpect';
+    f.sort = I18N.zh.sortLabels[saved.sort] ? saved.sort : 'gainExpect';
 
     // reflect into DOM controls (slider dispatch below updates fills/readouts)
     $('search-input').value = '';
@@ -501,42 +667,38 @@
     $('star-min').dispatchEvent(new Event('input'));
   }
 
+  function renderResultTexts(data) {
+    const L = t();
+    const p = (data && data.profile) || {};
+    const ds = (data && data.dataset) || {};
+    $('result-meta').textContent = L.resultMeta(p.username || state.term || '—', ds);
+    $('footer-stats').textContent = L.footerStats;
+    if (p.starCap != null && p.minPassRate != null) {
+      $('gate-hint').textContent = L.gateText(Number(p.starCap).toFixed(2), Math.round(Number(p.minPassRate) * 100));
+    } else {
+      $('gate-hint').textContent = L.gateDefault;
+    }
+
+    $('method-dataset').textContent = L.methodDataset(ds);
+    $('method-profile').textContent = L.methodProfile(p);
+    $('method-pp').textContent = L.methodPp;
+    $('method-gate').textContent = L.methodGate;
+    $('method-alpha').innerHTML = '';
+    const alphaStrong = document.createElement('b');
+    alphaStrong.textContent = L.alphaStrong;
+    $('method-alpha').append(alphaStrong, L.alphaBody);
+  }
+
   function renderResult(data) {
     state.data = data;
-    const p = data.profile || {};
-    const ds = data.dataset || {};
-
-    renderProfile(p);
-    $('result-meta').textContent = `分析 ${p.username} · 数据快照 ${ds.generatedAt || '—'}`
-      + `（${ds.mapCount || 0} 张谱面 / ${ds.itemCount || 0} 条）`;
-    $('footer-stats').textContent = '不保存任何成绩 · 过滤条件保存在本机 localStorage';
-    $('gate-hint').textContent = `Modded★ ≤ ${Number(p.starCap).toFixed(2)}★（舒适点 + 1.15★）`
-      + ` 且通过率 ≥ ${Math.round(Number(p.minPassRate) * 100)}%`;
-
     const recs = data.recommendations || [];
+
+    renderProfile(data.profile || {});
+    renderResultTexts(data);
+
     const maxStar = recs.length ? Math.max(...recs.map((r) => Number(r.star) || 0)) : 10;
     const starMax = Math.max(1, Math.ceil(maxStar));
     applySavedFilter(starMax);
-
-    $('method-dataset').textContent = `候选数据：仓库 data/recommend.json 中的 ${ds.mapCount} 张 ranked taiko 谱面 × 4 Mod = ${ds.itemCount} 条`
-      + `（数据快照 ${ds.generatedAt}），全部来自 osu! API v2 公开端点。`;
-    $('method-profile').textContent = `画像拟合：osu! 公开 Top100 中普通池 ${p.plainCount} 条`
-      + `（中位 ${(p.plainAcc * 100).toFixed(2)}% @ ${Number(p.plainStar).toFixed(2)}★）作为舒适点；`
-      + '每高 1★ 扣 2.2%，Mod 惩罚可叠加（DT 扣 1.2%、HD 扣 0.8%、HR 扣 1.5%），下限 80%。';
-    $('method-pp').textContent = '预测 PP：按预测准确率用 osu!lazer 公开 taiko 公式（全连假设）重算；'
-      + '目前 PP 取你在该谱面上现有最高成绩的 PP（含其使用的 Mod，未游玩过显示 —）。';
-    $('method-gate').textContent = '破纪录概率与提升列参考 AlphaOSU：已游玩的谱面用「预测 PP 高于目前 PP 的概率」正态近似破纪录概率'
-      + '（标准差 = 预测 PP × 15%），PP 提升（破纪录）= 破纪录时对 Top100 加权总和（0.95ⁿ）的提升；'
-      + '未游玩的谱面没有旧纪录（破纪录概率显示 —），提升按新图直接进入 Top100 的净变化计算；'
-      + 'PP 提升潜力 = PP 提升 × 破纪录概率 × Pass 概率（未游玩时破纪录概率按 100% 计）。';
-    $('method-alpha').innerHTML = '';
-    const alphaStrong = document.createElement('b');
-    alphaStrong.textContent = '与 AlphaOSU 的口径差异（重要）';
-    $('method-alpha').append(
-      alphaStrong,
-      '：AlphaOSU 的「上榜概率」是模型估计的个人通过概率（通过且进入 BP 的概率），本站用社区通过率 passRate 近似；'
-      + '过滤面板默认区间与持久化行为参考其 Recommend 页（搜索词不持久化）；标题旁 ⚠ 表示外推较远/触及准确率下限，结果仅供参考。过滤条件的默认值与行为可自由调整。',
-    );
 
     showResult();
     applyFilters();
@@ -578,8 +740,14 @@
     }
   }
 
-  function setBadge(text, live) {
+  function updateBadge() {
     const badge = $('api-badge');
+    const L = t();
+    const live = state.apiStatus === 'local' || state.apiStatus === 'online';
+    let text = L.badgeChecking;
+    if (state.apiStatus === 'local') text = L.badgeLocal;
+    else if (state.apiStatus === 'online') text = L.badgeOnline;
+    else if (state.apiStatus === 'offline') text = L.badgeOffline;
     badge.textContent = text;
     badge.className = `badge personal-badge ${live ? 'live' : 'demo'}`;
   }
@@ -592,16 +760,16 @@
       if (res.ok && payload && payload.ok && payload.personal) {
         if (payload.credentials) {
           state.apiBase = '';
-          state.apiLabel = '本地';
-          setBadge('分析服务已连接 · 本地', true);
+          state.apiStatus = 'local';
+          updateBadge();
           return '';
         }
         // Local server without its own keys: it proxies /api/analyze upstream.
         const pub = publicApiBase();
         if (pub) {
           state.apiBase = ''; // same-origin proxy avoids cross-origin browser quirks
-          state.apiLabel = '免配置';
-          setBadge('分析服务已连接 · 免配置', true);
+          state.apiStatus = 'online';
+          updateBadge();
           return '';
         }
       }
@@ -614,31 +782,34 @@
         const { res, payload } = await fetchJson(buildApiUrl(pub, '/api/health'), 10000);
         if (res.ok && payload && payload.ok && payload.personal && payload.credentials) {
           state.apiBase = pub;
-          state.apiLabel = '免配置';
-          setBadge('在线分析服务已连接 · 免配置', true);
+          state.apiStatus = 'online';
+          updateBadge();
           return pub;
         }
       } catch (e) { /* fall through */ }
     }
 
     state.apiBase = '';
-    setBadge('分析服务暂未连接（点分析重试）', false);
+    state.apiStatus = 'offline';
+    updateBadge();
     return '';
   }
 
   async function analyze(term, opts = {}) {
     term = String(term || '').trim();
     if (!term || state.busy) return;
+    state.querying = term;
     hideError();
     state.busy = true;
+    const L = t();
     const syncBtn = $('sync-btn');
     const mainBtn = $('analyze-btn');
     if (opts.sync) {
       syncBtn.disabled = true;
-      syncBtn.textContent = '同步中…';
+      syncBtn.textContent = L.syncingBtn;
     } else {
       mainBtn.disabled = true;
-      mainBtn.textContent = '分析中…';
+      mainBtn.textContent = L.analyzingBtn;
     }
     try {
       if (state.apiBase === null) await checkApi();
@@ -662,18 +833,19 @@
           continue; // HTML 404 page on static hosts etc.
         }
         if ((res.status === 503 || res.status === 502) && bases.length > 1) {
-          lastErr = new Error(payload.error || '服务未就绪');
+          lastErr = new Error(payload.error || 'Service unavailable');
           lastErr.status = 503;
           continue; // e.g. local server running without credentials
         }
         if (!res.ok || payload.ok === false) {
-          const err = new Error(payload.error || `请求失败（HTTP ${res.status}）`);
+          const err = new Error(payload.error || `Request failed (HTTP ${res.status})`);
           err.status = res.status;
           throw err;
         }
-        if (base !== state.apiBase) {
+        if (base !== state.apiBase || state.apiStatus === 'offline') {
           state.apiBase = base;
-          setBadge(base === '' ? `分析服务已连接 · ${state.apiLabel}` : '在线分析服务已连接 · 免配置', true);
+          state.apiStatus = base === '' ? (state.apiStatus === 'local' ? 'local' : 'online') : 'online';
+          updateBadge();
         }
         state.term = (payload.profile && payload.profile.username) || term;
         remember(state.term);
@@ -686,35 +858,96 @@
       showError(err, { keepResult: Boolean(opts.sync && state.data) });
     } finally {
       state.busy = false;
+      const cur = t();
       mainBtn.disabled = false;
-      mainBtn.textContent = '分析';
+      mainBtn.textContent = cur.analyzeBtn;
       syncBtn.disabled = false;
-      syncBtn.textContent = '立即同步 osu! 数据';
+      syncBtn.textContent = cur.syncBtn;
+    }
+  }
+
+  /* ---- language switching ----------------------------------------------- */
+
+  function applyLang(lang, updateUrl) {
+    state.lang = lang === 'en' ? 'en' : 'zh';
+    const L = t();
+    try { localStorage.setItem(LANG_KEY, state.lang); } catch (e) { /* storage unavailable */ }
+    document.documentElement.lang = state.lang === 'en' ? 'en' : 'zh-CN';
+    document.title = L.metaTitle;
+    const meta = document.querySelector('meta[name="description"]');
+    if (meta) meta.setAttribute('content', L.metaDesc);
+
+    document.querySelectorAll('[data-lang-btn]').forEach((btn) => {
+      const active = btn.getAttribute('data-lang-btn') === state.lang;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      const v = L[el.getAttribute('data-i18n')];
+      if (typeof v === 'string') el.textContent = v;
+    });
+    document.querySelectorAll('[data-i18n-html]').forEach((el) => {
+      const v = L[el.getAttribute('data-i18n-html')];
+      if (typeof v === 'string') el.innerHTML = v;
+    });
+    const attrMap = [
+      ['data-i18n-placeholder', 'placeholder'],
+      ['data-i18n-title', 'title'],
+      ['data-i18n-aria', 'aria-label'],
+    ];
+    attrMap.forEach(([attr, target]) => {
+      document.querySelectorAll(`[${attr}]`).forEach((el) => {
+        const v = L[el.getAttribute(attr)];
+        if (typeof v === 'string') el.setAttribute(target, v);
+      });
+    });
+
+    renderHistory();
+    updateBadge();
+    if (state.data) {
+      renderProfile(state.data.profile || {});
+      renderResultTexts(state.data);
+    } else {
+      $('gate-hint').textContent = L.gateDefault;
+    }
+    // Re-run slider callbacks to refresh range readouts (and visible rows) in current language.
+    $('pass-min').dispatchEvent(new Event('input'));
+    $('break-min').dispatchEvent(new Event('input'));
+    $('star-min').dispatchEvent(new Event('input'));
+
+    if (updateUrl) {
+      try {
+        const url = new URL(location.href);
+        url.searchParams.set('lang', state.lang);
+        history.replaceState(null, '', url.toString());
+      } catch (e) { /* history API unavailable */ }
     }
   }
 
   /* ---- init ------------------------------------------------------------- */
 
   function init() {
+    applyLang(state.lang, false);
     renderHistory();
     checkApi();
 
     bindDualRange($('pass-min'), $('pass-max'), $('pass-fill'), (a, b) => {
       state.f.passMin = a;
       state.f.passMax = b;
-      $('pass-readout').textContent = `${a}% – ${b}%（社区通过率近似）`;
+      $('pass-readout').textContent = t().passReadout(a, b);
       applyFilters();
     });
     bindDualRange($('break-min'), $('break-max'), $('break-fill'), (a, b) => {
       state.f.breakMin = a;
       state.f.breakMax = b;
-      $('break-readout').textContent = `${a}% – ${b}%`;
+      $('break-readout').textContent = t().breakReadout(a, b);
       applyFilters();
     });
     bindDualRange($('star-min'), $('star-max'), $('star-fill'), (a, b) => {
       state.f.starMin = a;
       state.f.starMax = b;
-      $('star-readout').textContent = `${a.toFixed(1)} – ${b.toFixed(1)} ★`;
+      $('star-readout').textContent = t().starReadout(a, b);
       applyFilters();
     });
 
@@ -772,6 +1005,12 @@
     $('sort-by').addEventListener('change', (e) => {
       state.f.sort = e.target.value;
       applyFilters();
+    });
+
+    document.querySelectorAll('[data-lang-btn]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        applyLang(btn.getAttribute('data-lang-btn'), true);
+      });
     });
 
     const preset = new URLSearchParams(location.search).get('uid');

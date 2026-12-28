@@ -1481,7 +1481,45 @@ body.lite .panel { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); }
   font-variant-numeric: tabular-nums;
 }
 
-.personal-badge { margin-left: auto; }
+.personal-badge { margin-left: auto; white-space: nowrap; }
+
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  gap: 2px;
+  border: 1px solid var(--line-strong, rgba(255, 255, 255, 0.14));
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.03);
+  flex-shrink: 0;
+}
+
+.lang-switch button {
+  height: 24px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.lang-switch button:hover { color: var(--ink); }
+
+.lang-switch button.active {
+  background: #ff5a3c;
+  color: #120b09;
+  font-weight: 700;
+}
+
+@media (max-width: 760px) {
+  .topbar { flex-wrap: wrap; }
+  .personal-badge { margin-left: 0; }
+}
 
 .topnav a.active { color: var(--ink); }
 

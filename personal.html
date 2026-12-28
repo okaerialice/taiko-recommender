@@ -26,12 +26,16 @@
       </span>
       <span class="brand-text">TaikoPicks<sup>personal</sup></span>
     </a>
-    <nav class="topnav" aria-label="页面导航">
-      <a href="index.html">公开推荐池</a>
-      <a href="personal.html" class="active">个人查询</a>
+    <nav class="topnav" aria-label="页面导航" data-i18n-aria="navAria">
+      <a href="index.html" data-i18n="navPool">公开推荐池</a>
+      <a href="personal.html" class="active" data-i18n="navPersonal">个人查询</a>
       <a href="index.html#method">Method</a>
     </nav>
     <span class="badge personal-badge" id="api-badge">检测分析服务…</span>
+    <div class="lang-switch" role="group" aria-label="Language">
+      <button type="button" data-lang-btn="zh" aria-pressed="true">中文</button>
+      <button type="button" data-lang-btn="en" aria-pressed="false">EN</button>
+    </div>
   </header>
 
   <main id="top">
@@ -42,24 +46,25 @@
         <span class="title-row"><span>WHAT SHOULD</span></span>
         <span class="title-row"><em>you</em> <span class="stroke">PLAY?</span></span>
       </h1>
-      <p class="hero-lede">
+      <p class="hero-lede" data-i18n-html="heroLede">
         输入 osu! 用户名或 ID，读取你的公开 <b>Taiko Top100</b> 拟合个人准确率曲线，
         对候选谱面按你的预测成绩重算 PP，并估算插入 Top100 后的净提升——
         <b>打开就能查</b>，无需登录授权，也无需配置任何密钥。
       </p>
 
       <form class="panel personal-panel" id="analyze-form" autocomplete="off">
-        <label class="personal-label" for="uid-input">osu! 用户名或 ID</label>
+        <label class="personal-label" for="uid-input" data-i18n="uidLabel">osu! 用户名或 ID</label>
         <div class="personal-input-row">
           <input id="uid-input" name="uid" type="text" inputmode="text" spellcheck="false"
-                 placeholder="例如 villkiss520 或 18484921" maxlength="64" required aria-describedby="entry-hint">
-          <button type="submit" class="personal-btn" id="analyze-btn">分析</button>
+                 placeholder="例如 villkiss520 或 18484921" data-i18n-placeholder="uidPlaceholder"
+                 maxlength="64" required aria-describedby="entry-hint">
+          <button type="submit" class="personal-btn" id="analyze-btn" data-i18n="analyzeBtn">分析</button>
         </div>
         <div class="personal-history" id="history-wrap" hidden>
-          <span class="personal-label">历史分析账号</span>
+          <span class="personal-label" data-i18n="historyLabel">历史分析账号</span>
           <div class="chips" id="history-chips"></div>
         </div>
-        <p class="personal-hint" id="entry-hint">
+        <p class="personal-hint" id="entry-hint" data-i18n="entryHint">
           直接输入 osu! 用户名或数字 ID（也支持别人的 ID），点「分析」即可。查询的是 osu! 公开资料与公开 Top100 成绩，
           不需要账号密码或 OAuth 授权；历史查询账号只保存在你自己浏览器的 localStorage 里。
         </p>
@@ -69,40 +74,39 @@
     <!-- 结果 ---------------------------------------------------------------->
     <section class="personal-result hidden" id="result-view">
       <div class="result-bar">
-        <button type="button" class="ghost-btn" id="back-btn">← 换个账号</button>
+        <button type="button" class="ghost-btn" id="back-btn" data-i18n="backBtn">← 换个账号</button>
         <span class="result-meta" id="result-meta"></span>
       </div>
 
       <div class="section-head">
         <span class="section-no">01</span>
-        <h2>账号画像</h2>
+        <h2 data-i18n="profileHead">账号画像</h2>
         <span class="section-sub">PROFILE FIT</span>
       </div>
       <div class="bento" id="profile-bento"></div>
 
-      <!-- 新增：过滤谱面面板（仅新增功能，样式沿用暗色体系） -->
       <section class="panel filter-panel" id="filter-panel">
         <div class="filter-head">
           <button type="button" class="filter-toggle" id="filter-toggle" aria-expanded="true">
-            <span class="caret" aria-hidden="true">▾</span> 过滤谱面
+            <span class="caret" aria-hidden="true">▾</span> <span data-i18n="filterToggle">过滤谱面</span>
           </button>
-          <button type="button" class="filter-sync" id="sync-btn">立即同步 osu! 数据</button>
+          <button type="button" class="filter-sync" id="sync-btn" data-i18n="syncBtn">立即同步 osu! 数据</button>
         </div>
         <div class="filter-body" id="filter-body">
           <div class="f-row">
-            <label class="f-label" for="search-input">搜索谱面</label>
+            <label class="f-label" for="search-input" data-i18n="searchLabel">搜索谱面</label>
             <div class="f-control">
-              <input id="search-input" class="dark-input" type="search" placeholder="谱面名称、谱面 id、谱面作者或版本">
+              <input id="search-input" class="dark-input" type="search" placeholder="谱面名称、谱面 id、谱面作者或版本" data-i18n-placeholder="searchPlaceholder">
             </div>
           </div>
 
           <div class="f-row">
-            <span class="f-label">上榜概率</span>
+            <span class="f-label" data-i18n="passLabel">上榜概率</span>
             <div class="f-control">
               <div class="dual-range">
                 <div class="dual-track"><div class="dual-fill" id="pass-fill"></div></div>
-                <input type="range" class="dual-input" id="pass-min" min="0" max="100" step="5" value="20" aria-label="最低上榜概率">
-                <input type="range" class="dual-input" id="pass-max" min="0" max="100" step="5" value="100" aria-label="最高上榜概率">
+                <input type="range" class="dual-input" id="pass-min" min="0" max="100" step="5" value="20" aria-label="最低上榜概率" data-i18n-aria="passMinAria">
+                <input type="range" class="dual-input" id="pass-max" min="0" max="100" step="5" value="100" aria-label="最高上榜概率" data-i18n-aria="passMaxAria">
               </div>
               <div class="dual-ticks"><span>0%</span><span>20%</span><span>40%</span><span>60%</span><span>80%</span><span>100%</span></div>
               <div class="f-hint" id="pass-readout">20% – 100%（社区通过率近似）</div>
@@ -110,12 +114,12 @@
           </div>
 
           <div class="f-row">
-            <span class="f-label">破纪录概率</span>
+            <span class="f-label" data-i18n="breakLabel">破纪录概率</span>
             <div class="f-control">
               <div class="dual-range">
                 <div class="dual-track"><div class="dual-fill" id="break-fill"></div></div>
-                <input type="range" class="dual-input" id="break-min" min="0" max="100" step="5" value="20" aria-label="最低破纪录概率">
-                <input type="range" class="dual-input" id="break-max" min="0" max="100" step="5" value="100" aria-label="最高破纪录概率">
+                <input type="range" class="dual-input" id="break-min" min="0" max="100" step="5" value="20" aria-label="最低破纪录概率" data-i18n-aria="breakMinAria">
+                <input type="range" class="dual-input" id="break-max" min="0" max="100" step="5" value="100" aria-label="最高破纪录概率" data-i18n-aria="breakMaxAria">
               </div>
               <div class="dual-ticks"><span>0%</span><span>20%</span><span>40%</span><span>60%</span><span>80%</span><span>100%</span></div>
               <div class="f-hint" id="break-readout">20% – 100%</div>
@@ -123,12 +127,12 @@
           </div>
 
           <div class="f-row">
-            <span class="f-label">难度星级</span>
+            <span class="f-label" data-i18n="starLabel">难度星级</span>
             <div class="f-control">
               <div class="dual-range">
                 <div class="dual-track"><div class="dual-fill" id="star-fill"></div></div>
-                <input type="range" class="dual-input" id="star-min" min="0" max="12" step="0.1" value="0" aria-label="最低难度星级">
-                <input type="range" class="dual-input" id="star-max" min="0" max="12" step="0.1" value="12" aria-label="最高难度星级">
+                <input type="range" class="dual-input" id="star-min" min="0" max="12" step="0.1" value="0" aria-label="最低难度星级" data-i18n-aria="starMinAria">
+                <input type="range" class="dual-input" id="star-max" min="0" max="12" step="0.1" value="12" aria-label="最高难度星级" data-i18n-aria="starMaxAria">
               </div>
               <div class="dual-ticks"><span id="star-tick-min">0</span><span id="star-tick-max">12</span></div>
               <div class="f-hint" id="star-readout">0.0 – 12.0 ★</div>
@@ -136,17 +140,17 @@
           </div>
 
           <div class="f-row">
-            <span class="f-label">隐藏游玩过的谱面</span>
+            <span class="f-label" data-i18n="hidePlayedLabel">隐藏游玩过的谱面</span>
             <div class="f-control f-inline">
-              <button type="button" class="switch" id="hide-played" role="switch" aria-checked="false" aria-label="隐藏游玩过的谱面"><span></span></button>
-              <span class="f-hint">按你公开 Top100 中出现的谱面判断（非 Top100 的旧成绩无法识别）</span>
+              <button type="button" class="switch" id="hide-played" role="switch" aria-checked="false" aria-label="隐藏游玩过的谱面" data-i18n-aria="hidePlayedLabel"><span></span></button>
+              <span class="f-hint" data-i18n="hidePlayedHint">按你公开 Top100 中出现的谱面判断（非 Top100 的旧成绩无法识别）</span>
             </div>
           </div>
 
           <div class="f-row">
-            <span class="f-label">只看可达候选</span>
+            <span class="f-label" data-i18n="onlyReachableLabel">只看可达候选</span>
             <div class="f-control f-inline">
-              <button type="button" class="switch" id="only-reachable" role="switch" aria-checked="true" aria-label="只看可达候选"><span></span></button>
+              <button type="button" class="switch" id="only-reachable" role="switch" aria-checked="true" aria-label="只看可达候选" data-i18n-aria="onlyReachableLabel"><span></span></button>
               <span class="f-hint" id="gate-hint">Modded★ ≤ 舒适点 + 1.15★ 且通过率 ≥ 25%</span>
             </div>
           </div>
@@ -166,15 +170,15 @@
           </div>
 
           <div class="f-row">
-            <label class="f-label" for="sort-by">排序</label>
+            <label class="f-label" for="sort-by" data-i18n="sortLabel">排序</label>
             <div class="f-control">
               <select id="sort-by">
-                <option value="gainExpect">PP 提升潜力（期望净提升）</option>
-                <option value="gainBreak">PP 提升（破纪录）</option>
-                <option value="ppPred">预测 PP</option>
-                <option value="breakProb">破纪录概率</option>
-                <option value="passRate">上榜概率（通过率）</option>
-                <option value="star">难度星级</option>
+                <option value="gainExpect" data-i18n="sortOptGainExpect">PP 提升潜力（期望净提升）</option>
+                <option value="gainBreak" data-i18n="sortOptGainBreak">PP 提升（破纪录）</option>
+                <option value="ppPred" data-i18n="sortOptPpPred">预测 PP</option>
+                <option value="breakProb" data-i18n="sortOptBreakProb">破纪录概率</option>
+                <option value="passRate" data-i18n="sortOptPassRate">上榜概率（通过率）</option>
+                <option value="star" data-i18n="sortOptStar">难度星级</option>
               </select>
             </div>
           </div>
@@ -183,7 +187,7 @@
 
       <div class="section-head">
         <span class="section-no">03</span>
-        <h2>个性化推荐</h2>
+        <h2 data-i18n="shortlistHead">个性化推荐</h2>
         <span class="section-sub">THE SHORTLIST</span>
       </div>
       <div class="panel table-panel">
@@ -196,15 +200,15 @@
             <thead>
               <tr>
                 <th class="col-index">#</th>
-                <th class="col-map">谱面</th>
+                <th class="col-map" data-i18n="thMap">谱面</th>
                 <th>Mod</th>
-                <th class="num">难度</th>
-                <th class="num">目前 PP</th>
-                <th class="num">预测 PP</th>
-                <th class="num">破纪录概率</th>
-                <th class="num" title="已游玩：破纪录时对 Top100 的提升；未游玩：新图进入 Top100 的净提升">PP 提升（破纪录）</th>
-                <th class="num" title="以社区通过率 passcount / playcount 近似">上榜概率</th>
-                <th class="num">PP 提升潜力</th>
+                <th class="num" data-i18n="thStar">难度</th>
+                <th class="num" data-i18n="thCurPP">目前 PP</th>
+                <th class="num" data-i18n="thPredPP">预测 PP</th>
+                <th class="num" data-i18n="thBreakProb">破纪录概率</th>
+                <th class="num" title="已游玩：破纪录时对 Top100 的提升；未游玩：新图进入 Top100 的净提升" data-i18n="thGainBreak" data-i18n-title="thGainBreakTitle">PP 提升（破纪录）</th>
+                <th class="num" title="以社区通过率 passcount / playcount 近似" data-i18n="thPassRate" data-i18n-title="thPassRateTitle">上榜概率</th>
+                <th class="num" data-i18n="thPotential">PP 提升潜力</th>
               </tr>
             </thead>
             <tbody id="rows"></tbody>
@@ -215,7 +219,7 @@
       <details class="panel model-panel" id="method" open>
         <summary>
           <span class="section-no">04</span>
-          <span class="summary-title">这次分析怎么算的？</span>
+          <span class="summary-title" data-i18n="methodSummary">这次分析怎么算的？</span>
           <span class="section-sub">METHOD &amp; CAVEATS</span>
         </summary>
         <div class="model-body">
@@ -225,15 +229,15 @@
             <li id="method-pp">—</li>
             <li id="method-gate">—</li>
             <li id="method-alpha">—</li>
-            <li><b>已知局限</b>：全连假设偏乐观、没有考虑 miss、近期手感与图池熟悉度；准确率是按 Top100 的粗略外推，舒适星数以上的预测可信度会明显下降。仅用于选图参考，不是真实成绩预测。</li>
+            <li data-i18n-html="methodLimits"><b>已知局限</b>：全连假设偏乐观、没有考虑 miss、近期手感与图池熟悉度；准确率是按 Top100 的粗略外推，舒适星数以上的预测可信度会明显下降。仅用于选图参考，不是真实成绩预测。</li>
           </ol>
-          <p class="muted">个人分析只读取 osu! 公开资料与公开 Top100，不把个人成绩写入仓库或数据库；历史查询记录只保存在你自己的浏览器里。</p>
+          <p class="muted" data-i18n="methodPrivacy">个人分析只读取 osu! 公开资料与公开 Top100，不把个人成绩写入仓库或数据库；历史查询记录只保存在你自己的浏览器里。</p>
         </div>
       </details>
     </section>
 
     <div class="panel error-panel hidden" id="error-panel" role="alert">
-      <h2>无法完成分析</h2>
+      <h2 data-i18n="errorHead">无法完成分析</h2>
       <p id="error-text"></p>
       <p class="muted" id="error-hint"></p>
     </div>
@@ -242,7 +246,7 @@
   <footer>
     <div class="footer-word" aria-hidden="true">PLAY YOUR OWN!</div>
     <div class="footer-row">
-      <span>个人刷图分析 · 读取 osu! API v2 公开数据 · 免登录免配置 · <a href="index.html">查看公开推荐池</a></span>
+      <span data-i18n-html="footerLeft">个人刷图分析 · 读取 osu! API v2 公开数据 · 免登录免配置 · <a href="index.html">查看公开推荐池</a></span>
       <span id="footer-stats"></span>
     </div>
   </footer>

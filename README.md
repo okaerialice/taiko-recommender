@@ -12,7 +12,11 @@
 
 - **在线个人查询（打开首页即输入 ID）**：<https://taiko-personal.app.workbuddy.host/?sharecode=QOVHRNWYLQ>
   - 注意：分享时请带完整链接（含 `?sharecode=...`）；首次打开后浏览器会种下 Cookie，站内跳转无需再带参数
-- **GitHub Pages 个人查询**：<https://okaerialice.github.io/taiko-recommender/personal.html>（自动连接在线分析接口）
+- **GitHub Pages 个人查询（中文）**：<https://okaerialice.github.io/taiko-recommender/personal.html>（自动连接在线分析接口）
+- **English version（英文版）**：
+  - <https://okaerialice.github.io/taiko-recommender/personal-en.html>（自动跳转英文版）
+  - 或在个人查询页右上角点 **`EN` / `中文`** 一键切换；也可在任意链接后加 `&lang=en` / `?lang=en`（会自动记忆选择）
+  - 带 ID 分享示例：<https://okaerialice.github.io/taiko-recommender/personal.html?lang=en&uid=villkiss520>
 
 ## 本地预览
 

@@ -52,11 +52,26 @@ class ServeHttpTests(unittest.TestCase):
         self.assertIn(b"api-config.js", body)
 
     def test_public_pages_and_data_reachable(self):
-        for path in ("/index.html", "/personal.html", "/styles.css", "/personal.js",
+        for path in ("/index.html", "/personal.html", "/personal-en.html", "/styles.css", "/personal.js",
                      "/app.js", "/api-config.js", "/data/recommend.json"):
             status, headers, _ = self.request("GET", path)
             self.assertEqual(status, 200, path)
             self.assertEqual(headers.get("cache-control"), "no-store")
+
+    def test_personal_en_redirect_preserves_uid_and_sets_lang(self):
+        status, _, body = self.request("GET", "/personal-en.html?uid=villkiss520")
+        self.assertEqual(status, 200)
+        text = body.decode("utf-8")
+        self.assertIn("lang", text)
+        self.assertIn("params.set('lang', 'en')", text)
+        self.assertIn('href="personal.html?lang=en"', text)
+
+    def test_personal_html_has_lang_switch_and_i18n_markers(self):
+        status, _, body = self.request("GET", "/personal.html")
+        self.assertEqual(status, 200)
+        text = body.decode("utf-8")
+        self.assertIn('data-lang-btn="en"', text)
+        self.assertIn('data-i18n="thMap"', text)
 
     def test_sensitive_and_source_files_blocked(self):
         # config.example.json and serve.py exist on disk; they must NOT be served.

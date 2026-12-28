@@ -60,6 +60,7 @@ TOKEN_URL = "https://osu.ppy.sh/oauth/token"
 ALLOWED_STATIC = {
     "index.html",
     "personal.html",
+    "personal-en.html",
     "styles.css",
     "app.js",
     "personal.js",
@@ -69,6 +70,7 @@ ALLOWED_STATIC = {
 STATIC_TYPES = {
     "index.html": "text/html; charset=utf-8",
     "personal.html": "text/html; charset=utf-8",
+    "personal-en.html": "text/html; charset=utf-8",
     "styles.css": "text/css; charset=utf-8",
     "app.js": "application/javascript; charset=utf-8",
     "personal.js": "application/javascript; charset=utf-8",
