@@ -16,6 +16,9 @@ const PERF_KEY = 'taikopicks-perf';
 const DEFAULT_STATE = { mode: 1, mods: [], starMin: 1, starMax: 10, passMin: 0, sortBy: 'ppPerHour' };
 let dataset = { generatedAt: '', notice: '', items: [] };
 let state = { ...DEFAULT_STATE, mods: [] };
+// Star slider bounds are derived from the loaded dataset so real data below
+// 1★ (or above 10★) is never silently filtered out by hard-coded limits.
+let starBounds = { min: DEFAULT_STATE.starMin, max: DEFAULT_STATE.starMax };
 
 const $ = (id) => document.getElementById(id);
 const numberFormat = new Intl.NumberFormat('en-US');
@@ -61,7 +64,10 @@ const revealObserver =
             observer.unobserve(entry.target);
           }
         },
-        { threshold: 0.06, rootMargin: '0px 0px -30px 0px' }
+        // threshold 0 (any visible pixel counts): a fixed ratio like 0.06 can
+        // never be reached by tall elements (e.g. a real-data table with
+        // hundreds of rows), which would leave them permanently hidden.
+        { threshold: 0, rootMargin: '0px 0px -30px 0px' }
       )
     : null;
 
@@ -479,6 +485,21 @@ function syncFilterInputs() {
   $('pass-val').textContent = `${state.passMin}%`;
 }
 
+function applyStarBounds() {
+  const stars = dataset.items.map((x) => Number(x.star)).filter(Number.isFinite);
+  if (!stars.length) return;
+  starBounds = {
+    min: Math.max(0, Math.floor(Math.min(...stars) * 10) / 10),
+    max: Math.ceil(Math.max(...stars) * 10) / 10
+  };
+  for (const el of [$('star-min'), $('star-max')]) {
+    el.min = String(starBounds.min);
+    el.max = String(starBounds.max);
+  }
+  state.starMin = starBounds.min;
+  state.starMax = starBounds.max;
+}
+
 function bind() {
   $('star-min').oninput = (e) => {
     state.starMin = Number(e.target.value);
@@ -510,7 +531,7 @@ function bind() {
   $('btn-reset').onclick = () => {
     const available = dataset.items.map((x) => x.gameMode);
     const firstMode = available.includes(state.mode) ? state.mode : (available[0] ?? DEFAULT_STATE.mode);
-    state = { ...DEFAULT_STATE, mode: firstMode, mods: [] };
+    state = { ...DEFAULT_STATE, mode: firstMode, mods: [], starMin: starBounds.min, starMax: starBounds.max };
     syncFilterInputs();
     renderChips();
     render();
@@ -553,6 +574,7 @@ async function init() {
 
     const modes = dataset.items.map((x) => x.gameMode);
     if (modes.length && !modes.includes(state.mode)) state.mode = modes[0];
+    applyStarBounds();
     syncFilterInputs();
     renderChips();
     render();
