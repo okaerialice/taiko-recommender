@@ -7,6 +7,7 @@
 - 纯静态 HTML / CSS / JS，无后端、无数据库、无登录、无 Cookie
 - 数据全部来自 `data/recommend.json`，随仓库公开
 - 托管在 GitHub Pages，推送 `main` 即自动部署（`.github/workflows/pages.yml`）
+- 本地部署（`python serve.py`）额外提供一个**可选的「个人分析」**页面 `personal.html`：输入 osu! 用户名/ID，用公开 Top100 做个性化试算（线上纯静态站没有该 API）
 
 ## 本地预览
 
@@ -24,6 +25,32 @@ python serve.py --no-open    # 只起服务，不开浏览器
 python -m http.server 8000
 # 浏览器打开 http://127.0.0.1:8000
 ```
+
+## 个人分析（仅本地）
+
+`personal.html` 仿 AlphaOSU 的 pp-recommend 交互：输入 osu! 用户名或 ID → 展示账号画像与个性化推荐表。**只在本地部署时可用**（线上 GitHub Pages 是纯静态，没有 API；页面检测不到 `/api/health` 时会提示仅本地可用）。
+
+```bash
+python serve.py --secret D:/path/to/config.json     # config.json: {"clientId": "...", "clientSecret": "..."}
+# 或：export OSU_CLIENT_ID=... OSU_CLIENT_SECRET=... && python serve.py
+# 浏览器打开 http://127.0.0.1:8000/personal.html
+```
+
+- 输入 osu! 用户名或数字 ID 均可；本地服务用 client credentials 读取公开资料与 Taiko Top100，在内存中计算后返回，不写文件、不发送给第三方
+- **画像拟合**：普通池（非 DT/NC/HT）Top100 的中位准确率/星数作为「舒适点」；每高 1★ 扣 2.2%，DT 再扣 1.2%、HD 扣 0.8%，下限 80%
+- **预测 PP**：用 `taiko_pp`（全连假设）按预测准确率重算，公式输入 `od / totalHits / monoStamina` 取自 `data/recommend.json` 条目
+- **净提升 `gain`**：把预测 PP 插入 Top100（`0.95ⁿ` 加权求和）前后之差；PP/h = 预测 PP ÷ 预计时长（DT 缩短 1.5×）
+- **门控**：Modded★ ≤ 舒适点 + 1.15★ 且社区通过率 ≥ 25%；「只看可达候选」开关默认开启，关闭后可查看全部
+- 历史分析账号只存在浏览器 `localStorage`；凭据由 `--secret` 或环境变量传入，`serve.py` 不保存也不返回凭据；`config.json` 已在 `.gitignore` 中
+- **「过滤谱面」面板**（参照 AlphaOSU 过滤面板的功能，样式沿用本站的暗色体系）：
+  - 搜索谱面（名称 / id / 版本）
+  - 上榜概率双滑块（0–100%，口径为社区通过率 `passRate`）
+  - 难度星级双滑块（范围随数据自动定界）
+  - 隐藏游玩过的谱面（按公开 Top100 中出现的谱面判断，非 Top100 的旧成绩无法识别）
+  - 只看可达候选开关（默认开；Modded★ ≤ 舒适点 + 1.15★ 且通过率 ≥ 25%，可关闭查看全部）
+  - Mod 多选复选框（NM / HD / HR / DT，并集）与排序依据（净提升 / 预测 PP / PP 每小时 / 通过率 / 难度星级）
+  - 「立即同步 osu! 数据」按钮：重新拉取该用户的最新公开资料与 Top100 并重算
+- 局限：全连假设偏乐观、未计 miss 与手感波动，准确率是 Top100 的外推——只作选图参考，不是真实成绩预测
 
 ## 界面
 
@@ -60,16 +87,17 @@ python scripts/build_dataset.py --limit 50     # 约 4 分钟；当前 data/reco
 - **PP/h `ppPerHour`**：`netPP ÷ 预计游玩时长（小时）`，DT 按 1.5 倍速缩短时长。
 - 接口限速约 60 次/分钟，脚本默认每次请求间隔 1.05 秒（`--pace` 可调）；`--limit 200` 约需 15 分钟（每张谱面 4 次 attributes 请求）。
 
-输出字段：`generatedAt`、`notice`、`items[]`（`id/title/star/mods/lengthSec/gameMode/passRate/netPP/ppPerHour/note/url`），其中 `netPP` 表示「预计单次 PP」（为兼容前端保留字段名）。任何个人 OAuth 凭据或成绩数据库都**不得**进入本公开仓库。
+输出字段：`generatedAt`、`notice`、`items[]`（`id/title/star/mods/lengthSec/gameMode/passRate/netPP/ppPerHour/note/url/od/totalHits/monoStamina`），其中 `netPP` 表示「预计单次 PP」（为兼容前端保留字段名）；`od / totalHits / monoStamina` 是 `taiko_pp` 的输入，保留下来供本地个人分析按玩家准确率重算 PP。任何个人 OAuth 凭据或成绩数据库都**不得**进入本公开仓库。
 
 ## 测试与校验
 
 ```bash
-python -m unittest discover -s tests -v   # 16 项标准库单测
+python -m unittest discover -s tests -v   # 37 项标准库单测
 python scripts/validate_dataset.py         # 单独校验 data/recommend.json
 ```
 
 - `tests/test_build_dataset.py` 不依赖第三方库：覆盖 `taiko_pp`（单调性、HD 加成、无效输入）、`smoothed_pass_rate`（平滑与边界）、`beatmap_title`、`estimate` 字段与 `ppPerHour` 派生公式、`search_ranked_taiko` / `fetch_beatmaps` / `fetch_attributes`（mock HTTP 分页与参数）、数据校验器对坏数据的检测、页面只引用本地静态资产
+- `tests/test_personal_analysis.py`（21 项）覆盖个人分析：准确率拟合/门控、`gain_for_break` / `break_probability` 公式、`currentPP` 与未游玩图口径、数据缺 `od/totalHits` 时拒绝计算、localStorage 凭据读取助手
 - `scripts/validate_dataset.py` 校验 `data/recommend.json`：必填字段、取值范围、`ppPerHour` 与 `netPP`/时长自洽、URL 格式、重复 `(id, mods)`；可直接用于本地或 CI
 - `.github/workflows/pages.yml` 在部署前执行这组测试与校验，坏数据不会上线
 
