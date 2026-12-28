@@ -20,13 +20,13 @@ python -m http.server 8000
 ## 交互
 
 - 模式（按数据中实际存在的模式自动启用）、Mod 多选
-- 难度区间、最低存活率、排序依据（PP/h、净 PP 增益、存活率、定数）
+- 难度区间、最低存活率、排序依据（PP/h、预计 PP、存活率、星数）
 - 概览指标 + 推荐列表，点击谱面跳转 osu! 页面
 - 「数据说明」弹窗解释指标口径
 
 ## 数据生成
 
-`scripts/build_dataset.py` 使用 osu! API v2 的 **client credentials（公开端点）** 拉取 ranked taiko 谱面：
+`scripts/build_dataset.py` 只使用 osu! API v2 的 **client credentials（公开端点）** 与 Python 标准库，不接触个人 OAuth 凭据或成绩库：
 
 ```bash
 export OSU_CLIENT_ID=...
@@ -34,7 +34,16 @@ export OSU_CLIENT_SECRET=...
 python scripts/build_dataset.py --limit 200
 ```
 
-当前 `estimate()` 是公开数据的占位估算公式，输出**非个性化**推荐。要做真正可信的公开统计，需要替换为社区聚合成绩口径；任何个人 OAuth 凭据或成绩数据库都**不得**进入本公开仓库。
+### 公开统计口径
+
+- **谱面池**：`/beatmapsets/search` 中的 ranked osu!taiko 谱面，按 `--sort`（默认 `ranked_desc`）分页获取。
+- **Modded 星数**：对每张谱面的 NM / HD / HR / DT 分别调用 `POST /beatmaps/{id}/attributes`，使用真实的 `star_rating` 与 `rhythm_difficulty`。
+- **存活率 `passRate`**：来自谱面公开统计 `passcount / playcount` 的社区聚合通过率，按全池通过率做小样本平滑（`--prior-plays` 默认 50）。公开 API 不提供分 Mod 通过次数，因此这是全 Mod 综合值；`--min-plays`（默认 50）以下的谱面不纳入。
+- **预计 PP `netPP`**：移植 osu!lazer 开源的 `TaikoPerformanceCalculator`（难度版本 20260706）公式，按「全连 + 基准准确率（`--reference-accuracy`，默认 0.97）」与公开 Modded 属性估算单次游玩 PP。公开 API 未暴露 `consistency_factor` / `mono_stamina_factor`，这里取中性默认值（1.0 / 0.0），因此结果是**可解释的公开口径估算**，不等于任何玩家的实际得分。
+- **PP/h `ppPerHour`**：`netPP ÷ 预计游玩时长（小时）`，DT 按 1.5 倍速缩短时长。
+- 接口限速约 60 次/分钟，脚本默认每次请求间隔 1.05 秒（`--pace` 可调）；`--limit 200` 约需 15 分钟（每张谱面 4 次 attributes 请求）。
+
+输出字段：`generatedAt`、`notice`、`items[]`（`id/title/star/mods/lengthSec/gameMode/passRate/netPP/ppPerHour/note/url`），其中 `netPP` 表示「预计单次 PP」（为兼容前端保留字段名）。任何个人 OAuth 凭据或成绩数据库都**不得**进入本公开仓库。
 
 ## 隐私与许可
 

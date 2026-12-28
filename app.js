@@ -65,6 +65,7 @@ function render() {
     const el = document.createElement('div');
     el.className = 'item';
     const title = document.createElement('div');
+    title.className = 'item-title';
     const link = document.createElement('a');
     link.href = x.url || '#';
     link.target = '_blank';
@@ -77,7 +78,7 @@ function render() {
 
     const stat = document.createElement('div');
     stat.className = 'item-stat';
-    stat.textContent = `${Math.round(x.passRate * 100)}% · +${x.netPP.toFixed(1)} PP · ${x.ppPerHour.toFixed(1)}/h`;
+    stat.textContent = `${Math.round(x.passRate * 100)}% · ≈${x.netPP.toFixed(1)} PP · ${x.ppPerHour.toFixed(1)}/h`;
     el.append(title, stat);
     box.appendChild(el);
   });

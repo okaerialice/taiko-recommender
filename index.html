@@ -29,7 +29,7 @@
       </div>
       <div class="grid">
         <label class="field">
-          <span>难度区间 <b id="star-val">4.0 – 6.5 ★</b></span>
+          <span>难度区间 <b id="star-val">1.0 – 10.0 ★</b></span>
           <div class="range-pair">
             <input id="star-min" type="range" min="1" max="10" step="0.1" value="1">
             <input id="star-max" type="range" min="1" max="10" step="0.1" value="10">
@@ -43,7 +43,7 @@
           <span>排序依据</span>
           <select id="sort-by">
             <option value="ppPerHour">PP / 每小时</option>
-            <option value="netPP">净 PP 增益</option>
+            <option value="netPP">预计 PP</option>
             <option value="passRate">预计存活率</option>
             <option value="star">定数</option>
           </select>
@@ -60,7 +60,7 @@
     <section class="panel list" aria-label="推荐列表">
       <div class="list-head">
         <span>谱面 / 定数 / Mod</span>
-        <span>存活率 · 净 PP · PP/h</span>
+        <span>存活率 · 预计 PP · PP/h</span>
       </div>
       <div id="rows"></div>
     </section>
@@ -75,7 +75,7 @@
     <div class="modal-box">
       <h2>关于数据与算法</h2>
       <p>本站点是纯静态页面，不收集或存储任何个人成绩、Cookie 或账号凭据。所有推荐数据来自仓库中公开的 <code>data/recommend.json</code>，由 <code>scripts/build_dataset.py</code> 生成并随站点一同发布。</p>
-      <p>核心排序指标：<b>PP / 每小时 = 净 PP 增益 ÷ 预计游玩时长</b>，其中净 PP 增益为「估计可得 PP」减去「当前 BP 门槛 PP」。存活率与可得 PP 依据公开谱面数据估算，具体口径见仓库 README。</p>
+      <p>核心排序指标：<b>PP / 每小时 = 预计单次 PP ÷ 预计游玩时长</b>。预计单次 PP 依据 osu!lazer 公开的 taiko 表现分算法，以「全连 + 97% 准确率」为基准和公开 Modded 星数估算；存活率来自 osu! API 公开的 passcount / playcount 社区聚合值（全 Mod 综合，已做小样本平滑）。两项均为公开口径估算，不是任何玩家的个性化预测，具体见仓库 README。</p>
       <button id="btn-close" type="button">关闭</button>
     </div>
   </div>
