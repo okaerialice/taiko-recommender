@@ -295,9 +295,9 @@ class CredentialsTest(unittest.TestCase):
 class PersonalPageAssetTest(unittest.TestCase):
     def test_personal_page_uses_local_assets_only(self):
         html = (ROOT / "personal.html").read_text(encoding="utf-8")
-        self.assertIn('href="styles.css"', html)
+        self.assertRegex(html, r'href="styles\.css(?:\?v=[^"]*)?"')
         self.assertNotIn('personal.css', html)
-        self.assertIn('<script src="personal.js"></script>', html)
+        self.assertRegex(html, r'<script src="personal\.js(?:\?v=[^"]*)?"></script>')
         self.assertIn('id="analyze-form"', html)
         self.assertIn('id="filter-panel"', html)
         self.assertIn('id="sync-btn"', html)
