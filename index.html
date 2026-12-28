@@ -1,84 +1,265 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>刷图推荐 · osu!taiko</title>
+  <meta name="description" content="osu!taiko 公开刷图推荐：社区通过率 × Modded 星数 × 预计 PP，纯静态无登录。">
   <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='44' fill='%23ff5a3c'/><circle cx='50' cy='50' r='26' fill='%230b0a0d'/></svg>">
 </head>
 <body>
-  <div class="wrap">
-    <header class="top">
-      <div>
-        <h1>刷图推荐 · osu!taiko</h1>
-        <p class="sub">公开数据，静态站点 · <span id="updated">加载中…</span></p>
-      </div>
-      <div class="actions">
-        <button id="btn-info" type="button">数据说明</button>
-      </div>
-    </header>
-
-    <section class="panel filters" aria-label="筛选条件">
-      <div class="row">
-        <span class="label">模式</span>
-        <div id="mode-group" class="chips"></div>
-      </div>
-      <div class="row">
-        <span class="label">Mod</span>
-        <div id="mod-group" class="chips"></div>
-      </div>
-      <div class="grid">
-        <label class="field">
-          <span>难度区间 <b id="star-val">1.0 – 10.0 ★</b></span>
-          <div class="range-pair">
-            <input id="star-min" type="range" min="1" max="10" step="0.1" value="1">
-            <input id="star-max" type="range" min="1" max="10" step="0.1" value="10">
-          </div>
-        </label>
-        <label class="field">
-          <span>最低存活率 <b id="pass-val">0%</b></span>
-          <input id="pass-min" type="range" min="0" max="100" step="5" value="0">
-        </label>
-        <label class="field">
-          <span>排序依据</span>
-          <select id="sort-by">
-            <option value="ppPerHour">PP / 每小时</option>
-            <option value="netPP">预计 PP</option>
-            <option value="passRate">预计存活率</option>
-            <option value="star">定数</option>
-          </select>
-        </label>
-      </div>
-    </section>
-
-    <section class="metrics" aria-label="概览">
-      <div class="metric"><span>候选谱面</span><strong id="m-count">0</strong></div>
-      <div class="metric"><span>最高 PP/h</span><strong id="m-pp">0</strong></div>
-      <div class="metric"><span>平均存活率</span><strong id="m-pass">0%</strong></div>
-    </section>
-
-    <section class="panel list" aria-label="推荐列表">
-      <div class="list-head">
-        <span>谱面 / 定数 / Mod</span>
-        <span>存活率 · 预计 PP · PP/h</span>
-      </div>
-      <div id="rows"></div>
-    </section>
-
-    <footer class="foot">
-      <span id="notice">示例数据，仅供界面预览。</span>
-      <a href="https://github.com/okaerialice/taiko-recommender">源码</a>
-    </footer>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="ambient" aria-hidden="true">
+    <span class="orb orb-a"></span>
+    <span class="orb orb-b"></span>
+    <span class="orb orb-c"></span>
   </div>
 
-  <div id="info-modal" class="modal" hidden>
-    <div class="modal-box">
-      <h2>关于数据与算法</h2>
-      <p>本站点是纯静态页面，不收集或存储任何个人成绩、Cookie 或账号凭据。所有推荐数据来自仓库中公开的 <code>data/recommend.json</code>，由 <code>scripts/build_dataset.py</code> 生成并随站点一同发布。</p>
-      <p>核心排序指标：<b>PP / 每小时 = 预计单次 PP ÷ 预计游玩时长</b>。预计单次 PP 依据 osu!lazer 公开的 taiko 表现分算法，以「全连 + 97% 准确率」为基准和公开 Modded 星数估算；存活率来自 osu! API 公开的 passcount / playcount 社区聚合值（全 Mod 综合，已做小样本平滑）。两项均为公开口径估算，不是任何玩家的个性化预测，具体见仓库 README。</p>
-      <button id="btn-close" type="button">关闭</button>
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="TaikoPicks">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" fill="none">
+          <circle cx="20" cy="20" r="18.5" stroke="currentColor" stroke-width="1.5" opacity=".5"/>
+          <circle cx="20" cy="20" r="10" fill="currentColor"/>
+        </svg>
+      </span>
+      <span class="brand-text">TaikoPicks<sup>public</sup></span>
+    </a>
+    <nav class="topnav" aria-label="页面导航">
+      <a href="#overview">Overview</a>
+      <a href="#filters">Filters</a>
+      <a href="#picks">Picks</a>
+      <a href="#method">Method</a>
+    </nav>
+    <button type="button" class="perf-toggle" id="perf-toggle" aria-pressed="false" title="关闭噪点、光斑与动画等重效果，降低渲染负担">性能模式</button>
+    <span class="badge" id="mode-badge">加载中…</span>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-drum" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="hero-copy">
+        <p class="kicker"><span class="kicker-dot"></span>public osu!taiko picks <span class="dim">/</span> ranked pool</p>
+        <h1 class="hero-title">
+          <span class="title-row"><span>FIND YOUR</span></span>
+          <span class="title-row"><em>next</em> <span class="stroke">TOP PLAY.</span></span>
+        </h1>
+        <p class="hero-lede">
+          公开 ranked taiko 谱面池，用 <b>社区通过率</b> 与 <b>osu!lazer 公开表现分算法</b>，估算每张谱面在
+          NM / HD / HR / DT 下的存活率与刷图效率——不用登录，不读取你的任何成绩。
+        </p>
+      </div>
+      <aside class="hero-aside" aria-label="数据口径概览">
+        <div class="aside-item">
+          <strong>04</strong>
+          <span>Mod 变体<small>NM · HD · HR · DT 真实星数</small></span>
+        </div>
+        <div class="aside-item">
+          <strong>97%</strong>
+          <span>基准准确率<small>全连基准估算单次 PP</small></span>
+        </div>
+        <div class="aside-item">
+          <strong>0</strong>
+          <span>登录与追踪<small>纯静态公开数据</small></span>
+        </div>
+      </aside>
+    </section>
+
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track">
+        <span class="ticker-item">RANKED TAIKO</span><span class="ticker-item">PASS RATE</span>
+        <span class="ticker-item">MODDED STAR</span><span class="ticker-item">GREAT WINDOW</span>
+        <span class="ticker-item">EST. PP</span><span class="ticker-item">PP / HOUR</span>
+        <span class="ticker-item">NM</span><span class="ticker-item">HD</span>
+        <span class="ticker-item">HR</span><span class="ticker-item">DT</span>
+        <span class="ticker-item">RANKED TAIKO</span><span class="ticker-item">PASS RATE</span>
+        <span class="ticker-item">MODDED STAR</span><span class="ticker-item">GREAT WINDOW</span>
+        <span class="ticker-item">EST. PP</span><span class="ticker-item">PP / HOUR</span>
+        <span class="ticker-item">NM</span><span class="ticker-item">HD</span>
+        <span class="ticker-item">HR</span><span class="ticker-item">DT</span>
+      </div>
     </div>
-  </div>
+
+    <section class="hidden" id="load-error">
+      <div class="panel error-panel">
+        <h2>数据加载失败</h2>
+        <p id="load-error-message"></p>
+      </div>
+    </section>
+
+    <!-- 01 · pool snapshot -------------------------------------------------->
+    <section id="overview">
+      <div class="section-head reveal">
+        <span class="section-no">01</span>
+        <h2>池子概览</h2>
+        <span class="section-sub">POOL SNAPSHOT</span>
+      </div>
+
+      <div class="bento reveal">
+        <div class="panel featured">
+          <small class="tile-label">当前筛选 · Candidates</small>
+          <div class="featured-main">
+            <strong class="featured-number" id="m-count">0</strong>
+            <span class="featured-unit">张谱面</span>
+          </div>
+          <p class="featured-note" id="notice">示例数据，仅供界面预览。</p>
+          <span class="tile-foot"><span id="updated">数据加载中…</span></span>
+        </div>
+
+        <div class="panel tile tile-b">
+          <small>最高 PP / 小时</small>
+          <strong class="accent" id="m-pp">0</strong>
+          <span class="tile-foot">当前筛选结果</span>
+        </div>
+        <div class="panel tile">
+          <small>平均存活率</small>
+          <strong id="m-pass">0%</strong>
+          <span class="tile-foot">社区 passcount / playcount</span>
+        </div>
+        <div class="panel tile">
+          <small>数据条目</small>
+          <strong id="m-total">0</strong>
+          <span class="tile-foot">全 Mod 变体合计</span>
+        </div>
+        <div class="panel tile">
+          <small>基准准确率</small>
+          <strong id="m-baseline">97%</strong>
+          <span class="tile-foot">全连 · lazer taiko 公式</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 · filters -------------------------------------------------------->
+    <section id="filters">
+      <div class="section-head reveal">
+        <span class="section-no">02</span>
+        <h2>筛选与排序</h2>
+        <span class="section-sub">FILTERS</span>
+      </div>
+
+      <div class="panel filter-panel reveal">
+        <div class="filter-row">
+          <span class="field-label">模式</span>
+          <div class="segmented" role="group" aria-label="游戏模式" id="mode-group"></div>
+          <button type="button" class="ghost-btn" id="btn-reset">重置筛选</button>
+        </div>
+        <div class="filter-row">
+          <span class="field-label">Mod</span>
+          <div class="chips" role="group" aria-label="Mod 筛选（多选）" id="mod-group"></div>
+          <span class="filter-hint">多选取并集，不选则全部显示</span>
+        </div>
+        <div class="filter-grid">
+          <label class="field">
+            <span class="field-label">难度区间 <b id="star-val">1.0 – 10.0 ★</b></span>
+            <div class="range-pair">
+              <input id="star-min" type="range" min="1" max="10" step="0.1" value="1" aria-label="最低定数">
+              <input id="star-max" type="range" min="1" max="10" step="0.1" value="10" aria-label="最高定数">
+            </div>
+          </label>
+          <label class="field">
+            <span class="field-label">最低存活率 <b id="pass-val">0%</b></span>
+            <input id="pass-min" type="range" min="0" max="100" step="5" value="0" aria-label="最低存活率">
+          </label>
+          <label class="field">
+            <span class="field-label">排序依据</span>
+            <select id="sort-by">
+              <option value="ppPerHour">PP / 每小时</option>
+              <option value="netPP">预计 PP</option>
+              <option value="passRate">预计存活率</option>
+              <option value="star">定数</option>
+            </select>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 · chart ---------------------------------------------------------->
+    <section id="map">
+      <div class="section-head reveal">
+        <span class="section-no">03</span>
+        <h2>收益 × 难度</h2>
+        <span class="section-sub">PP MAP</span>
+      </div>
+
+      <div class="panel chart-panel reveal">
+        <div class="chart-head">
+          <div class="legend">
+            <span><i class="dot dot-nm"></i>NM</span>
+            <span><i class="dot dot-hd"></i>HD</span>
+            <span><i class="dot dot-hr"></i>HR</span>
+            <span><i class="dot dot-dt"></i>DT</span>
+          </div>
+          <span class="chart-axis-note">横轴 定数 ★ · 纵轴 PP / 小时</span>
+        </div>
+        <svg id="pp-chart" viewBox="0 0 760 290" role="img" aria-label="定数与 PP 每小时散点图"></svg>
+        <p class="chart-note" id="chart-note"></p>
+      </div>
+    </section>
+
+    <!-- 04 · picks ---------------------------------------------------------->
+    <section id="picks">
+      <div class="section-head reveal">
+        <span class="section-no">04</span>
+        <h2>推荐谱面</h2>
+        <span class="section-sub">THE SHORTLIST</span>
+      </div>
+
+      <div class="panel table-panel reveal">
+        <div class="table-head">
+          <span class="table-summary" id="table-summary">—</span>
+          <span class="table-sort-label" id="table-sort-label">—</span>
+        </div>
+        <div class="table-wrap">
+          <table id="picks-table">
+            <thead>
+              <tr>
+                <th class="col-index">#</th>
+                <th class="col-map">谱面</th>
+                <th class="num">定数</th>
+                <th>Mod</th>
+                <th class="num">存活率</th>
+                <th class="num">预计 PP</th>
+                <th class="num">PP / h</th>
+                <th class="num">时长</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 · method --------------------------------------------------------->
+    <details class="panel model-panel reveal" id="method">
+      <summary>
+        <span class="section-no">05</span>
+        <span class="summary-title">这些数字怎么来的？</span>
+        <span class="section-sub">METHOD</span>
+      </summary>
+      <div class="model-body">
+        <ol>
+          <li><b>谱面池</b>：<code>scripts/build_dataset.py</code> 通过 osu! API v2 公开 endpoints（client credentials）获取 ranked taiko 谱面，默认按游玩次数排序以获得足够样本。</li>
+          <li><b>Modded 星数</b>：对 NM / HD / HR / DT 分别调用 <code>POST /beatmaps/{id}/attributes</code>，采用真实 <code>star_rating</code>、<code>max_combo</code> 与 <code>mono_stamina_factor</code>。</li>
+          <li><b>存活率</b>：来自谱面公开统计 <code>passcount / playcount</code> 的社区通过率，按全池通过率做小样本平滑。公开 API 不提供分 Mod 通过次数，因此这是全 Mod 综合值。</li>
+          <li><b>预计 PP</b>：移植 osu!lazer 开源的 <code>TaikoPerformanceCalculator</code> 公式，以「全连 + 97% 准确率」为基准与公开 Modded 属性估算；公开接口未返回的 <code>rhythm_difficulty</code> / <code>consistency_factor</code> 取中性默认，属于可解释的公开口径估算。</li>
+          <li><b>PP / 小时</b>：<code>预计 PP ÷ 预计游玩时长</code>，DT 按 1.5 倍速缩短时长。所有数据来自仓库内公开的 <code>data/recommend.json</code>。</li>
+          <li><b>隐私</b>：本站是纯静态页面，不收集或存储任何个人成绩、Cookie 或账号凭据，也不会请求任何 osu! 用户授权。</li>
+        </ol>
+        <p class="muted" id="method-note">—</p>
+      </div>
+    </details>
+  </main>
+
+  <footer>
+    <div class="footer-word" aria-hidden="true">TAIKO PICKS!</div>
+    <div class="footer-row">
+      <span>非官方工具 · 数据来自 osu! API v2 公开端点 · <a href="https://github.com/okaerialice/taiko-recommender" target="_blank" rel="noopener noreferrer">源码</a></span>
+      <span id="footer-stats"></span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="app.js"></script>
 </body>
