@@ -23,6 +23,7 @@
     busy: false,
     term: '',
     apiBase: null, // null = not checked yet; '' = same-origin; URL = hosted API
+    apiLabel: '在线',
     f: {
       search: '', passMin: 20, passMax: 100, breakMin: 20, breakMax: 100,
       starMin: 0, starMax: 12, hidePlayed: false, onlyReachable: true,
@@ -255,7 +256,7 @@
     featured.className = 'panel featured';
     const label = document.createElement('small');
     label.className = 'tile-label';
-    label.textContent = 'osu!taiko profile · 本地快照';
+    label.textContent = 'osu!taiko profile · 公开数据';
     const name = document.createElement('div');
     name.className = 'profile-name';
     name.textContent = profile.username || '—';
@@ -533,7 +534,7 @@
     alphaStrong.textContent = '与 AlphaOSU 的口径差异（重要）';
     $('method-alpha').append(
       alphaStrong,
-      '：AlphaOSU 的「上榜概率」是模型估计的个人通过概率（通过且进入 BP 的概率），我们本地版用社区通过率 passRate 近似；'
+      '：AlphaOSU 的「上榜概率」是模型估计的个人通过概率（通过且进入 BP 的概率），本站用社区通过率 passRate 近似；'
       + '过滤面板默认区间与持久化行为参考其 Recommend 页（搜索词不持久化）；标题旁 ⚠ 表示外推较远/触及准确率下限，结果仅供参考。过滤条件的默认值与行为可自由调整。',
     );
 
@@ -560,7 +561,11 @@
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), timeoutMs || 45000);
     try {
-      const res = await fetch(url, { cache: 'no-store', signal: ctrl.signal, credentials: 'omit' });
+      const res = await fetch(url, {
+        cache: 'no-store',
+        signal: ctrl.signal,
+        credentials: url.startsWith('/') ? 'same-origin' : 'omit',
+      });
       let payload = null;
       try {
         payload = await res.json();
@@ -587,6 +592,7 @@
       if (res.ok && payload && payload.ok && payload.personal) {
         if (payload.credentials) {
           state.apiBase = '';
+          state.apiLabel = '本地';
           setBadge('分析服务已连接 · 本地', true);
           return '';
         }
@@ -594,6 +600,7 @@
         const pub = publicApiBase();
         if (pub) {
           state.apiBase = ''; // same-origin proxy avoids cross-origin browser quirks
+          state.apiLabel = '免配置';
           setBadge('分析服务已连接 · 免配置', true);
           return '';
         }
@@ -607,6 +614,7 @@
         const { res, payload } = await fetchJson(buildApiUrl(pub, '/api/health'), 10000);
         if (res.ok && payload && payload.ok && payload.personal && payload.credentials) {
           state.apiBase = pub;
+          state.apiLabel = '免配置';
           setBadge('在线分析服务已连接 · 免配置', true);
           return pub;
         }
@@ -665,7 +673,7 @@
         }
         if (base !== state.apiBase) {
           state.apiBase = base;
-          setBadge(base === '' ? '分析服务已连接 · 本地' : '在线分析服务已连接 · 免配置', true);
+          setBadge(base === '' ? `分析服务已连接 · ${state.apiLabel}` : '在线分析服务已连接 · 免配置', true);
         }
         state.term = (payload.profile && payload.profile.username) || term;
         remember(state.term);
