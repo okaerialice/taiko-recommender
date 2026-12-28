@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>刷图推荐 · osu!taiko</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <div>
+        <h1>刷图推荐 · osu!taiko</h1>
+        <p class="sub">公开数据，静态站点 · <span id="updated">加载中…</span></p>
+      </div>
+      <div class="actions">
+        <button id="btn-info" type="button">数据说明</button>
+      </div>
+    </header>
+
+    <section class="panel filters" aria-label="筛选条件">
+      <div class="row">
+        <span class="label">模式</span>
+        <div id="mode-group" class="chips"></div>
+      </div>
+      <div class="row">
+        <span class="label">Mod</span>
+        <div id="mod-group" class="chips"></div>
+      </div>
+      <div class="grid">
+        <label class="field">
+          <span>难度区间 <b id="star-val">4.0 – 6.5 ★</b></span>
+          <div class="range-pair">
+            <input id="star-min" type="range" min="1" max="10" step="0.1" value="1">
+            <input id="star-max" type="range" min="1" max="10" step="0.1" value="10">
+          </div>
+        </label>
+        <label class="field">
+          <span>最低存活率 <b id="pass-val">0%</b></span>
+          <input id="pass-min" type="range" min="0" max="100" step="5" value="0">
+        </label>
+        <label class="field">
+          <span>排序依据</span>
+          <select id="sort-by">
+            <option value="ppPerHour">PP / 每小时</option>
+            <option value="netPP">净 PP 增益</option>
+            <option value="passRate">预计存活率</option>
+            <option value="star">定数</option>
+          </select>
+        </label>
+      </div>
+    </section>
+
+    <section class="metrics" aria-label="概览">
+      <div class="metric"><span>候选谱面</span><strong id="m-count">0</strong></div>
+      <div class="metric"><span>最高 PP/h</span><strong id="m-pp">0</strong></div>
+      <div class="metric"><span>平均存活率</span><strong id="m-pass">0%</strong></div>
+    </section>
+
+    <section class="panel list" aria-label="推荐列表">
+      <div class="list-head">
+        <span>谱面 / 定数 / Mod</span>
+        <span>存活率 · 净 PP · PP/h</span>
+      </div>
+      <div id="rows"></div>
+    </section>
+
+    <footer class="foot">
+      <span id="notice">示例数据，仅供界面预览。</span>
+      <a href="https://github.com/okaerialice/taiko-recommender">源码</a>
+    </footer>
+  </div>
+
+  <div id="info-modal" class="modal" hidden>
+    <div class="modal-box">
+      <h2>关于数据与算法</h2>
+      <p>本站点是纯静态页面，不收集或存储任何个人成绩、Cookie 或账号凭据。所有推荐数据来自仓库中公开的 <code>data/recommend.json</code>，由 <code>scripts/build_dataset.py</code> 生成并随站点一同发布。</p>
+      <p>核心排序指标：<b>PP / 每小时 = 净 PP 增益 ÷ 预计游玩时长</b>，其中净 PP 增益为「估计可得 PP」减去「当前 BP 门槛 PP」。存活率与可得 PP 依据公开谱面数据估算，具体口径见仓库 README。</p>
+      <button id="btn-close" type="button">关闭</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

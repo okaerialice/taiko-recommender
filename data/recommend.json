@@ -1,0 +1,84 @@
+{
+  "generatedAt": "2026-12-28",
+  "notice": "示例数据，仅供界面预览；运行 scripts/build_dataset.py 生成真实公开数据。",
+  "items": [
+    {
+      "id": 1000001,
+      "title": "Example A",
+      "star": 5.82,
+      "mods": ["HR"],
+      "lengthSec": 134,
+      "gameMode": 1,
+      "passRate": 0.91,
+      "netPP": 14.2,
+      "ppPerHour": 18.4,
+      "note": "同星段历史准确率 96.2%",
+      "url": "https://osu.ppy.sh/beatmaps/1000001"
+    },
+    {
+      "id": 1000002,
+      "title": "Example B",
+      "star": 6.14,
+      "mods": ["NM"],
+      "lengthSec": 168,
+      "gameMode": 1,
+      "passRate": 0.84,
+      "netPP": 16.5,
+      "ppPerHour": 16.9,
+      "note": "同星段历史准确率 94.8%",
+      "url": "https://osu.ppy.sh/beatmaps/1000002"
+    },
+    {
+      "id": 1000003,
+      "title": "Example C",
+      "star": 5.46,
+      "mods": ["DT"],
+      "lengthSec": 112,
+      "gameMode": 1,
+      "passRate": 0.76,
+      "netPP": 11.8,
+      "ppPerHour": 15.1,
+      "note": "同星段历史准确率 92.1%",
+      "url": "https://osu.ppy.sh/beatmaps/1000003"
+    },
+    {
+      "id": 1000004,
+      "title": "Example D",
+      "star": 4.93,
+      "mods": ["HD", "HR"],
+      "lengthSec": 121,
+      "gameMode": 1,
+      "passRate": 0.95,
+      "netPP": 10.4,
+      "ppPerHour": 14.8,
+      "note": "同星段历史准确率 97.5%",
+      "url": "https://osu.ppy.sh/beatmaps/1000004"
+    },
+    {
+      "id": 1000005,
+      "title": "Example E",
+      "star": 6.42,
+      "mods": ["HR", "DT"],
+      "lengthSec": 185,
+      "gameMode": 1,
+      "passRate": 0.68,
+      "netPP": 21.7,
+      "ppPerHour": 14.1,
+      "note": "同星段历史准确率 90.3%",
+      "url": "https://osu.ppy.sh/beatmaps/1000005"
+    },
+    {
+      "id": 1000006,
+      "title": "Example F",
+      "star": 5.21,
+      "mods": ["NM"],
+      "lengthSec": 145,
+      "gameMode": 1,
+      "passRate": 0.93,
+      "netPP": 12.0,
+      "ppPerHour": 13.2,
+      "note": "同星段历史准确率 96.8%",
+      "url": "https://osu.ppy.sh/beatmaps/1000006"
+    }
+  ]
+}
