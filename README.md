@@ -10,7 +10,15 @@
 
 ## 本地预览
 
-因为 `app.js` 使用 `fetch('data/recommend.json')`，需通过 HTTP 打开：
+因为 `app.js` 使用 `fetch('data/recommend.json')`，需通过 HTTP 打开（直接双击 `index.html` 不行）：
+
+```bash
+python serve.py              # 推荐：启动 http://127.0.0.1:8000 并自动打开浏览器
+python serve.py --port 9000  # 换端口；端口被占用会自动顺延
+python serve.py --no-open    # 只起服务，不开浏览器
+```
+
+`serve.py` 只用 Python 标准库，带 `Cache-Control: no-store`，改完 `data/recommend.json` 刷新即可看到最新数据。等价的手动方式：
 
 ```bash
 python -m http.server 8000
