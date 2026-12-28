@@ -24,7 +24,7 @@ python -m http.server 8000
 - 顶部品牌、章节锚点、**性能模式**开关（`localStorage` 记忆；帧率偏低或开启省流/减少动态效果时自动切换，关闭噪点、光晕、走马灯与动画）
 - Hero 概览 + 关键词跑马灯
 - `01 池子概览`：Bento 指标卡（候选数、最高 PP/h、平均存活率、条目数、基准准确率）
-- `02 筛选与排序`：模式分段、Mod 多选标签（并集）、难度区间双滑块、最低存活率、排序依据、一键重置
+- `02 筛选与排序`：模式分段、Mod 多选标签（并集）、难度区间双滑块（范围随数据自动定界）、最低存活率、排序依据、一键重置
 - `03 收益 × 难度`：手写 SVG 散点图（横轴定数、纵轴 PP/h、按 Mod 着色，悬停查看详情）
 - `04 推荐谱面`：表格展示（存活率条、预计 PP、PP/h、时长），点击标题跳转 osu! 页面
 - `05 这些数字怎么来的？`：可展开的方法口径与隐私说明
@@ -36,8 +36,12 @@ python -m http.server 8000
 ```bash
 export OSU_CLIENT_ID=...
 export OSU_CLIENT_SECRET=...
-python scripts/build_dataset.py --limit 200
+python scripts/build_dataset.py --limit 50     # 约 4 分钟；当前 data/recommend.json 即 50 张谱面 = 200 条
 ```
+
+- `--limit` 是谱面数（每张产出 NM/HD/HR/DT 4 条）；`--limit 200` 约 15 分钟
+- 凭据也可用 `--client-id` / `--client-secret` 传入；根目录 `config.example.json` 只是字段模板，脚本不会自动读取它
+- 当前 `data/recommend.json`（2026-12-28 生成）：50 张 ranked taiko 谱面 × 4 Mod = 200 条，社区整体通过率 26.0%
 
 ### 公开统计口径
 
@@ -49,6 +53,17 @@ python scripts/build_dataset.py --limit 200
 - 接口限速约 60 次/分钟，脚本默认每次请求间隔 1.05 秒（`--pace` 可调）；`--limit 200` 约需 15 分钟（每张谱面 4 次 attributes 请求）。
 
 输出字段：`generatedAt`、`notice`、`items[]`（`id/title/star/mods/lengthSec/gameMode/passRate/netPP/ppPerHour/note/url`），其中 `netPP` 表示「预计单次 PP」（为兼容前端保留字段名）。任何个人 OAuth 凭据或成绩数据库都**不得**进入本公开仓库。
+
+## 测试与校验
+
+```bash
+python -m unittest discover -s tests -v   # 16 项标准库单测
+python scripts/validate_dataset.py         # 单独校验 data/recommend.json
+```
+
+- `tests/test_build_dataset.py` 不依赖第三方库：覆盖 `taiko_pp`（单调性、HD 加成、无效输入）、`smoothed_pass_rate`（平滑与边界）、`beatmap_title`、`estimate` 字段与 `ppPerHour` 派生公式、`search_ranked_taiko` / `fetch_beatmaps` / `fetch_attributes`（mock HTTP 分页与参数）、数据校验器对坏数据的检测、页面只引用本地静态资产
+- `scripts/validate_dataset.py` 校验 `data/recommend.json`：必填字段、取值范围、`ppPerHour` 与 `netPP`/时长自洽、URL 格式、重复 `(id, mods)`；可直接用于本地或 CI
+- `.github/workflows/pages.yml` 在部署前执行这组测试与校验，坏数据不会上线
 
 ## 隐私与许可
 
