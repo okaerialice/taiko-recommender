@@ -873,6 +873,7 @@ select:focus {
 .dot-hd { background: var(--accent-2); }
 .dot-hr { background: var(--gold); }
 .dot-dt { background: var(--accent); }
+.dot-mixed { background: #c084fc; }
 
 .chart-axis-note {
   font-family: var(--font-mono);
@@ -900,6 +901,7 @@ select:focus {
 .chart-dot.hd { fill: var(--accent-2); }
 .chart-dot.hr { fill: var(--gold); }
 .chart-dot.dt { fill: var(--accent); }
+.chart-dot.mixed { fill: #c084fc; }
 .chart-dot:hover { stroke: var(--ink); }
 .chart-empty {
   fill: var(--dim);
@@ -1695,7 +1697,7 @@ body.lite .panel { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); }
 
 .check-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(90px, max-content));
+  grid-template-columns: repeat(3, minmax(120px, max-content));
   gap: 10px 26px;
   padding-top: 6px;
 }

@@ -9,7 +9,8 @@
   const HISTORY_KEY = 'taiko-personal-history';
   const FILTER_KEY = 'taiko-personal-filter';
   const MAX_HISTORY = 5;
-  const ALL_MODS = ['NM', 'HD', 'HR', 'DT'];
+  const ALL_MODS = ['NM', 'HD', 'HR', 'DT', 'HD+HR', 'HD+DT', 'HR+DT', 'HD+HR+DT'];
+  const MOD_SCHEMA = 8;
   const SORT_LABELS = {
     gainExpect: 'PP 提升潜力', gainBreak: 'PP 提升（破纪录）', ppPred: '预测 PP',
     breakProb: '破纪录概率', passRate: '上榜概率', star: '难度星级',
@@ -140,7 +141,7 @@
       breakMin: f.breakMin, breakMax: f.breakMax,
       starMin: f.starMin, starMax: f.starMax,
       hidePlayed: f.hidePlayed, onlyReachable: f.onlyReachable,
-      mods: Array.from(f.mods), sort: f.sort,
+      mods: Array.from(f.mods), sort: f.sort, modSchema: MOD_SCHEMA,
       // search intentionally not persisted (same as AlphaOSU)
     };
     try {
@@ -417,7 +418,8 @@
       if (f.onlyReachable && !r.reachable) return false;
       if (f.hidePlayed && r.played) return false;
       const mods = Array.isArray(r.mods) ? r.mods : [];
-      if (mods.length && !mods.some((m) => f.mods.has(m))) return false;
+      const comboKey = mods.length ? mods.join('+') : 'NM';
+      if (!f.mods.has(comboKey)) return false;
       const passPct = Number(r.passRate) * 100;
       if (passPct < f.passMin || passPct > f.passMax) return false;
       const breakPct = Number(r.breakProb) * 100;
@@ -455,7 +457,10 @@
     f.starMax = num(saved.starMax, starMax);
     f.hidePlayed = Boolean(saved.hidePlayed);
     f.onlyReachable = saved.onlyReachable === undefined ? true : Boolean(saved.onlyReachable);
-    f.mods = new Set(Array.isArray(saved.mods) ? saved.mods.filter((m) => ALL_MODS.includes(m)) : ALL_MODS);
+    const savedMods = saved.modSchema === MOD_SCHEMA && Array.isArray(saved.mods)
+      ? saved.mods.filter((m) => ALL_MODS.includes(m))
+      : ALL_MODS.slice();
+    f.mods = new Set(savedMods);
     f.sort = SORT_LABELS[saved.sort] ? saved.sort : 'gainExpect';
 
     // reflect into DOM controls (slider dispatch below updates fills/readouts)
@@ -500,7 +505,7 @@
       + `（数据快照 ${ds.generatedAt}），全部来自 osu! API v2 公开端点。`;
     $('method-profile').textContent = `画像拟合：osu! 公开 Top100 中普通池 ${p.plainCount} 条`
       + `（中位 ${(p.plainAcc * 100).toFixed(2)}% @ ${Number(p.plainStar).toFixed(2)}★）作为舒适点；`
-      + '每高 1★ 扣 2.2%，DT 再扣 1.2%、HD 扣 0.8%，下限 80%。';
+      + '每高 1★ 扣 2.2%，Mod 惩罚可叠加（DT 扣 1.2%、HD 扣 0.8%、HR 扣 1.5%），下限 80%。';
     $('method-pp').textContent = '预测 PP：按预测准确率用 osu!lazer 公开 taiko 公式（全连假设）重算；'
       + '目前 PP 取你在该谱面上现有最高成绩的 PP（含其使用的 Mod，未游玩过显示 —）。';
     $('method-gate').textContent = '破纪录概率与提升列参考 AlphaOSU：已游玩的谱面用「预测 PP 高于目前 PP 的概率」正态近似破纪录概率'

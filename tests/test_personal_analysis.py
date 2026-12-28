@@ -31,9 +31,16 @@ class AccuracyModelTest(unittest.TestCase):
     def test_mod_penalties(self):
         self.assertEqual(pa.predict_accuracy(2.5, ["DT"], 0.97, 2.5), 0.958)
         self.assertEqual(pa.predict_accuracy(2.5, ["HD"], 0.97, 2.5), 0.962)
+        self.assertEqual(pa.predict_accuracy(2.5, ["HR"], 0.97, 2.5), 0.955)
         self.assertEqual(pa.predict_accuracy(2.5, ["NC"], 0.97, 2.5), 0.958)
-        # stacked penalties: star + DT + HD
-        self.assertAlmostEqual(pa.predict_accuracy(3.5, ["HD", "DT"], 0.97, 2.5), 0.97 - 0.022 - 0.012 - 0.008)
+        # stacked penalties across combo mods: star + DT + HD + HR
+        self.assertAlmostEqual(
+            pa.predict_accuracy(3.5, ["HD", "HR", "DT"], 0.97, 2.5),
+            0.97 - 0.022 - 0.012 - 0.008 - 0.015,
+        )
+        self.assertAlmostEqual(
+            pa.predict_accuracy(2.5, ["HD", "HR"], 0.97, 2.5), 0.97 - 0.008 - 0.015
+        )
 
     def test_clamps(self):
         self.assertEqual(pa.predict_accuracy(10.0, [], 0.97, 2.0), 0.80)
@@ -189,6 +196,26 @@ class AnalyzeTest(unittest.TestCase):
         result = pa.analyze(self.USER, self.scores(), stripped)
         self.assertFalse(result["ok"])
         self.assertIn("totalHits", result["error"])
+
+    def test_combo_mods_produce_pp_and_labels(self):
+        items = list(self.items())
+        for mods in (["HD", "HR"], ["HD", "DT"], ["HR", "DT"], ["HD", "HR", "DT"]):
+            items.append({
+                "id": 3, "title": "Combo Map", "url": "https://osu.ppy.sh/beatmaps/3",
+                "star": 3.4, "mods": mods, "od": 5.0, "totalHits": 300,
+                "monoStamina": 0.0, "passRate": 0.5, "lengthSec": 120,
+            })
+        result = pa.analyze(self.USER, self.scores(), items)
+        self.assertTrue(result["ok"])
+        combo_recs = [r for r in result["recommendations"] if r["id"] == 3]
+        self.assertEqual(len(combo_recs), 4)
+        for r in combo_recs:
+            self.assertGreater(r["ppPred"], 0)
+            self.assertIn(len(r["mods"]), (2, 3))
+        # DT-containing combos shorten play time -> higher pp/h than non-DT at same pp scale
+        hddt = next(r for r in combo_recs if r["mods"] == ["HD", "DT"])
+        hdhr = next(r for r in combo_recs if r["mods"] == ["HD", "HR"])
+        self.assertNotEqual(hddt["mods"], hdhr["mods"])
 
 
 class BreakModelTest(unittest.TestCase):

@@ -177,15 +177,33 @@ class DatasetTest(unittest.TestCase):
 
     def test_dataset_shape(self):
         items = self.payload["items"]
-        self.assertGreaterEqual(len(items), 200)
         per_map = {}
         for item in items:
             per_map.setdefault(item["id"], set()).add(tuple(sorted(item["mods"])))
-        expected = {("NM",), ("HD",), ("HR",), ("DT",)}
+        expected = {tuple(sorted(m)) for m in [
+            ["NM"], ["HD"], ["HR"], ["DT"],
+            ["HD", "HR"], ["HD", "DT"], ["HR", "DT"], ["HD", "HR", "DT"],
+        ]}
         for bid, mods in per_map.items():
             self.assertEqual(mods, expected, f"beatmap {bid} variants incomplete: {mods}")
+        self.assertEqual(len(items), len(per_map) * 8)
+        self.assertGreaterEqual(len(per_map), 50)
         self.assertFalse(any(item["title"].startswith("Example") for item in items),
                          "sample placeholder entries must not be in the public dataset")
+
+    def test_validator_rejects_invalid_mod_combos(self):
+        nm_combo = copy.deepcopy(self.payload)
+        nm_combo["items"][0]["mods"] = ["NM", "HD"]
+        self.assertTrue(vd.validate_dataset(nm_combo))
+        dup_combo = copy.deepcopy(self.payload)
+        dup_combo["items"][0]["mods"] = ["HD", "HD"]
+        self.assertTrue(vd.validate_dataset(dup_combo))
+        valid_combo = copy.deepcopy(self.payload)
+        # remove the original HD+HR variant (index 4) so there is no duplicate pair
+        del valid_combo["items"][4]
+        valid_combo["items"][0]["mods"] = ["HD", "HR"]
+        problems = vd.validate_dataset(valid_combo)
+        self.assertFalse([p for p in problems if "mods" in p])
 
     def test_validator_detects_broken_items(self):
         broken = copy.deepcopy(self.payload)

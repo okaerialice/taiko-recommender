@@ -3,7 +3,7 @@ const MODES = [
   { id: 0, label: 'osu!' },
   { id: 3, label: 'osu!mania' }
 ];
-const MODS = ['NM', 'HD', 'HR', 'DT'];
+const MODS = ['NM', 'HD', 'HR', 'DT', 'HD+HR', 'HD+DT', 'HR+DT', 'HD+HR+DT'];
 const SORT_LABELS = {
   ppPerHour: 'PP / 每小时',
   netPP: '预计 PP',
@@ -209,7 +209,7 @@ document.addEventListener(
 function filtered() {
   return dataset.items
     .filter((x) => x.gameMode === state.mode)
-    .filter((x) => state.mods.length === 0 || state.mods.some((m) => effectiveMods(x).includes(m)))
+    .filter((x) => state.mods.length === 0 || state.mods.some((m) => modLabel(x) === m))
     .filter((x) => x.star >= state.starMin && x.star <= state.starMax)
     .filter((x) => x.passRate * 100 >= state.passMin)
     .sort((a, b) => b[state.sortBy] - a[state.sortBy]);
@@ -334,7 +334,7 @@ function renderChart(rows) {
   const radius = rows.length > 40 ? 3.5 : 5;
   rows.forEach((r) => {
     const mods = effectiveMods(r);
-    const cls = mods.length === 1 && ['NM', 'HD', 'HR', 'DT'].includes(mods[0]) ? mods[0].toLowerCase() : 'dt';
+    const cls = mods.length === 1 && ['NM', 'HD', 'HR', 'DT'].includes(mods[0]) ? mods[0].toLowerCase() : 'mixed';
     const dot = svgEl('circle', {
       cx: sx(r.star).toFixed(1),
       cy: sy(r.ppPerHour).toFixed(1),

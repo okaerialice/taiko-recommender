@@ -81,6 +81,10 @@ def validate_dataset(payload):
         unknown = [m for m in mods if m not in ALLOWED_MODS]
         if unknown:
             problems.append(f"{prefix}.mods contains unsupported values: {unknown}")
+        elif len(mods) != len(set(mods)):
+            problems.append(f"{prefix}.mods contains duplicate mods: {mods}")
+        elif mods != ["NM"] and "NM" in mods:
+            problems.append(f"{prefix}.mods cannot combine NM with other mods: {mods}")
 
         length = item["lengthSec"]
         if not isinstance(length, int) or isinstance(length, bool) or length <= 0:

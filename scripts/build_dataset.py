@@ -11,7 +11,8 @@ Methodology (public, non-personalized, stdlib only):
 * Beatmap pool: ranked osu!taiko beatmaps listed by /beatmapsets/search
   (default sort: plays_desc, so community statistics have enough samples).
 * Per-mod difficulty: POST /beatmaps/{id}/attributes with real modded
-  attributes (star_rating, max_combo, mono_stamina_factor) for NM/HD/HR/DT.
+  attributes (star_rating, max_combo, mono_stamina_factor) for all 8
+  HD/HR/DT mod combinations.
 * passRate: community pass ratio = passcount / playcount from public beatmap
   statistics, smoothed toward the pool-wide pass rate with a Beta prior
   (--prior-plays pseudo-plays). The number is an all-mod aggregate because
@@ -49,11 +50,16 @@ DEFAULT_OUT = os.path.join(ROOT, "data", "recommend.json")
 
 # (item mods label, mods sent to API). "NM" is the item-level label used by
 # the frontend, while the attributes endpoint expects an empty mod list.
+# taiko supports all 8 HD/HR/DT combinations (NM or any non-empty subset).
 MOD_VARIANTS = [
     (["NM"], []),
     (["HD"], ["HD"]),
     (["HR"], ["HR"]),
     (["DT"], ["DT"]),
+    (["HD", "HR"], ["HD", "HR"]),
+    (["HD", "DT"], ["HD", "DT"]),
+    (["HR", "DT"], ["HR", "DT"]),
+    (["HD", "HR", "DT"], ["HD", "HR", "DT"]),
 ]
 
 _PACE = {"seconds": 1.05, "last": 0.0}

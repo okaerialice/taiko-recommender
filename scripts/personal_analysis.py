@@ -11,7 +11,8 @@ Method (documented approximation, not a real score prediction):
 * Profile fit: median accuracy / median star rating of the player's top-100
   plays that do not use a speed-changing mod (DT/NC/HT) -> "comfort point".
 * Predicted accuracy: comfort accuracy minus 2.2% per star above the comfort
-  point, minus 1.2% for DT and 0.8% for HD, clamped to [80%, 99.5%].
+  point, plus mod penalties that stack (DT/NC 1.2%, HD 0.8%, HR 1.5%), clamped
+  to [80%, 99.5%].
 * Predicted PP: osu!lazer taiko formula (build_dataset.taiko_pp, full combo)
   at the predicted accuracy, using per-item od / totalHits / monoStamina.
 * Net gain (`gain`): re-weight the player's top-100 pp list with 0.95**i
@@ -36,6 +37,7 @@ import build_dataset as bd
 STAR_STEP_PENALTY = 0.022
 DT_PENALTY = 0.012
 HD_PENALTY = 0.008
+HR_PENALTY = 0.015
 MIN_ACC = 0.80
 MAX_ACC = 0.995
 REACH_STAR_BUFFER = 1.15
@@ -67,12 +69,17 @@ def mod_acronyms(mods):
 
 
 def predict_accuracy(star_mod, mods, plain_acc, plain_star):
-    """Extrapolate hit accuracy from the player's top-100 comfort point."""
+    """Extrapolate hit accuracy from the player's top-100 comfort point.
+
+    Penalties stack across mods (DT/NC 1.2%, HD 0.8%, HR 1.5%).
+    """
     penalty = STAR_STEP_PENALTY * max(0.0, float(star_mod) - float(plain_star))
     if any(m in mods for m in ("DT", "NC")):
         penalty += DT_PENALTY
     if "HD" in mods:
         penalty += HD_PENALTY
+    if "HR" in mods:
+        penalty += HR_PENALTY
     return round(_clamp(float(plain_acc) - penalty, MIN_ACC, MAX_ACC), 4)
 
 
