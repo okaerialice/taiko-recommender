@@ -1,5 +1,5 @@
 {
-  "osu_client_id": "",
-  "osu_client_secret": "",
-  "note": "仅作字段模板，脚本不会自动读取本文件；请用环境变量 OSU_CLIENT_ID / OSU_CLIENT_SECRET 或 --client-id / --client-secret 传参，切勿把真实凭据提交到公开仓库。"
+  "clientId": "",
+  "clientSecret": "",
+  "note": "填写后将本文件重命名为 config.json，与 taiko-recommender.exe（或 serve.py）放在同一目录即可启用本地个人分析；也可用环境变量 OSU_CLIENT_ID / OSU_CLIENT_SECRET。切勿把真实凭据提交到公开仓库。scripts/build_dataset.py 不会自动读取本文件，请用 --client-id / --client-secret 或环境变量传参。"
 }

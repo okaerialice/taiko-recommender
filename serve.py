@@ -39,8 +39,13 @@ import urllib.request
 import webbrowser
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
+IS_FROZEN = bool(getattr(sys, "frozen", False))
+# PyInstaller onefile: embedded static assets live in sys._MEIPASS, while
+# user-editable files (config.json, data/recommend.json) sit next to the exe.
+BUNDLE_DIR = getattr(sys, "_MEIPASS", ROOT) if IS_FROZEN else ROOT
+APP_DIR = os.path.dirname(os.path.abspath(sys.executable)) if IS_FROZEN else ROOT
 SCRIPTS = os.path.join(ROOT, "scripts")
-if SCRIPTS not in sys.path:
+if SCRIPTS not in sys.path and not IS_FROZEN:
     sys.path.insert(0, SCRIPTS)
 
 import personal_analysis  # noqa: E402
@@ -64,6 +69,20 @@ class ApiError(Exception):
         self.message = message
 
 
+def default_secret_file():
+    """Auto-discovered config.json next to the program (or repository root)."""
+    candidate = os.path.join(APP_DIR, "config.json")
+    return candidate if os.path.isfile(candidate) else None
+
+
+def dataset_path():
+    """Path to data/recommend.json; an external copy next to the program wins."""
+    external = os.path.join(APP_DIR, "data", "recommend.json")
+    if os.path.isfile(external):
+        return external
+    return os.path.join(BUNDLE_DIR, "data", "recommend.json")
+
+
 def load_credentials(secret_path=None):
     """Return (client_id, client_secret) or None when not configured."""
     if secret_path:
@@ -71,8 +90,10 @@ def load_credentials(secret_path=None):
             raw = json.load(fd)
         if not isinstance(raw, dict):
             raise ValueError("credential file is not a JSON object")
-        cid = raw.get("clientId") or raw.get("client_id") or raw.get("OSU_CLIENT_ID")
-        csec = raw.get("clientSecret") or raw.get("client_secret") or raw.get("OSU_CLIENT_SECRET")
+        cid = (raw.get("clientId") or raw.get("client_id") or raw.get("OSU_CLIENT_ID")
+               or raw.get("osu_client_id"))
+        csec = (raw.get("clientSecret") or raw.get("client_secret") or raw.get("OSU_CLIENT_SECRET")
+                or raw.get("osu_client_secret"))
         if not cid or not csec:
             return None
         return str(cid), str(csec)
@@ -130,7 +151,7 @@ def fetch_api(token, path):
 
 def load_dataset():
     """Load data/recommend.json, re-reading it when the file changes on disk."""
-    path = os.path.join(ROOT, "data", "recommend.json")
+    path = dataset_path()
     mtime = os.path.getmtime(path)
     if _state["dataset"] is None or _state["dataset_mtime"] != mtime:
         with open(path, encoding="utf-8") as fd:
@@ -214,7 +235,27 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 return
             self._send_json(200, result)
             return
+        if parsed.path == "/data/recommend.json":
+            self._send_dataset_headers()
+            return
         super().do_GET()
+
+    def do_HEAD(self):  # noqa: N802 (http.server API)
+        if urllib.parse.urlsplit(self.path).path == "/data/recommend.json":
+            self._send_dataset_headers(only_head=True)
+            return
+        super().do_HEAD()
+
+    def _send_dataset_headers(self, only_head=False):
+        with open(dataset_path(), "rb") as fd:
+            body = fd.read()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        if not only_head:
+            self.wfile.write(body)
 
 
 def main() -> int:
@@ -228,23 +269,24 @@ def main() -> int:
     )
     args = parser.parse_args()
 
+    secret_file = args.secret or default_secret_file()
     try:
-        credentials = load_credentials(args.secret)
+        credentials = load_credentials(secret_file)
     except (OSError, ValueError, json.JSONDecodeError) as exc:
-        print(f"无法读取凭据文件 {args.secret}: {exc}", file=sys.stderr)
+        print(f"无法读取凭据文件 {secret_file}: {exc}", file=sys.stderr)
         return 1
     if credentials is None:
-        if args.secret:
-            print(f"凭据文件 {args.secret} 缺少 clientId/clientSecret 字段", file=sys.stderr)
+        if secret_file:
+            print(f"凭据文件 {secret_file} 缺少 clientId/clientSecret 字段", file=sys.stderr)
             return 1
         print(
-            "个人分析 API: 未配置凭据（设置 OSU_CLIENT_ID/OSU_CLIENT_SECRET 环境变量，"
-            "或使用 --secret <config.json> 启动）",
+            "个人分析 API: 未配置凭据（把 config.json 放在程序同目录、设置 "
+            "OSU_CLIENT_ID/OSU_CLIENT_SECRET 环境变量或使用 --secret <config.json> 均可启用）",
             flush=True,
         )
     _state["credentials"] = credentials
 
-    handler = functools.partial(Handler, directory=ROOT)
+    handler = functools.partial(Handler, directory=BUNDLE_DIR)
     httpd = None
     port = args.port
     for candidate in range(args.port, args.port + 20):
@@ -262,10 +304,12 @@ def main() -> int:
     if port != args.port:
         print(f"端口 {args.port} 已被占用，改用 {port}。", flush=True)
     if credentials:
-        source = f"--secret {args.secret}" if args.secret else "环境变量"
+        source = f"--secret {secret_file}" if secret_file else "环境变量"
         print(f"个人分析 API: 已启用（凭据来源：{source}）", flush=True)
     print(f"刷图推荐 · osu!taiko 本地预览: {url}", flush=True)
     print(f"个人分析页面: {url}personal.html", flush=True)
+    if IS_FROZEN:
+        print("便携模式：直接关闭本窗口即可停止服务。", flush=True)
     print("按 Ctrl+C 停止。", flush=True)
 
     if not args.no_open:

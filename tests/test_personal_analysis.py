@@ -256,6 +256,33 @@ class CredentialsTest(unittest.TestCase):
         self.addCleanup(os.unlink, path)
         self.assertEqual(serve.load_credentials(path), ("file-id", "file-secret"))
 
+    def test_default_secret_file_and_external_dataset_priority(self):
+        serve = self._serve()
+        with tempfile.TemporaryDirectory() as tmp:
+            app_dir = os.path.join(tmp, "app")
+            bundle_dir = os.path.join(tmp, "bundle")
+            os.makedirs(os.path.join(app_dir, "data"))
+            os.makedirs(os.path.join(bundle_dir, "data"))
+            orig_app, orig_bundle = serve.APP_DIR, serve.BUNDLE_DIR
+            try:
+                serve.APP_DIR = app_dir
+                serve.BUNDLE_DIR = bundle_dir
+                self.assertIsNone(serve.default_secret_file())
+                bundled_json = os.path.join(bundle_dir, "data", "recommend.json")
+                external_json = os.path.join(app_dir, "data", "recommend.json")
+                with open(bundled_json, "w", encoding="utf-8") as fd:
+                    json.dump({"items": []}, fd)
+                self.assertEqual(serve.dataset_path(), bundled_json)
+                with open(external_json, "w", encoding="utf-8") as fd:
+                    json.dump({"items": []}, fd)
+                self.assertEqual(serve.dataset_path(), external_json)
+                cfg = os.path.join(app_dir, "config.json")
+                with open(cfg, "w", encoding="utf-8") as fd:
+                    json.dump({"clientId": "a", "clientSecret": "b"}, fd)
+                self.assertEqual(serve.default_secret_file(), cfg)
+            finally:
+                serve.APP_DIR, serve.BUNDLE_DIR = orig_app, orig_bundle
+
     def test_file_without_fields_returns_none(self):
         serve = self._serve()
         with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as fd:

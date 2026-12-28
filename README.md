@@ -26,6 +26,14 @@ python -m http.server 8000
 # 浏览器打开 http://127.0.0.1:8000
 ```
 
+## Windows 便携版（免安装 exe）
+
+不想装 Python 的 Windows 用户可以直接从 [GitHub Releases](https://github.com/okaerialice/taiko-recommender/releases) 下载 `taiko-recommender-v*-windows-x64-portable.zip`：
+
+- 解压后双击 `taiko-recommender.exe`：自动启动本地服务并打开浏览器（无需 Python，公开推荐数据内嵌在 exe 中，外置 `data/recommend.json` 可单独替换）
+- 想用「个人分析」：把包内 `config.example.json` 复制为 `config.json`（放在 exe 同目录），填入你自己的 `clientId` / `clientSecret` 后重新双击 exe 即可；程序不会携带或上传任何内置凭据
+- 源码运行方式同样支持自动读取同目录的 `config.json`（优先级：`--secret` > 环境变量 > 同目录 `config.json`）
+
 ## 个人分析（仅本地）
 
 `personal.html` 仿 AlphaOSU 的 pp-recommend 交互：输入 osu! 用户名或 ID → 展示账号画像与个性化推荐表。**只在本地部署时可用**（线上 GitHub Pages 是纯静态，没有 API；页面检测不到 `/api/health` 时会提示仅本地可用）。
