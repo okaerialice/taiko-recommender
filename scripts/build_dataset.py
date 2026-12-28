@@ -8,9 +8,10 @@ Usage:
 
 Methodology (public, non-personalized, stdlib only):
 
-* Beatmap pool: ranked osu!taiko beatmaps listed by /beatmapsets/search.
+* Beatmap pool: ranked osu!taiko beatmaps listed by /beatmapsets/search
+  (default sort: plays_desc, so community statistics have enough samples).
 * Per-mod difficulty: POST /beatmaps/{id}/attributes with real modded
-  attributes (star_rating, rhythm_difficulty, max_combo) for NM/HD/HR/DT.
+  attributes (star_rating, max_combo, mono_stamina_factor) for NM/HD/HR/DT.
 * passRate: community pass ratio = passcount / playcount from public beatmap
   statistics, smoothed toward the pool-wide pass rate with a Beta prior
   (--prior-plays pseudo-plays). The number is an all-mod aggregate because
@@ -18,9 +19,10 @@ Methodology (public, non-personalized, stdlib only):
 * netPP: estimated single-play PP using the open-source osu!lazer
   TaikoPerformanceCalculator formula (difficulty version 20260706) assuming a
   full combo at a fixed reference accuracy (--reference-accuracy, default
-  0.97). Attributes not exposed by the public API (consistency_factor,
-  mono_stamina_factor) use neutral defaults (1.0 / 0.0), so this is a
-  documented approximation, not any player's exact in-game PP.
+  0.97). The public attributes endpoint exposes mono_stamina_factor (used),
+  but not rhythm_difficulty / consistency_factor, so rhythm penalty is
+  disabled and consistency_factor stays at 1.0 -- a documented approximation,
+  not any player's exact in-game PP.
 * ppPerHour: netPP / expected play time in hours (DT shortens the beatmap by
   1.5x).
 
@@ -128,7 +130,7 @@ def token(client_id: str, client_secret: str) -> str:
     return access_token
 
 
-def search_ranked_taiko(access: str, limit: int, sort: str = "ranked_desc") -> list:
+def search_ranked_taiko(access: str, limit: int, sort: str = "plays_desc") -> list:
     """Collect beatmap IDs for ranked taiko beatmaps via cursor pagination."""
     ids = []
     seen = set()
@@ -212,12 +214,13 @@ def _logistic(x: float, midpoint: float, multiplier: float, max_value: float) ->
 
 
 def taiko_pp(star: float, rhythm_difficulty, od: float, mods, total_hits: int,
-             reference_accuracy: float = 0.97) -> float:
+             reference_accuracy: float = 0.97, mono_stamina_factor: float = 0.0) -> float:
     """Estimate PP for a full-combo play at reference accuracy.
 
     Ported from osu!lazer's open-source TaikoPerformanceCalculator
-    (difficulty version 20260706). Public API does not expose
-    consistency_factor / mono_stamina_factor, so they use neutral defaults.
+    (difficulty version 20260706). Public attributes do not expose
+    rhythm_difficulty / consistency_factor, so rhythm penalty is skipped and
+    consistency_factor stays 1.0; mono_stamina_factor is taken from the API.
     """
     if star <= 0 or total_hits <= 0 or not (0.5 < reference_accuracy <= 1.0):
         return 0.0
@@ -248,8 +251,7 @@ def taiko_pp(star: float, rhythm_difficulty, od: float, mods, total_hits: int,
         max_value=0.25 * rhythm_factor ** 3,
     )
 
-    consistency_factor = 1.0  # not exposed by public API
-    mono_stamina_factor = 0.0  # not exposed by public API
+    consistency_factor = 1.0  # not exposed by public attributes
     total_difficult_hits = total_hits * consistency_factor
 
     base_difficulty = 5.0 * max(1.0, star * rhythm_penalty / 0.110) - 4.0
@@ -283,6 +285,18 @@ def smoothed_pass_rate(passes: int, plays: int, prior_rate: float, prior_plays: 
     return round(_clamp(rate, 0.01, 0.99), 2)
 
 
+def beatmap_title(beatmap: dict) -> str:
+    """Build a display title from the nested beatmapset and difficulty name."""
+    beatmapset = beatmap.get("beatmapset") or {}
+    title = beatmapset.get("title") or beatmap.get("title") or ""
+    artist = beatmapset.get("artist") or ""
+    version = beatmap.get("version") or ""
+    name = f"{artist} - {title}" if artist and title else (title or artist)
+    if version:
+        name = f"{name} [{version}]" if name else version
+    return name or f"Beatmap {beatmap.get('id')}"
+
+
 def estimate(beatmap: dict, mods_label: list, mods_api: list, attributes: dict,
              pass_rate: float, reference_accuracy: float = 0.97) -> dict:
     """Build one public recommendation item from public beatmap/attribute data."""
@@ -291,7 +305,15 @@ def estimate(beatmap: dict, mods_label: list, mods_api: list, attributes: dict,
     if total_hits <= 0:
         total_hits = int(attributes.get("max_combo") or beatmap.get("max_combo") or 1)
     od = float(beatmap.get("accuracy", 5.0))
-    pp = taiko_pp(star, attributes.get("rhythm_difficulty"), od, mods_api, total_hits, reference_accuracy)
+    pp = taiko_pp(
+        star,
+        attributes.get("rhythm_difficulty"),
+        od,
+        mods_api,
+        total_hits,
+        reference_accuracy,
+        float(attributes.get("mono_stamina_factor") or 0.0),
+    )
 
     length_sec = int(beatmap.get("hit_length") or beatmap.get("total_length") or 0)
     play_sec = max(1.0, length_sec / (1.5 if "DT" in mods_api else 1.0))
@@ -299,7 +321,7 @@ def estimate(beatmap: dict, mods_label: list, mods_api: list, attributes: dict,
     plays = int(beatmap.get("playcount") or 0)
     return {
         "id": beatmap["id"],
-        "title": beatmap.get("title", ""),
+        "title": beatmap_title(beatmap),
         "star": round(star, 2),
         "mods": mods_label,
         "lengthSec": length_sec,
@@ -380,7 +402,7 @@ def main():
     parser.add_argument("--client-id", default=os.environ.get("OSU_CLIENT_ID"))
     parser.add_argument("--client-secret", default=os.environ.get("OSU_CLIENT_SECRET"))
     parser.add_argument("--limit", type=int, default=200, help="最多拉取多少张 ranked taiko 谱面")
-    parser.add_argument("--sort", default="ranked_desc", help="beatmapsets/search 排序，如 ranked_desc / plays_desc")
+    parser.add_argument("--sort", default="plays_desc", help="beatmapsets/search 排序，如 plays_desc / ranked_desc")
     parser.add_argument("--min-plays", type=int, default=50, help="低于该游玩次数的谱面不纳入")
     parser.add_argument("--prior-plays", type=int, default=50, help="存活率平滑的先验游玩次数")
     parser.add_argument("--reference-accuracy", type=float, default=0.97, help="PP 估算基准准确率（0.5~1.0）")
