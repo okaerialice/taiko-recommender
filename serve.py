@@ -1,23 +1,23 @@
 #!/usr/bin/env python3
-"""Local preview server + personal analysis API for taiko-recommender.
+"""Local / hosted server + personal analysis API for taiko-recommender.
 
-The site is fully static, but app.js loads data/recommend.json with fetch(),
-so it has to be served over HTTP rather than opened via file://.
-
-On top of the static files this local server exposes two small endpoints for
-the personal analysis page (personal.html):
+Serves an allowlist of static pages/assets plus two small JSON endpoints:
 
     GET /api/health
-        -> {"ok": true, "personal": true, "service": "taiko-recommender-local"}
-    GET /api/analyze?uid=<username or id>
+        -> {"ok": true, "personal": true, "credentials": true, "mode": ...}
+    GET /api/analyze?uid=<username or id>[&refresh=1]
         Fetches the player's public taiko profile + top-100 scores through the
         osu! API v2 (client credentials) and returns personalized PP
         recommendations computed from data/recommend.json.
 
-Credentials are read from the local environment (OSU_CLIENT_ID /
-OSU_CLIENT_SECRET) or a --secret JSON file such as {"clientId": "...",
-"clientSecret": "..."}; they are never written to disk or returned by the
-server. The public GitHub Pages deployment stays purely static.
+Security: only files listed in ALLOWED_STATIC are ever served over HTTP, so
+config.json, Python sources, tests and dotfiles can never be downloaded.
+
+Credentials are read from a --secret JSON file, the local environment
+(OSU_CLIENT_ID / OSU_CLIENT_SECRET), or config.json next to the program; they
+are never served over HTTP or returned by the API. When a visitor opens the page
+without local credentials, personal.js falls back to the hosted public API
+configured in api-config.js.
 
 Usage:
     python serve.py                               # static (+ API if env vars set)
@@ -26,10 +26,12 @@ Usage:
     python serve.py --no-open                     # do not open the browser
 """
 import argparse
+import collections
 import functools
 import http.server
 import json
 import os
+import re
 import sys
 import threading
 import time
@@ -53,12 +55,41 @@ import personal_analysis  # noqa: E402
 API = "https://osu.ppy.sh/api/v2"
 TOKEN_URL = "https://osu.ppy.sh/oauth/token"
 
+# Only these files are ever served over HTTP. Credentials (config.json), Python
+# sources, tests and dotfiles are never reachable even if placed next to the app.
+ALLOWED_STATIC = {
+    "index.html",
+    "personal.html",
+    "styles.css",
+    "app.js",
+    "personal.js",
+    "api-config.js",
+    "data/recommend.json",
+}
+STATIC_TYPES = {
+    "index.html": "text/html; charset=utf-8",
+    "personal.html": "text/html; charset=utf-8",
+    "styles.css": "text/css; charset=utf-8",
+    "app.js": "application/javascript; charset=utf-8",
+    "personal.js": "application/javascript; charset=utf-8",
+    "api-config.js": "application/javascript; charset=utf-8",
+}
+CACHE_TTL = int(os.environ.get("TAIKO_CACHE_TTL", "600"))
+RATE_WINDOW = 60
+RATE_LIMIT = int(os.environ.get("TAIKO_RATE_LIMIT", "30"))
+
 _state = {
     "credentials": None,
     "token": None,
     "token_expires": 0.0,
     "dataset_mtime": None,
     "dataset": None,
+    "landing": "personal" if IS_FROZEN else "index",
+    "public": os.environ.get("TAIKO_PUBLIC") == "1",
+    "cache": {},
+    "rate_hits": collections.defaultdict(collections.deque),
+    "lock": threading.Lock(),
+    "slots": threading.BoundedSemaphore(int(os.environ.get("TAIKO_MAX_CONCURRENCY", "4"))),
 }
 
 
@@ -160,35 +191,137 @@ def load_dataset():
     return _state["dataset"]
 
 
-def analyze_user(term):
-    """Run the personal analysis for an osu! username or numeric id."""
+def analyze_user(term, refresh=False, client_ip=None):
+    """Run the personal analysis for an osu! username or numeric id.
+
+    Results are cached in memory (CACHE_TTL seconds, keyed by term + dataset
+    mtime). In public mode a per-IP rate limit and a global concurrency slot
+    protect the shared osu! OAuth client from abuse.
+    """
     term = str(term).strip()
     if not term:
         raise ApiError(400, "缺少 uid 参数（osu! 用户名或 ID）")
+    if len(term) > 64:
+        raise ApiError(400, "用户名或 ID 过长")
     if not _state["credentials"]:
         raise ApiError(
             503,
-            "未配置 osu! API 凭据：请用 --secret <config.json> 启动，"
-            "或设置 OSU_CLIENT_ID / OSU_CLIENT_SECRET 环境变量后重启。",
+            "分析服务暂未配置 osu! API 凭据"
+            + ("" if _state["public"] else "（本地服务请用 --secret <config.json> 或设置 OSU_CLIENT_ID / OSU_CLIENT_SECRET）"),
         )
-    token = get_token(*_state["credentials"])
-    quoted = urllib.parse.quote(term, safe="")
+
+    mtime = os.path.getmtime(dataset_path())
+    cache_key = (term.lower(), mtime)
+    now = time.time()
+    if not refresh:
+        with _state["lock"]:
+            hit = _state["cache"].get(cache_key)
+            if hit and hit[0] > now:
+                return hit[1]
+
+    acquired = False
+    if _state["public"]:
+        now = time.time()
+        with _state["lock"]:
+            bucket = _state["rate_hits"][client_ip or "-"]
+            while bucket and now - bucket[0] > RATE_WINDOW:
+                bucket.popleft()
+            if len(bucket) >= RATE_LIMIT:
+                raise ApiError(429, f"查询太频繁了，每分钟最多查询 {RATE_LIMIT} 次，请稍后再试。")
+            bucket.append(now)
+        acquired = _state["slots"].acquire(blocking=False)
+        if not acquired:
+            raise ApiError(429, "当前查询人数较多，请几秒钟后再试。")
+
     try:
-        user = fetch_api(token, f"/users/{quoted}/taiko")
-    except ApiError as exc:
-        if exc.status == 404:
-            raise ApiError(404, f"找不到 osu! 用户「{term}」（或该用户没有 taiko 资料）")
-        raise
-    uid = user.get("id")
-    scores = fetch_api(token, f"/users/{uid}/scores/best?mode=taiko&limit=100")
-    dataset = load_dataset()
-    items = dataset.get("items") or []
-    meta = {
-        "generatedAt": dataset.get("generatedAt"),
-        "itemCount": len(items),
-        "mapCount": len({item.get("id") for item in items}),
-    }
-    return personal_analysis.analyze(user, scores, items, meta)
+        token = get_token(*_state["credentials"])
+        quoted = urllib.parse.quote(term, safe="")
+        try:
+            user = fetch_api(token, f"/users/{quoted}/taiko")
+        except ApiError as exc:
+            if exc.status == 404:
+                raise ApiError(404, f"找不到 osu! 用户「{term}」（或该用户没有 taiko 资料）")
+            raise
+        uid = user.get("id")
+        scores = fetch_api(token, f"/users/{uid}/scores/best?mode=taiko&limit=100")
+        dataset = load_dataset()
+        items = dataset.get("items") or []
+        meta = {
+            "generatedAt": dataset.get("generatedAt"),
+            "itemCount": len(items),
+            "mapCount": len({item.get("id") for item in items}),
+        }
+        result = personal_analysis.analyze(user, scores, items, meta)
+    finally:
+        if acquired:
+            _state["slots"].release()
+
+    if CACHE_TTL > 0:
+        with _state["lock"]:
+            if len(_state["cache"]) > 512:
+                for k in [k for k, v in _state["cache"].items() if v[0] <= now]:
+                    _state["cache"].pop(k, None)
+            _state["cache"][cache_key] = (time.time() + CACHE_TTL, result)
+    return result
+
+
+def public_upstream():
+    """Return (base_url, sharecode) of the hosted API for zero-config fallback.
+
+    Reads TAIKO_PUBLIC_API / TAIKO_PUBLIC_SHARECODE from env first, else parses
+    api-config.js. When a local server has no credentials of its own, it proxies
+    /api/analyze to this upstream so local pages work out of the box too.
+    """
+    base = os.environ.get("TAIKO_PUBLIC_API", "").strip().rstrip("/")
+    code = os.environ.get("TAIKO_PUBLIC_SHARECODE", "").strip()
+    cfg = os.path.join(BUNDLE_DIR, "api-config.js")
+    if (not base or not code) and os.path.isfile(cfg):
+        try:
+            with open(cfg, encoding="utf-8") as fd:
+                text = fd.read()
+            if not base:
+                m = re.search(r'TAIKO_PUBLIC_API\s*=\s*["\']([^"\']+)["\']', text)
+                if m:
+                    base = m.group(1).strip().rstrip("/")
+            if not code:
+                m = re.search(r'TAIKO_PUBLIC_SHARECODE\s*=\s*["\']([^"\']*)["\']', text)
+                if m:
+                    code = m.group(1).strip()
+        except OSError:
+            pass
+    return (base, code) if base else ("", "")
+
+
+def proxy_analyze(term, refresh=False):
+    base, code = public_upstream()
+    if not base:
+        raise ApiError(
+            503,
+            "本地未配置凭据且未配置在线分析服务（本地可加 --secret <config.json> 或设置环境变量）",
+        )
+    params = {"uid": term}
+    if refresh:
+        params["refresh"] = "1"
+    if code:
+        params["sharecode"] = code
+    url = f"{base}/api/analyze?{urllib.parse.urlencode(params)}"
+    request = urllib.request.Request(url, headers={"Accept": "application/json"})
+    try:
+        with urllib.request.urlopen(request, timeout=45) as response:
+            data = json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        raw = exc.read().decode("utf-8", "replace")
+        try:
+            body = json.loads(raw)
+            msg = body.get("error") or raw[:200]
+        except (ValueError, AttributeError):
+            msg = raw[:200]
+        raise ApiError(exc.code, str(msg or f"在线分析服务 HTTP {exc.code}"))
+    except urllib.error.URLError as exc:
+        raise ApiError(502, f"暂时连不上在线分析服务：{exc.reason}")
+    if not isinstance(data, dict) or data.get("ok") is False:
+        raise ApiError(502, str((data or {}).get("error") if isinstance(data, dict) else "在线分析服务返回格式异常"))
+    return data
 
 
 class LocalHTTPServer(http.server.ThreadingHTTPServer):
@@ -209,8 +342,48 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
+        self.send_header("Access-Control-Allow-Origin", "*")
         self.end_headers()
         self.wfile.write(body)
+
+    def do_OPTIONS(self):  # noqa: N802 (http.server API)
+        self.send_response(204)
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, HEAD, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "*")
+        self.send_header("Access-Control-Max-Age", "86400")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    def _serve_static(self, path, only_head=False):
+        rel = urllib.parse.unquote(path).lstrip("/")
+        if not rel:
+            rel = f"{_state['landing']}.html"
+        if rel == "favicon.ico":
+            self.send_response(204)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        if rel not in ALLOWED_STATIC:
+            self.send_error(404, "Not found")
+            return
+        if rel == "data/recommend.json":
+            self._send_dataset_headers(only_head=only_head)
+            return
+        full = os.path.join(BUNDLE_DIR, rel)
+        try:
+            with open(full, "rb") as fd:
+                body = fd.read()
+        except OSError:
+            self.send_error(404, "Not found")
+            return
+        self.send_response(200)
+        self.send_header("Content-Type", STATIC_TYPES[rel])
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        if not only_head:
+            self.wfile.write(body)
 
     def do_GET(self):  # noqa: N802 (http.server API)
         parsed = urllib.parse.urlsplit(self.path)
@@ -219,14 +392,20 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 "ok": True,
                 "personal": True,
                 "service": "taiko-recommender-local",
+                "mode": "public" if _state["public"] else "local",
                 "credentials": bool(_state["credentials"]),
             })
             return
         if parsed.path == "/api/analyze":
             query = urllib.parse.parse_qs(parsed.query)
             term = (query.get("uid") or [""])[0].strip()
+            refresh = (query.get("refresh") or [""])[0] in ("1", "true")
+            client_ip = self.headers.get("X-Forwarded-For", "").split(",")[0].strip() or self.client_address[0]
             try:
-                result = analyze_user(term)
+                if not _state["credentials"]:
+                    result = proxy_analyze(term, refresh=refresh)
+                else:
+                    result = analyze_user(term, refresh=refresh, client_ip=client_ip)
             except ApiError as exc:
                 self._send_json(exc.status, {"ok": False, "error": exc.message})
                 return
@@ -235,16 +414,14 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 return
             self._send_json(200, result)
             return
-        if parsed.path == "/data/recommend.json":
-            self._send_dataset_headers()
-            return
-        super().do_GET()
+        self._serve_static(parsed.path, only_head=False)
 
     def do_HEAD(self):  # noqa: N802 (http.server API)
-        if urllib.parse.urlsplit(self.path).path == "/data/recommend.json":
-            self._send_dataset_headers(only_head=True)
+        parsed = urllib.parse.urlsplit(self.path)
+        if parsed.path.startswith("/api/"):
+            self._send_json(405, {"ok": False, "error": "Method not allowed"})
             return
-        super().do_HEAD()
+        self._serve_static(parsed.path, only_head=True)
 
     def _send_dataset_headers(self, only_head=False):
         with open(dataset_path(), "rb") as fd:
@@ -253,6 +430,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
+        self.send_header("Access-Control-Allow-Origin", "*")
         self.end_headers()
         if not only_head:
             self.wfile.write(body)
@@ -260,14 +438,29 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Serve taiko-recommender locally over HTTP.")
-    parser.add_argument("--port", type=int, default=8000, help="port to listen on (default: 8000)")
-    parser.add_argument("--host", default="127.0.0.1", help="address to bind (default: 127.0.0.1)")
+    parser.add_argument("--port", type=int, default=int(os.environ.get("PORT", "8000")), help="port to listen on (default: PORT env or 8000)")
+    parser.add_argument("--host", default=os.environ.get("HOST", "127.0.0.1"), help="address to bind (default: 127.0.0.1)")
     parser.add_argument("--no-open", action="store_true", help="do not open the browser automatically")
     parser.add_argument(
         "--secret",
         help="path to a local JSON file with clientId/clientSecret for the personal analysis API",
     )
+    parser.add_argument(
+        "--landing",
+        choices=["index", "personal"],
+        default=os.environ.get("TAIKO_LANDING") or ("personal" if IS_FROZEN else "index"),
+        help="which page to serve at / (portable exe defaults to personal)",
+    )
+    parser.add_argument(
+        "--public",
+        action="store_true",
+        default=_state["public"],
+        help="enable public-mode rate limiting (also TAIKO_PUBLIC=1)",
+    )
     args = parser.parse_args()
+
+    _state["landing"] = args.landing
+    _state["public"] = bool(args.public)
 
     secret_file = args.secret or default_secret_file()
     try:
@@ -279,11 +472,11 @@ def main() -> int:
         if secret_file:
             print(f"凭据文件 {secret_file} 缺少 clientId/clientSecret 字段", file=sys.stderr)
             return 1
-        print(
-            "个人分析 API: 未配置凭据（把 config.json 放在程序同目录、设置 "
-            "OSU_CLIENT_ID/OSU_CLIENT_SECRET 环境变量或使用 --secret <config.json> 均可启用）",
-            flush=True,
-        )
+        up_base, _ = public_upstream()
+        if up_base:
+            print(f"个人分析 API: 本地未配凭据，将自动转发到在线分析服务（{up_base}），打开页面即可直接查询。", flush=True)
+        else:
+            print("个人分析 API: 未配置凭据且未配置在线服务。", flush=True)
     _state["credentials"] = credentials
 
     handler = functools.partial(Handler, directory=BUNDLE_DIR)
@@ -306,8 +499,9 @@ def main() -> int:
     if credentials:
         source = f"--secret {secret_file}" if secret_file else "环境变量"
         print(f"个人分析 API: 已启用（凭据来源：{source}）", flush=True)
-    print(f"刷图推荐 · osu!taiko 本地预览: {url}", flush=True)
-    print(f"个人分析页面: {url}personal.html", flush=True)
+    print(f"打开首页: {url}（落地页：{args.landing}）", flush=True)
+    print(f"个人分析（输入 ID 直接查）: {url}personal.html", flush=True)
+    print(f"公开推荐池页面: {url}index.html", flush=True)
     if IS_FROZEN:
         print("便携模式：直接关闭本窗口即可停止服务。", flush=True)
     print("按 Ctrl+C 停止。", flush=True)

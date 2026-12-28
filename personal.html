@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>个人分析 · 刷图推荐 osu!taiko</title>
-  <meta name="description" content="本地个人分析：输入 osu! 用户名或 ID，基于公开 Taiko Top100 拟合准确率，对候选谱面按个人预测 PP 与 Top100 净提升排序。">
+  <meta name="description" content="个人刷图分析：输入 osu! 用户名或 ID 即可查询，基于公开 Taiko Top100 拟合准确率，计算预测 PP、破纪录概率与 Top100 提升推荐。无需登录、无需配置密钥。">
   <link rel="stylesheet" href="styles.css">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='44' fill='%23ff5a3c'/><circle cx='50' cy='50' r='26' fill='%230b0a0d'/></svg>">
 </head>
@@ -27,25 +27,25 @@
       <span class="brand-text">TaikoPicks<sup>personal</sup></span>
     </a>
     <nav class="topnav" aria-label="页面导航">
-      <a href="index.html">公开站</a>
-      <a href="personal.html" class="active">Personal</a>
+      <a href="index.html">公开推荐池</a>
+      <a href="personal.html" class="active">个人查询</a>
       <a href="index.html#method">Method</a>
     </nav>
-    <span class="badge personal-badge" id="api-badge">检测本地服务…</span>
+    <span class="badge personal-badge" id="api-badge">检测分析服务…</span>
   </header>
 
   <main id="top">
     <!-- 入口 ---------------------------------------------------------------->
     <section class="personal-entry" id="entry-view">
-      <p class="kicker"><span class="kicker-dot"></span>personal analysis <span class="dim">/</span> local only</p>
+      <p class="kicker"><span class="kicker-dot"></span>personal analysis <span class="dim">/</span> instant lookup</p>
       <h1 class="personal-title">
         <span class="title-row"><span>WHAT SHOULD</span></span>
         <span class="title-row"><em>you</em> <span class="stroke">PLAY?</span></span>
       </h1>
       <p class="hero-lede">
         输入 osu! 用户名或 ID，读取你的公开 <b>Taiko Top100</b> 拟合个人准确率曲线，
-        对候选谱面按你的预测成绩重算 PP，并估算插入 Top100 后的净提升——只在本机分析，
-        不保存成绩与凭据。
+        对候选谱面按你的预测成绩重算 PP，并估算插入 Top100 后的净提升——
+        <b>打开就能查</b>，无需登录授权，也无需配置任何密钥。
       </p>
 
       <form class="panel personal-panel" id="analyze-form" autocomplete="off">
@@ -60,8 +60,8 @@
           <div class="chips" id="history-chips"></div>
         </div>
         <p class="personal-hint" id="entry-hint">
-          分析通过本地服务请求 osu! API v2 的公开端点（用户资料 + Taiko Top100），在内存里计算，不写入也不上传任何成绩或凭据；
-          历史账号仅保存在本机浏览器的 localStorage。需要先在终端运行 <code>python serve.py --secret &lt;config.json&gt;</code> 启用本地 API。
+          直接输入 osu! 用户名或数字 ID（也支持别人的 ID），点「分析」即可。查询的是 osu! 公开资料与公开 Top100 成绩，
+          不需要账号密码或 OAuth 授权；历史查询账号只保存在你自己浏览器的 localStorage 里。
         </p>
       </form>
     </section>
@@ -242,11 +242,12 @@
   <footer>
     <div class="footer-word" aria-hidden="true">PLAY YOUR OWN!</div>
     <div class="footer-row">
-      <span>本地个人分析 · 读取 osu! API v2 公开端点 · 凭据只存在本机 · <a href="index.html">返回公开站</a></span>
+      <span>个人刷图分析 · 读取 osu! API v2 公开数据 · 免登录免配置 · <a href="index.html">查看公开推荐池</a></span>
       <span id="footer-stats"></span>
     </div>
   </footer>
 
+  <script src="api-config.js"></script>
   <script src="personal.js"></script>
 </body>
 </html>

@@ -1,4 +1,6 @@
-/* Personal analysis page — local-only, talks to serve.py /api/analyze.
+/* Personal analysis page — talks to /api/analyze (local credentialed server when
+   available, otherwise the hosted public API in api-config.js) so visitors can
+   type an osu! ID and query immediately with zero configuration.
    Dark theme (shares styles.css with the public site). The filter panel and
    table columns are modelled on AlphaOSU's Recommend page (filtered locally
    over /api/analyze results, with localStorage persistence). */
@@ -20,6 +22,7 @@
     data: null,
     busy: false,
     term: '',
+    apiBase: null, // null = not checked yet; '' = same-origin; URL = hosted API
     f: {
       search: '', passMin: 20, passMax: 100, breakMin: 20, breakMax: 100,
       starMin: 0, starMax: 12, hidePlayed: false, onlyReachable: true,
@@ -169,15 +172,28 @@
     const panel = $('error-panel');
     panel.classList.remove('hidden');
     const msg = err && err.message ? err.message : String(err);
+    const onlineBase = String(window.TAIKO_PUBLIC_API || '').replace(/\/+$/, '');
     if (msg === 'API_UNAVAILABLE') {
-      $('error-text').textContent = '个人分析需要本地服务：当前页面没有检测到本地 API（线上纯静态站点不含此功能）。';
-      $('error-hint').textContent = '在仓库根目录运行 python serve.py --secret <config.json>，然后通过 http://127.0.0.1:8000/personal.html 访问。';
+      $('error-text').textContent = '暂时连不上分析服务（可能正在启动或过载），请稍后再点一次「分析」。';
+      if (onlineBase) {
+        const link = document.createElement('a');
+        link.href = onlineBase + '/';
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.textContent = '点此直接打开在线查询站 →';
+        $('error-hint').textContent = '也可以 ';
+        $('error-hint').appendChild(link);
+      } else {
+        $('error-hint').textContent = '请稍后重试。';
+      }
     } else {
       $('error-text').textContent = msg;
       if (err && err.status === 404) {
-        $('error-hint').textContent = '请检查 osu! 用户名或 ID 是否正确。';
+        $('error-hint').textContent = '请检查 osu! 用户名或 ID 是否正确（支持直接输入数字 ID，如 18484921）。';
+      } else if (err && err.status === 429) {
+        $('error-hint').textContent = '查询频率过高或同时使用的人数较多，休息十几秒再试即可。';
       } else if (err && err.status === 503) {
-        $('error-hint').textContent = '启动服务时用 --secret <config.json> 指定凭据文件，或设置 OSU_CLIENT_ID / OSU_CLIENT_SECRET 环境变量后重启。';
+        $('error-hint').textContent = '分析服务暂时不可用，请稍后重试。';
       } else {
         $('error-hint').textContent = '';
       }
@@ -528,6 +544,80 @@
 
   /* ---- analysis request ------------------------------------------------- */
 
+  function publicApiBase() {
+    return String(window.TAIKO_PUBLIC_API || '').trim().replace(/\/+$/, '');
+  }
+
+  function buildApiUrl(base, pathAndQuery) {
+    if (!base) return pathAndQuery; // same-origin: no sharecode needed
+    const code = String(window.TAIKO_PUBLIC_SHARECODE || '').trim();
+    if (!code) return base + pathAndQuery;
+    const sep = pathAndQuery.includes('?') ? '&' : '?';
+    return `${base}${pathAndQuery}${sep}sharecode=${encodeURIComponent(code)}`;
+  }
+
+  async function fetchJson(url, timeoutMs) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs || 45000);
+    try {
+      const res = await fetch(url, { cache: 'no-store', signal: ctrl.signal, credentials: 'omit' });
+      let payload = null;
+      try {
+        payload = await res.json();
+      } catch (e) {
+        payload = null;
+      }
+      return { res, payload };
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  function setBadge(text, live) {
+    const badge = $('api-badge');
+    badge.textContent = text;
+    badge.className = `badge personal-badge ${live ? 'live' : 'demo'}`;
+  }
+
+  async function checkApi() {
+    // 1) Prefer a same-origin backend that already has osu! credentials (or that
+    //    can proxy to the hosted API itself).
+    try {
+      const { res, payload } = await fetchJson('/api/health', 4000);
+      if (res.ok && payload && payload.ok && payload.personal) {
+        if (payload.credentials) {
+          state.apiBase = '';
+          setBadge('分析服务已连接 · 本地', true);
+          return '';
+        }
+        // Local server without its own keys: it proxies /api/analyze upstream.
+        const pub = publicApiBase();
+        if (pub) {
+          state.apiBase = ''; // same-origin proxy avoids cross-origin browser quirks
+          setBadge('分析服务已连接 · 免配置', true);
+          return '';
+        }
+      }
+    } catch (e) { /* static hosting (GitHub Pages) or server without proxy */ }
+
+    // 2) Static hosting (e.g. GitHub Pages): call the hosted public API directly.
+    const pub = publicApiBase();
+    if (pub) {
+      try {
+        const { res, payload } = await fetchJson(buildApiUrl(pub, '/api/health'), 10000);
+        if (res.ok && payload && payload.ok && payload.personal && payload.credentials) {
+          state.apiBase = pub;
+          setBadge('在线分析服务已连接 · 免配置', true);
+          return pub;
+        }
+      } catch (e) { /* fall through */ }
+    }
+
+    state.apiBase = '';
+    setBadge('分析服务暂未连接（点分析重试）', false);
+    return '';
+  }
+
   async function analyze(term, opts = {}) {
     term = String(term || '').trim();
     if (!term || state.busy) return;
@@ -543,24 +633,47 @@
       mainBtn.textContent = '分析中…';
     }
     try {
-      const res = await fetch('/api/analyze?uid=' + encodeURIComponent(term), { cache: 'no-store' });
-      let payload = null;
-      try {
-        payload = await res.json();
-      } catch (e) {
-        payload = null;
+      if (state.apiBase === null) await checkApi();
+      const pub = publicApiBase();
+      const bases = [state.apiBase];
+      if (pub && state.apiBase !== pub) bases.push(pub);
+
+      let lastErr = null;
+      for (const base of bases) {
+        const suffix = opts.sync ? '&refresh=1' : '';
+        let res;
+        let payload;
+        try {
+          ({ res, payload } = await fetchJson(buildApiUrl(base, '/api/analyze?uid=' + encodeURIComponent(term) + suffix), 45000));
+        } catch (e) {
+          lastErr = new Error('API_UNAVAILABLE');
+          continue; // try next endpoint
+        }
+        if (!payload || typeof payload !== 'object') {
+          lastErr = new Error('API_UNAVAILABLE');
+          continue; // HTML 404 page on static hosts etc.
+        }
+        if ((res.status === 503 || res.status === 502) && bases.length > 1) {
+          lastErr = new Error(payload.error || '服务未就绪');
+          lastErr.status = 503;
+          continue; // e.g. local server running without credentials
+        }
+        if (!res.ok || payload.ok === false) {
+          const err = new Error(payload.error || `请求失败（HTTP ${res.status}）`);
+          err.status = res.status;
+          throw err;
+        }
+        if (base !== state.apiBase) {
+          state.apiBase = base;
+          setBadge(base === '' ? '分析服务已连接 · 本地' : '在线分析服务已连接 · 免配置', true);
+        }
+        state.term = (payload.profile && payload.profile.username) || term;
+        remember(state.term);
+        renderResult(payload);
+        lastErr = null;
+        break;
       }
-      if (!payload || typeof payload !== 'object') {
-        throw new Error('API_UNAVAILABLE');
-      }
-      if (!res.ok || payload.ok === false) {
-        const err = new Error(payload.error || `请求失败（HTTP ${res.status}）`);
-        err.status = res.status;
-        throw err;
-      }
-      state.term = (payload.profile && payload.profile.username) || term;
-      remember(state.term);
-      renderResult(payload);
+      if (lastErr) throw lastErr;
     } catch (err) {
       showError(err, { keepResult: Boolean(opts.sync && state.data) });
     } finally {
@@ -570,21 +683,6 @@
       syncBtn.disabled = false;
       syncBtn.textContent = '立即同步 osu! 数据';
     }
-  }
-
-  async function checkApi() {
-    const badge = $('api-badge');
-    try {
-      const res = await fetch('/api/health', { cache: 'no-store' });
-      const data = await res.json();
-      if (data && data.ok && data.personal) {
-        badge.textContent = data.credentials ? '本地 API 已连接' : '本地 API · 未配凭据';
-        badge.className = `badge personal-badge ${data.credentials ? 'live' : 'demo'}`;
-        return;
-      }
-    } catch (e) { /* fall through */ }
-    badge.textContent = '静态预览 · 无本地 API';
-    badge.className = 'badge personal-badge demo';
   }
 
   /* ---- init ------------------------------------------------------------- */

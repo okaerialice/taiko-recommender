@@ -1,0 +1,224 @@
+#!/usr/bin/env python3
+"""Tests for serve.py static allowlist, CORS, landing page, cache and rate limit."""
+import http.client
+import json
+import os
+import sys
+import threading
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+
+import serve  # noqa: E402
+
+
+class ServeHttpTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls._saved = dict(serve._state)
+        serve._state["landing"] = "personal"
+        serve._state["credentials"] = None
+        serve._state["public"] = False
+        cls.httpd = serve.LocalHTTPServer(("127.0.0.1", 0), serve.Handler)
+        cls.port = cls.httpd.server_address[1]
+        cls.thread = threading.Thread(target=cls.httpd.serve_forever, daemon=True)
+        cls.thread.start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.httpd.shutdown()
+        cls.httpd.server_close()
+        cls.thread.join(timeout=5)
+        serve._state.clear()
+        serve._state.update(cls._saved)
+
+    def request(self, method, path):
+        conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
+        try:
+            conn.request(method, path)
+            resp = conn.getresponse()
+            body = resp.read()
+            headers = {k.lower(): v for k, v in resp.getheaders()}
+            return resp.status, headers, body
+        finally:
+            conn.close()
+
+    def test_root_serves_personal_landing(self):
+        status, headers, body = self.request("GET", "/")
+        self.assertEqual(status, 200)
+        self.assertIn("text/html", headers.get("content-type", ""))
+        self.assertIn(b'id="uid-input"', body)
+        self.assertIn(b"api-config.js", body)
+
+    def test_public_pages_and_data_reachable(self):
+        for path in ("/index.html", "/personal.html", "/styles.css", "/personal.js",
+                     "/app.js", "/api-config.js", "/data/recommend.json"):
+            status, headers, _ = self.request("GET", path)
+            self.assertEqual(status, 200, path)
+            self.assertEqual(headers.get("cache-control"), "no-store")
+
+    def test_sensitive_and_source_files_blocked(self):
+        # config.example.json and serve.py exist on disk; they must NOT be served.
+        for path in (
+            "/config.json",
+            "/config.example.json",
+            "/serve.py",
+            "/README.md",
+            "/LICENSE",
+            "/.git/config",
+            "/.gitignore",
+            "/scripts/build_dataset.py",
+            "/scripts/personal_analysis.py",
+            "/tests/test_serve.py",
+            "/data/secret.json",
+            "/../config.json",
+            "/%2e%2e/config.json",
+            "/%2e%2e/%2e%2e/windows/win.ini",
+        ):
+            status, _, body = self.request("GET", path)
+            self.assertEqual(status, 404, path)
+            self.assertNotIn(b"clientSecret", body)
+            status_head, _, _ = self.request("HEAD", path)
+            self.assertEqual(status_head, 404, path)
+
+    def test_health_and_cors_preflight(self):
+        status, headers, body = self.request("GET", "/api/health")
+        self.assertEqual(status, 200)
+        data = json.loads(body)
+        self.assertTrue(data["ok"])
+        self.assertTrue(data["personal"])
+        self.assertIn("credentials", data)
+        self.assertEqual(headers.get("access-control-allow-origin"), "*")
+
+        status, headers, _ = self.request("OPTIONS", "/api/analyze")
+        self.assertEqual(status, 204)
+        self.assertEqual(headers.get("access-control-allow-origin"), "*")
+        self.assertIn("GET", headers.get("access-control-allow-methods", ""))
+
+
+class AnalyzeCacheAndRateLimitTests(unittest.TestCase):
+    def setUp(self):
+        self._saved = dict(serve._state)
+        serve._state["credentials"] = ("id", "secret")
+        serve._state["cache"] = {}
+        serve._state["rate_hits"].clear()
+        serve._state["public"] = False
+        serve._state["lock"] = threading.Lock()
+        serve._state["slots"] = threading.BoundedSemaphore(4)
+        self.calls = []
+
+        orig_get_token = serve.get_token
+        orig_fetch_api = serve.fetch_api
+        orig_analyze = serve.personal_analysis.analyze
+
+        def fake_get_token(cid, csec):
+            return "token"
+
+        def fake_fetch_api(token, path):
+            self.calls.append(path)
+            if path.startswith("/users/") and path.endswith("/taiko"):
+                return {"id": 12345, "username": "tester"}
+            return []
+
+        def fake_analyze(user, scores, items, meta):
+            return {"ok": True, "profile": {"username": user["username"]}, "calls": len(self.calls)}
+
+        serve.get_token = fake_get_token
+        serve.fetch_api = fake_fetch_api
+        serve.personal_analysis.analyze = fake_analyze
+        self._restore = (orig_get_token, orig_fetch_api, orig_analyze)
+
+    def tearDown(self):
+        serve.get_token, serve.fetch_api, serve.personal_analysis.analyze = self._restore
+        serve._state.clear()
+        serve._state.update(self._saved)
+
+    def test_cache_hit_avoids_refetch_and_refresh_bypasses(self):
+        first = serve.analyze_user("Tester")
+        second = serve.analyze_user("tester")  # case-insensitive cache key
+        self.assertEqual(first["calls"], second["calls"])
+        self.assertEqual(len(self.calls), 2)  # profile + best scores once
+
+        refreshed = serve.analyze_user("tester", refresh=True)
+        self.assertGreater(refreshed["calls"], first["calls"])
+        self.assertEqual(len(self.calls), 4)
+
+    def test_missing_credentials_raises_503(self):
+        serve._state["credentials"] = None
+        with self.assertRaises(serve.ApiError) as ctx:
+            serve.analyze_user("tester")
+        self.assertEqual(ctx.exception.status, 503)
+
+    def test_proxy_analyze_uses_sharecode_and_parses_errors(self):
+        import io
+        import urllib.error
+
+        calls = []
+
+        class FakeResp:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+            def read(self):
+                return json.dumps({"ok": True, "profile": {"username": "tester"}}).encode()
+
+        orig_env_api = os.environ.get("TAIKO_PUBLIC_API")
+        orig_env_code = os.environ.get("TAIKO_PUBLIC_SHARECODE")
+        os.environ["TAIKO_PUBLIC_API"] = "https://example.invalid/"
+        os.environ["TAIKO_PUBLIC_SHARECODE"] = "abc123"
+        orig_open = serve.urllib.request.urlopen
+        try:
+            def fake_open(req, timeout=0):
+                calls.append(req.full_url)
+                return FakeResp()
+
+            serve.urllib.request.urlopen = fake_open
+            out = serve.proxy_analyze("tester")
+            self.assertTrue(out["ok"])
+            self.assertIn("sharecode=abc123", calls[0])
+            self.assertIn("uid=tester", calls[0])
+
+            def raise_404(req, timeout=0):
+                raise urllib.error.HTTPError(
+                    req.full_url, 404, "Not Found", {},
+                    io.BytesIO('{"ok": false, "error": "找不到 osu! 用户"}'.encode("utf-8")),
+                )
+
+            serve.urllib.request.urlopen = raise_404
+            with self.assertRaises(serve.ApiError) as ctx:
+                serve.proxy_analyze("nobody")
+            self.assertEqual(ctx.exception.status, 404)
+            self.assertEqual(ctx.exception.message, "找不到 osu! 用户")
+        finally:
+            serve.urllib.request.urlopen = orig_open
+            if orig_env_api is None:
+                os.environ.pop("TAIKO_PUBLIC_API", None)
+            else:
+                os.environ["TAIKO_PUBLIC_API"] = orig_env_api
+            if orig_env_code is None:
+                os.environ.pop("TAIKO_PUBLIC_SHARECODE", None)
+            else:
+                os.environ["TAIKO_PUBLIC_SHARECODE"] = orig_env_code
+
+    def test_public_rate_limit_returns_429(self):
+        serve._state["public"] = True
+        limit = serve.RATE_LIMIT
+        try:
+            serve.RATE_LIMIT = 3
+            for _ in range(3):
+                serve.analyze_user("tester", refresh=True, client_ip="1.2.3.4")
+            with self.assertRaises(serve.ApiError) as ctx:
+                serve.analyze_user("tester", refresh=True, client_ip="1.2.3.4")
+            self.assertEqual(ctx.exception.status, 429)
+            # A different IP is unaffected
+            serve.analyze_user("tester", refresh=True, client_ip="5.6.7.8")
+        finally:
+            serve.RATE_LIMIT = limit
+
+
+if __name__ == "__main__":
+    unittest.main()

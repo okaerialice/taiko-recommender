@@ -4,39 +4,49 @@
 
 ## 形态
 
-- 纯静态 HTML / CSS / JS，无后端、无数据库、无登录、无 Cookie
-- 数据全部来自 `data/recommend.json`，随仓库公开
-- 托管在 GitHub Pages，推送 `main` 即自动部署（`.github/workflows/pages.yml`）
-- 本地部署（`python serve.py`）额外提供一个**可选的「个人分析」**页面 `personal.html`：输入 osu! 用户名/ID，用公开 Top100 做个性化试算（线上纯静态站没有该 API）
+- 公开推荐池是纯静态 HTML / CSS / JS，数据全部来自 `data/recommend.json`，托管在 GitHub Pages，推送 `main` 即自动部署（`.github/workflows/pages.yml`）
+- **个人分析（输入 ID 直接查）**：`personal.html` 支持输入 osu! 用户名/ID 立即查询，访客**无需登录、无需注册 OAuth 应用、无需填 Client Secret**
+- `serve.py` 提供同源 `/api/analyze`：配了本地凭据就走本地计算；没配凭据时自动代理到 `api-config.js` 配置的在线分析服务。GitHub Pages 等纯静态环境则由前端直接调用在线分析服务（跨域携带 `sharecode`）
+
+## 快速入口（零配置）
+
+- **在线个人查询（打开首页即输入 ID）**：<https://taiko-personal.app.workbuddy.host/?sharecode=QOVHRNWYLQ>
+  - 注意：分享时请带完整链接（含 `?sharecode=...`）；首次打开后浏览器会种下 Cookie，站内跳转无需再带参数
+- **GitHub Pages 个人查询**：<https://okaerialice.github.io/taiko-recommender/personal.html>（自动连接在线分析接口）
 
 ## 本地预览
 
 因为 `app.js` 使用 `fetch('data/recommend.json')`，需通过 HTTP 打开（直接双击 `index.html` 不行）：
 
 ```bash
-python serve.py              # 推荐：启动 http://127.0.0.1:8000 并自动打开浏览器
-python serve.py --port 9000  # 换端口；端口被占用会自动顺延
+python serve.py              # 启动 http://127.0.0.1:8000（默认落地页为公开推荐池）
+python serve.py --landing personal  # 以「个人分析」作为 / 落地页
+python serve.py --port 9000  # 换端口；端口被占用会自动顺延（默认读取 PORT 环境变量）
 python serve.py --no-open    # 只起服务，不开浏览器
 ```
 
-`serve.py` 只用 Python 标准库，带 `Cache-Control: no-store`，改完 `data/recommend.json` 刷新即可看到最新数据。等价的手动方式：
-
-```bash
-python -m http.server 8000
-# 浏览器打开 http://127.0.0.1:8000
-```
+`serve.py` 只用 Python 标准库，带 `Cache-Control: no-store`，并且有**静态文件白名单**：只有页面、JS/CSS 与 `data/recommend.json` 能被 HTTP 访问，`config.json`、`.py` 源码、`.git`、点文件等一律返回 404。
 
 ## Windows 便携版（免安装 exe）
 
-不想装 Python 的 Windows 用户可以直接从 [GitHub Releases](https://github.com/okaerialice/taiko-recommender/releases) 下载 `taiko-recommender-v*-windows-x64-portable.zip`：
+不想装 Python 的 Windows 用户可以直接从 [GitHub Releases](https://github.com/okaerialice/taiko-recommender/releases) 下载便携压缩包：
 
-- 解压后双击 `taiko-recommender.exe`：自动启动本地服务并打开浏览器（无需 Python，公开推荐数据内嵌在 exe 中，外置 `data/recommend.json` 可单独替换）
-- 想用「个人分析」：把包内 `config.example.json` 复制为 `config.json`（放在 exe 同目录），填入你自己的 `clientId` / `clientSecret` 后重新双击 exe 即可；程序不会携带或上传任何内置凭据
-- 源码运行方式同样支持自动读取同目录的 `config.json`（优先级：`--secret` > 环境变量 > 同目录 `config.json`）
+- 解压后双击 `taiko-personal.exe`（个人查询版）：自动启动本地服务并**直接打开个人分析页面**
+- **零配置直接查**：默认通过在线分析服务读取 osu! 公开数据（无需 `config.json`），也可以直接查任何玩家的 ID
+- **可选的纯本地模式**：高级用户若想完全脱离在线服务，把 `config.example.json` 复制为 `config.json` 放到 exe 同目录并填入自己的 `clientId` / `clientSecret` 即可；程序本身绝不内置真实密钥
+- 源码运行同样支持自动读取同目录 `config.json`（优先级：`--secret` > 环境变量 > 同目录 `config.json`）
 
-## 个人分析（仅本地）
+## 个人分析（在线 + 本地均可用）
 
-`personal.html` 仿 AlphaOSU 的 pp-recommend 交互：输入 osu! 用户名或 ID → 展示账号画像与个性化推荐表。**只在本地部署时可用**（线上 GitHub Pages 是纯静态，没有 API；页面检测不到 `/api/health` 时会提示仅本地可用）。
+`personal.html` 仿 AlphaOSU 的 pp-recommend 交互：输入 osu! 用户名或 ID → 展示账号画像与个性化推荐表。
+
+接口选择顺序（自动完成，用户无感）：
+
+1. 同源 `/api/health` 显示已配凭据 → 直接用本地 API 计算
+2. 同源 `/api/health` 无凭据但配置了 `TAIKO_PUBLIC_API` → 同源代理到在线服务（失败再回退跨域直连）
+3. 纯静态页面（如 GitHub Pages）→ 直接用 `api-config.js` 中的 `TAIKO_PUBLIC_API` + `TAIKO_PUBLIC_SHARECODE` 跨域请求在线服务
+
+自托管完整本地 API（可选）：
 
 ```bash
 python serve.py --secret D:/path/to/config.json     # config.json: {"clientId": "...", "clientSecret": "..."}
@@ -44,7 +54,9 @@ python serve.py --secret D:/path/to/config.json     # config.json: {"clientId": 
 # 浏览器打开 http://127.0.0.1:8000/personal.html
 ```
 
-- 输入 osu! 用户名或数字 ID 均可；本地服务用 client credentials 读取公开资料与 Taiko Top100，在内存中计算后返回，不写文件、不发送给第三方
+服务端保护：在线/公开模式（`--public` 或 `TAIKO_PUBLIC=1`）开启按 IP 限流（默认每分钟 30 次）与并发上限（默认 4）；查询结果在内存缓存 10 分钟（`TAIKO_CACHE_TTL` 可调），「立即同步 osu! 数据」带 `refresh=1` 绕过缓存强制拉取最新成绩。
+
+- 输入 osu! 用户名或数字 ID 均可；通过 client credentials 读取 osu! 公开资料与 Taiko Top100，在内存中计算后返回，不落盘保存个人成绩
 - **画像拟合**：普通池（非 DT/NC/HT）Top100 的中位准确率/星数作为「舒适点」；每高 1★ 扣 2.2%，Mod 惩罚叠加（DT 扣 1.2%、HD 扣 0.8%、HR 扣 1.5%），下限 80%
 - **预测 PP**：用 `taiko_pp`（全连假设）按预测准确率重算，公式输入 `od / totalHits / monoStamina` 取自 `data/recommend.json` 条目
 - **净提升 `gain`**：把预测 PP 插入 Top100（`0.95ⁿ` 加权求和）前后之差；PP/h = 预测 PP ÷ 预计时长（DT 缩短 1.5×）
@@ -57,7 +69,7 @@ python serve.py --secret D:/path/to/config.json     # config.json: {"clientId": 
   - 隐藏游玩过的谱面（按公开 Top100 中出现的谱面判断，非 Top100 的旧成绩无法识别）
   - 只看可达候选开关（默认开；Modded★ ≤ 舒适点 + 1.15★ 且通过率 ≥ 25%，可关闭查看全部）
   - Mod 组合复选框（NM / HD / HR / DT / HD+HR / HD+DT / HR+DT / HD+HR+DT 共 8 种，按所选组合精确取并集）与排序依据（PP 提升潜力 / PP 提升（破纪录）/ 预测 PP / 破纪录概率 / 上榜概率 / 难度星级）
-  - 「立即同步 osu! 数据」按钮：重新拉取该用户的最新公开资料与 Top100 并重算
+  - 「立即同步 osu! 数据」按钮：带 `refresh=1` 绕过服务端缓存，重新拉取该用户的最新公开资料与 Top100 并重算
 - 局限：全连假设偏乐观、未计 miss 与手感波动，准确率是 Top100 的外推——只作选图参考，不是真实成绩预测
 
 ## 界面
@@ -100,7 +112,7 @@ python scripts/build_dataset.py --limit 50     # 约 7 分钟；当前 data/reco
 ## 测试与校验
 
 ```bash
-python -m unittest discover -s tests -v   # 39 项标准库单测
+python -m unittest discover -s tests -v   # 48 项标准库单测
 python scripts/validate_dataset.py         # 单独校验 data/recommend.json
 ```
 
