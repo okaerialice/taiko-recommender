@@ -4,18 +4,132 @@ const MODES = [
   { id: 3, label: 'osu!mania' }
 ];
 const MODS = ['NM', 'HD', 'HR', 'DT', 'HD+HR', 'HD+DT', 'HR+DT', 'HD+HR+DT'];
-const SORT_LABELS = {
-  ppPerHour: 'PP / 每小时',
-  netPP: '预计 PP',
-  passRate: '预计存活率',
-  star: '定数'
-};
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const PERF_KEY = 'taikopicks-perf';
+const LANG_KEY = 'taikopicks-lang';
+
+const I18N = {
+  zh: {
+    htmlLang: 'zh-CN',
+    metaTitle: '刷图推荐 · osu!taiko',
+    metaDesc: 'osu!taiko 公开刷图推荐：社区通过率 × Modded 星数 × 预计 PP，纯静态无登录。',
+    navAria: '页面导航', navFilters: '筛选', navPicks: '推荐', navMethod: '方法', navPersonal: '个人查询',
+    perfTitle: '关闭噪点、光斑与动画等重效果，降低渲染负担', perfToggle: '性能模式', perfOn: '性能模式 · 开',
+    badgeLoading: '加载中…', badgeSample: '示例数据', badgeLive: '公开数据', badgeError: '加载失败',
+    heroLede: '公开 ranked taiko 谱面池，用 <b>社区通过率</b> 与 <b>osu!lazer 公开表现分算法</b>，估算每张谱面在 NM / HD / HR / DT 下的存活率与刷图效率——不用登录，不读取你的任何成绩。',
+    asideAria: '数据口径概览',
+    asideModVariants: 'Mod 变体', asideModVariantsSub: '基础 4 种 · 复合 4 种组合',
+    asideBaseline: '基准准确率', asideBaselineSub: '全连基准估算单次 PP',
+    asideZero: '登录与追踪', asideZeroSub: '纯静态公开数据',
+    loadErrorTitle: '数据加载失败',
+    loadErrorMsg: (m) => `无法读取 data/recommend.json（${m}）。请通过 HTTP 服务访问本站，例如在仓库根目录运行 python -m http.server 8000。`,
+    overviewTitle: '池子概览', featuredLabel: '当前筛选 · Candidates', unitMaps: '张谱面',
+    noticeSample: '示例数据，仅供界面预览。', noticeZh: '公开数据',
+    noticeEn: 'Public community data: pass rate is the aggregate osu! API passcount/playcount (all mods combined, smoothed for small samples). Estimated PP uses the public osu!lazer taiko formula at a full-combo 97% accuracy baseline; not a personalized prediction.',
+    updatedLoading: '数据加载中…', updatedFor: (d) => `数据更新于 ${d}`,
+    tileMaxPph: '最高 PP / 小时', tileCurrentFilter: '当前筛选结果',
+    tileAvgPass: '平均存活率', tilePassFoot: '社区 passcount / playcount',
+    tileEntries: '数据条目', tileEntriesFoot: '全 Mod 变体合计',
+    tileBaselineLabel: '基准准确率', tileBaselineFoot: '全连 · lazer taiko 公式',
+    filtersTitle: '筛选与排序', fieldMode: '模式', modeGroupAria: '游戏模式', resetBtn: '重置筛选',
+    modGroupAria: 'Mod 筛选（多选）', modHint: '按所选 Mod 组合取并集（如 HD 不含 HD+HR），不选则全部显示',
+    fieldStar: '难度区间', starMinAria: '最低定数', starMaxAria: '最高定数',
+    fieldPass: '最低存活率', passMinAria: '最低存活率', fieldSort: '排序依据',
+    sortOptPpHour: 'PP / 每小时', sortOptNetPP: '预计 PP', sortOptPassRate: '预计存活率', sortOptStar: '定数',
+    sortLabels: { ppPerHour: 'PP / 每小时', netPP: '预计 PP', passRate: '预计存活率', star: '定数' },
+    chartTitle: '收益 × 难度', legendMixed: '组合', axisNote: '横轴 定数 ★ · 纵轴 PP / 小时',
+    chartAria: '定数与 PP 每小时散点图', chartEmpty: '没有符合筛选条件的谱面',
+    chartEmptyNote: '当前筛选结果为空，放宽条件后图表会重新绘制。',
+    axisY: 'PP / h', axisX: '定数 ★',
+    chartNote: (n, xMin, xMax, yMax) => `当前筛选 ${n} 条 · 横轴定数 ${xMin}–${xMax}★，纵轴 PP / 小时 0–${yMax}；颜色按 Mod 区分，悬停圆点查看谱面详情。`,
+    picksTitle: '推荐谱面', thMap: '谱面', thStar: '定数', thPass: '存活率', thPp: '预计 PP', thLen: '时长',
+    emptyRow: '没有符合条件的谱面，试试放宽筛选条件。',
+    tableSummary: (n) => `当前显示 ${n} 条`,
+    sortByDesc: (name) => `按 ${name} 降序`,
+    methodTitle: '这些数字怎么来的？',
+    method1: '<b>谱面池</b>：<code>scripts/build_dataset.py</code> 通过 osu! API v2 公开 endpoints（client credentials）获取 ranked taiko 谱面，默认按游玩次数排序以获得足够样本。',
+    method2: '<b>Modded 星数</b>：对 NM / HD / HR / DT 分别调用 <code>POST /beatmaps/{id}/attributes</code>，采用真实 <code>star_rating</code>、<code>max_combo</code> 与 <code>mono_stamina_factor</code>。',
+    method3: '<b>存活率</b>：来自谱面公开统计 <code>passcount / playcount</code> 的社区通过率，按全池通过率做小样本平滑。公开 API 不提供分 Mod 通过次数，因此这是全 Mod 综合值。',
+    method4: '<b>预计 PP</b>：移植 osu!lazer 开源的 <code>TaikoPerformanceCalculator</code> 公式，以「全连 + 97% 准确率」为基准与公开 Modded 属性估算；公开接口未返回的 <code>rhythm_difficulty</code> / <code>consistency_factor</code> 取中性默认，属于可解释的公开口径估算。',
+    method5: '<b>PP / 小时</b>：<code>预计 PP ÷ 预计游玩时长</code>，DT 按 1.5 倍速缩短时长。所有数据来自仓库内公开的 <code>data/recommend.json</code>。',
+    method6: '<b>隐私</b>：本站是纯静态页面，不收集或存储任何个人成绩、Cookie 或账号凭据，也不会请求任何 osu! 用户授权。',
+    footerLeft: '非官方工具 · 数据来自 osu! API v2 公开端点 · <a href="https://github.com/okaerialice/taiko-recommender" target="_blank" rel="noopener noreferrer">源码</a>',
+    footerStats: (n, d) => `${n} 条 · ${d}`, dateUnknown: '日期未知',
+    toastReset: '已重置筛选条件',
+    toastPerfOn: '性能模式已开启：已关闭噪点、光斑与动画',
+    toastSaveData: '检测到省流模式，已自动开启性能模式',
+    toastLowFps: (fps) => `检测到帧率偏低（约 ${fps} fps），已自动开启性能模式`,
+  },
+  en: {
+    htmlLang: 'en',
+    metaTitle: 'TaikoPicks · osu!taiko Beatmap Recommender',
+    metaDesc: 'Public osu!taiko beatmap recommender: community pass rate × modded star rating × estimated PP. Static, no login.',
+    navAria: 'Page navigation', navFilters: 'Filters', navPicks: 'Picks', navMethod: 'Method', navPersonal: 'Personal',
+    perfTitle: 'Disable noise, glow and animations to reduce render cost', perfToggle: 'Performance', perfOn: 'Performance · on',
+    badgeLoading: 'Loading…', badgeSample: 'Sample data', badgeLive: 'Public data', badgeError: 'Failed',
+    heroLede: 'A public ranked taiko beatmap pool estimating survival rate and farming efficiency under NM / HD / HR / DT using <b>community pass rate</b> and the <b>public osu!lazer performance formula</b> — no login, no access to your scores.',
+    asideAria: 'Data methodology overview',
+    asideModVariants: 'Mod variants', asideModVariantsSub: '4 basic · 4 stacked combos',
+    asideBaseline: 'Baseline accuracy', asideBaselineSub: 'Full-combo single-play PP estimate',
+    asideZero: 'Logins & tracking', asideZeroSub: 'Static public data',
+    loadErrorTitle: 'Failed to load data',
+    loadErrorMsg: (m) => `Could not read data/recommend.json (${m}). Serve the site over HTTP, e.g. run python -m http.server 8000 in the repo root.`,
+    overviewTitle: 'Pool snapshot', featuredLabel: 'Current filter · Candidates', unitMaps: 'beatmaps',
+    noticeSample: 'Sample data for layout preview only.', noticeZh: 'Public data',
+    noticeEn: 'Public community data: pass rate is the aggregate osu! API passcount/playcount (all mods combined, smoothed for small samples). Estimated PP uses the public osu!lazer taiko formula at a full-combo 97% accuracy baseline; not a personalized prediction.',
+    updatedLoading: 'Loading data…', updatedFor: (d) => `Data updated ${d}`,
+    tileMaxPph: 'Best PP / hour', tileCurrentFilter: 'Current filter',
+    tileAvgPass: 'Average pass rate', tilePassFoot: 'Community passcount / playcount',
+    tileEntries: 'Data entries', tileEntriesFoot: 'All mod variants combined',
+    tileBaselineLabel: 'Baseline accuracy', tileBaselineFoot: 'Full combo · lazer taiko formula',
+    filtersTitle: 'Filter & sort', fieldMode: 'Mode', modeGroupAria: 'Game mode', resetBtn: 'Reset filters',
+    modGroupAria: 'Mod filter (multi-select)', modHint: 'Union of selected mod combos (HD does not include HD+HR); none selected shows all',
+    fieldStar: 'Star range', starMinAria: 'Minimum star rating', starMaxAria: 'Maximum star rating',
+    fieldPass: 'Min pass rate', passMinAria: 'Minimum pass rate', fieldSort: 'Sort by',
+    sortOptPpHour: 'PP / hour', sortOptNetPP: 'Est. PP', sortOptPassRate: 'Pass rate', sortOptStar: 'Stars',
+    sortLabels: { ppPerHour: 'PP / hour', netPP: 'Est. PP', passRate: 'Pass rate', star: 'Stars' },
+    chartTitle: 'PP × difficulty', legendMixed: 'Mixed', axisNote: 'X: star rating ★ · Y: PP / hour',
+    chartAria: 'Scatter plot of star rating vs PP per hour', chartEmpty: 'No beatmaps match the filters',
+    chartEmptyNote: 'No results for the current filters; the chart redraws when you widen them.',
+    axisY: 'PP / h', axisX: 'Stars ★',
+    chartNote: (n, xMin, xMax, yMax) => `${n} entries shown · star range ${xMin}–${xMax}★, PP/hour 0–${yMax}; colors distinguish mods, hover a dot for details.`,
+    picksTitle: 'Recommended maps', thMap: 'Beatmap', thStar: 'Stars', thPass: 'Pass rate', thPp: 'Est. PP', thLen: 'Length',
+    emptyRow: 'No beatmaps match these filters. Try widening them.',
+    tableSummary: (n) => `Showing ${n} entries`,
+    sortByDesc: (name) => `Sorted by ${name} (desc)`,
+    methodTitle: 'How these numbers are made?',
+    method1: '<b>Beatmap pool</b>: <code>scripts/build_dataset.py</code> fetches ranked taiko beatmaps via public osu! API v2 endpoints (client credentials), sorted by play count by default to keep a solid sample.',
+    method2: '<b>Modded stars</b>: calls <code>POST /beatmaps/{id}/attributes</code> for NM / HD / HR / DT, using the real <code>star_rating</code>, <code>max_combo</code> and <code>mono_stamina_factor</code>.',
+    method3: '<b>Pass rate</b>: community aggregate <code>passcount / playcount</code> from public beatmap stats, smoothed toward the pool-wide rate. The public API does not expose per-mod pass counts, so this is an all-mod aggregate.',
+    method4: '<b>Estimated PP</b>: ports the open-source osu!lazer <code>TaikoPerformanceCalculator</code> formula at full combo + 97% accuracy using public modded attributes; fields the public API does not return (<code>rhythm_difficulty</code> / <code>consistency_factor</code>) use neutral defaults — an explainable public-data estimate.',
+    method5: '<b>PP / hour</b>: <code>estimated PP ÷ estimated play time</code>, with DT shortening duration by 1.5×. All data lives in the public <code>data/recommend.json</code>.',
+    method6: '<b>Privacy</b>: this site is fully static; it collects or stores no personal scores, cookies or credentials and requests no osu! user authorization.',
+    footerLeft: 'Unofficial tool · Data from public osu! API v2 endpoints · <a href="https://github.com/okaerialice/taiko-recommender" target="_blank" rel="noopener noreferrer">Source</a>',
+    footerStats: (n, d) => `${n} entries · ${d}`, dateUnknown: 'unknown date',
+    toastReset: 'Filters reset',
+    toastPerfOn: 'Performance mode on: noise, glow and animations disabled',
+    toastSaveData: 'Data-saver detected: performance mode enabled automatically',
+    toastLowFps: (fps) => `Low frame rate (~${fps} fps): performance mode enabled automatically`,
+  }
+};
+
+function detectLang() {
+  try {
+    const param = new URLSearchParams(location.search).get('lang');
+    if (param === 'en' || param === 'zh') return param;
+    const saved = localStorage.getItem(LANG_KEY);
+    if (saved === 'en' || saved === 'zh') return saved;
+  } catch { /* ignore */ }
+  return 'zh';
+}
+
+let lang = detectLang();
+const t = () => I18N[lang];
 
 const DEFAULT_STATE = { mode: 1, mods: [], starMin: 1, starMax: 10, passMin: 0, sortBy: 'ppPerHour' };
 let dataset = { generatedAt: '', notice: '', items: [] };
 let state = { ...DEFAULT_STATE, mods: [] };
+let datasetLoaded = false;
 // Star slider bounds are derived from the loaded dataset so real data below
 // 1★ (or above 10★) is never silently filtered out by hard-coded limits.
 let starBounds = { min: DEFAULT_STATE.starMin, max: DEFAULT_STATE.starMax };
@@ -23,6 +137,82 @@ let starBounds = { min: DEFAULT_STATE.starMin, max: DEFAULT_STATE.starMax };
 const $ = (id) => document.getElementById(id);
 const numberFormat = new Intl.NumberFormat('en-US');
 const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+
+/* ---- i18n ---------------------------------------------------------------- */
+
+function applyStaticI18n() {
+  const L = t();
+  document.documentElement.lang = L.htmlLang;
+  document.title = L.metaTitle;
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    const v = L[el.getAttribute('data-i18n')];
+    if (typeof v === 'string') el.textContent = v;
+  });
+  document.querySelectorAll('[data-i18n-html]').forEach((el) => {
+    const v = L[el.getAttribute('data-i18n-html')];
+    if (typeof v === 'string') el.innerHTML = v;
+  });
+  const attrMap = [
+    ['data-i18n-title', 'title'],
+    ['data-i18n-aria', 'aria-label']
+  ];
+  attrMap.forEach(([attr, target]) => {
+    document.querySelectorAll(`[${attr}]`).forEach((el) => {
+      const v = L[el.getAttribute(attr)];
+      if (typeof v === 'string') el.setAttribute(target, v);
+    });
+  });
+  const meta = document.querySelector('meta[data-i18n-meta="metaDesc"]');
+  if (meta) meta.setAttribute('content', L.metaDesc);
+  document.querySelectorAll('[data-lang-btn]').forEach((btn) => {
+    const active = btn.getAttribute('data-lang-btn') === lang;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  });
+}
+
+function noticeText() {
+  const L = t();
+  if (lang === 'en') return dataset.noticeEn || L.noticeEn;
+  return dataset.notice || L.noticeZh;
+}
+
+function refreshDatasetTexts() {
+  const L = t();
+  const date = dataset.generatedAt || L.dateUnknown;
+  $('updated').textContent = L.updatedFor(dataset.generatedAt || L.dateUnknown);
+  $('notice').textContent = noticeText();
+  $('method-note').textContent = noticeText();
+  const badge = $('mode-badge');
+  const isSample = /示例/.test(dataset.notice || '');
+  badge.textContent = isSample ? L.badgeSample : L.badgeLive;
+  badge.classList.remove('demo', 'live');
+  badge.classList.add(isSample ? 'demo' : 'live');
+  $('footer-stats').textContent = L.footerStats(dataset.items.length, date);
+}
+
+function setLang(next, opts = {}) {
+  if (next !== 'zh' && next !== 'en') return;
+  lang = next;
+  try {
+    localStorage.setItem(LANG_KEY, lang);
+  } catch { /* storage may be unavailable */ }
+  if (opts.updateUrl !== false) {
+    try {
+      const url = new URL(location.href);
+      url.searchParams.set('lang', lang);
+      history.replaceState(null, '', url.toString());
+    } catch { /* history API unavailable */ }
+  }
+  applyStaticI18n();
+  applyPerf(document.body.classList.contains('lite'), false);
+  if (datasetLoaded) {
+    refreshDatasetTexts();
+    render();
+  }
+}
+
+/* ---- helpers ------------------------------------------------------------- */
 
 function effectiveMods(item) {
   return Array.isArray(item.mods) && item.mods.length ? item.mods : ['NM'];
@@ -102,8 +292,9 @@ function applyPerf(lite, persist) {
   document.body.classList.toggle('lite', lite);
   const toggle = $('perf-toggle');
   if (toggle) {
+    const L = t();
     toggle.setAttribute('aria-pressed', String(lite));
-    toggle.textContent = lite ? '性能模式 · 开' : '性能模式';
+    toggle.textContent = lite ? L.perfOn : L.perfToggle;
   }
   if (persist) {
     try {
@@ -169,7 +360,7 @@ function initPerformance() {
   }
   if (navigator.connection?.saveData) {
     applyPerf(true, false);
-    showToast('检测到省流模式，已自动开启性能模式');
+    showToast(t().toastSaveData);
     return;
   }
   setTimeout(async () => {
@@ -178,7 +369,7 @@ function initPerformance() {
     if (readPerfPreference() !== null || document.body.classList.contains('lite')) return;
     if (result.fps < 42 || result.longRatio > 0.35) {
       applyPerf(true, false);
-      showToast(`检测到帧率偏低（约 ${Math.max(1, Math.round(result.fps))} fps），已自动开启性能模式`);
+      showToast(t().toastLowFps(Math.max(1, Math.round(result.fps))));
     }
   }, 1400);
 }
@@ -270,22 +461,23 @@ function niceMax(value) {
 }
 
 function renderChart(rows) {
+  const L = t();
   const svg = $('pp-chart');
   while (svg.firstChild) svg.removeChild(svg.firstChild);
   const W = 760;
   const H = 290;
-  const L = 50;
+  const PAD_L = 50;
   const R = 16;
   const T = 18;
   const B = 36;
-  const plotW = W - L - R;
+  const plotW = W - PAD_L - R;
   const plotH = H - T - B;
 
   if (!rows.length) {
     const empty = svgEl('text', { x: W / 2, y: H / 2, 'text-anchor': 'middle', class: 'chart-empty' });
-    empty.textContent = '没有符合筛选条件的谱面';
+    empty.textContent = L.chartEmpty;
     svg.appendChild(empty);
-    $('chart-note').textContent = '当前筛选结果为空，放宽条件后图表会重新绘制。';
+    $('chart-note').textContent = L.chartEmptyNote;
     return;
   }
 
@@ -303,14 +495,14 @@ function renderChart(rows) {
     xMax += pad;
   }
   const yMax = niceMax(Math.max(...pphs, 0.1) * 1.08);
-  const sx = (v) => L + ((v - xMin) / (xMax - xMin)) * plotW;
+  const sx = (v) => PAD_L + ((v - xMin) / (xMax - xMin)) * plotW;
   const sy = (v) => T + plotH - (v / yMax) * plotH;
 
   for (let i = 0; i <= 4; i++) {
     const value = (yMax * i) / 4;
     const y = sy(value);
-    svg.appendChild(svgEl('line', { x1: L, x2: L + plotW, y1: y, y2: y, class: i === 0 ? 'chart-axis' : 'chart-grid' }));
-    const label = svgEl('text', { x: L - 8, y: y + 3, 'text-anchor': 'end', class: 'chart-label' });
+    svg.appendChild(svgEl('line', { x1: PAD_L, x2: PAD_L + plotW, y1: y, y2: y, class: i === 0 ? 'chart-axis' : 'chart-grid' }));
+    const label = svgEl('text', { x: PAD_L - 8, y: y + 3, 'text-anchor': 'end', class: 'chart-label' });
     label.textContent = fmtAxis(value);
     svg.appendChild(label);
   }
@@ -324,11 +516,11 @@ function renderChart(rows) {
     svg.appendChild(label);
   }
 
-  const yTitle = svgEl('text', { x: L - 8, y: T - 6, 'text-anchor': 'start', class: 'chart-label' });
-  yTitle.textContent = 'PP / h';
+  const yTitle = svgEl('text', { x: PAD_L - 8, y: T - 6, 'text-anchor': 'start', class: 'chart-label' });
+  yTitle.textContent = L.axisY;
   svg.appendChild(yTitle);
-  const xTitle = svgEl('text', { x: L + plotW, y: H - 6, 'text-anchor': 'end', class: 'chart-label' });
-  xTitle.textContent = '定数 ★';
+  const xTitle = svgEl('text', { x: PAD_L + plotW, y: H - 6, 'text-anchor': 'end', class: 'chart-label' });
+  xTitle.textContent = L.axisX;
   svg.appendChild(xTitle);
 
   const radius = rows.length > 40 ? 3.5 : 5;
@@ -347,7 +539,7 @@ function renderChart(rows) {
     svg.appendChild(dot);
   });
 
-  $('chart-note').textContent = `当前筛选 ${rows.length} 条 · 横轴定数 ${xMin.toFixed(1)}–${xMax.toFixed(1)}★，纵轴 PP / 小时 0–${fmtAxis(yMax)}；颜色按 Mod 区分，悬停圆点查看谱面详情。`;
+  $('chart-note').textContent = L.chartNote(rows.length, xMin.toFixed(1), xMax.toFixed(1), fmtAxis(yMax));
 }
 
 /* ---- table --------------------------------------------------------------- */
@@ -371,7 +563,7 @@ function renderTable(rows) {
     tr.className = 'empty-row';
     const td = document.createElement('td');
     td.colSpan = 8;
-    td.textContent = '没有符合条件的谱面，试试放宽筛选条件。';
+    td.textContent = t().emptyRow;
     tr.appendChild(td);
     box.appendChild(tr);
     return;
@@ -462,14 +654,15 @@ function renderTable(rows) {
 /* ---- render -------------------------------------------------------------- */
 
 function render() {
+  const L = t();
   const rows = filtered();
   $('m-count').textContent = String(rows.length);
   $('m-pp').textContent = rows.length ? Math.max(...rows.map((x) => x.ppPerHour)).toFixed(1) : '0';
   $('m-pass').textContent = rows.length
     ? `${Math.round((rows.reduce((s, x) => s + x.passRate, 0) / rows.length) * 100)}%`
     : '0%';
-  $('table-summary').textContent = `当前显示 ${rows.length} 条`;
-  $('table-sort-label').textContent = `按 ${SORT_LABELS[state.sortBy] || state.sortBy} 降序`;
+  $('table-summary').textContent = L.tableSummary(rows.length);
+  $('table-sort-label').textContent = L.sortByDesc(L.sortLabels[state.sortBy] || state.sortBy);
   renderChart(rows);
   renderTable(rows);
 }
@@ -501,6 +694,9 @@ function applyStarBounds() {
 }
 
 function bind() {
+  document.querySelectorAll('[data-lang-btn]').forEach((btn) => {
+    btn.onclick = () => setLang(btn.getAttribute('data-lang-btn'));
+  });
   $('star-min').oninput = (e) => {
     state.starMin = Number(e.target.value);
     if (state.starMin > state.starMax) {
@@ -535,23 +731,24 @@ function bind() {
     syncFilterInputs();
     renderChips();
     render();
-    showToast('已重置筛选条件');
+    showToast(t().toastReset);
   };
   $('perf-toggle').onclick = () => {
     const lite = !document.body.classList.contains('lite');
     applyPerf(lite, true);
-    if (lite) showToast('性能模式已开启：已关闭噪点、光斑与动画');
+    if (lite) showToast(t().toastPerfOn);
   };
 }
 
 function showLoadError(message) {
   $('load-error').classList.remove('hidden');
   $('load-error-message').textContent = message;
-  $('mode-badge').textContent = '加载失败';
-  $('updated').textContent = '数据加载失败';
+  $('mode-badge').textContent = t().badgeError;
+  $('updated').textContent = t().loadErrorTitle;
 }
 
 async function init() {
+  applyStaticI18n();
   bind();
   initPerformance();
   watchReveals();
@@ -560,34 +757,25 @@ async function init() {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     dataset = await res.json();
     if (!Array.isArray(dataset.items)) dataset.items = [];
+    datasetLoaded = true;
 
-    $('updated').textContent = `数据更新于 ${dataset.generatedAt || '未知'}`;
-    $('notice').textContent = dataset.notice || '公开数据';
     $('m-total').textContent = numberFormat.format(dataset.items.length);
     const modVariantEl = $('m-mod-variants');
     if (modVariantEl) {
       const comboCount = new Set(dataset.items.map(modLabel)).size;
       modVariantEl.textContent = String(comboCount).padStart(2, '0');
     }
-    $('method-note').textContent = dataset.notice || '';
-
-    const badge = $('mode-badge');
-    const isSample = /示例/.test(dataset.notice || '');
-    badge.textContent = isSample ? '示例数据' : '公开数据';
-    badge.classList.add(isSample ? 'demo' : 'live');
-    $('footer-stats').textContent = `${dataset.items.length} 条 · ${dataset.generatedAt || '日期未知'}`;
 
     const modes = dataset.items.map((x) => x.gameMode);
     if (modes.length && !modes.includes(state.mode)) state.mode = modes[0];
     applyStarBounds();
     syncFilterInputs();
+    refreshDatasetTexts();
     renderChips();
     render();
     watchReveals();
   } catch (err) {
-    showLoadError(
-      `无法读取 data/recommend.json（${err.message}）。请通过 HTTP 服务访问本站，例如在仓库根目录运行 python -m http.server 8000。`
-    );
+    showLoadError(t().loadErrorMsg(err.message));
     renderChips();
     render();
   }

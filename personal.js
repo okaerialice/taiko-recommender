@@ -33,8 +33,9 @@
       hidePlayedLabel: '隐藏游玩过的谱面', hidePlayedHint: '按你公开 Top100 中出现的谱面判断（非 Top100 的旧成绩无法识别）',
       onlyReachableLabel: '只看可达候选', sortLabel: '排序',
       sortOptGainExpect: 'PP 提升潜力（期望净提升）', sortOptGainBreak: 'PP 提升（破纪录）',
-      sortOptPpPred: '预测 PP', sortOptBreakProb: '破纪录概率', sortOptPassRate: '上榜概率（通过率）', sortOptStar: '难度星级',
+      sortOptPpPred: '预测 PP', sortOptPpHour: 'PP / 小时', sortOptBreakProb: '破纪录概率', sortOptPassRate: '上榜概率（通过率）', sortOptStar: '难度星级',
       shortlistHead: '个性化推荐', thMap: '谱面', thStar: '难度', thCurPP: '目前 PP', thPredPP: '预测 PP',
+      thPpHour: 'PP / 小时', thPpHourTitle: '预测 PP ÷ 预计游玩时长（DT 缩短 1.5 倍）',
       thBreakProb: '破纪录概率', thGainBreak: 'PP 提升（破纪录）',
       thGainBreakTitle: '已游玩：破纪录时对 Top100 的提升；未游玩：新图进入 Top100 的净提升',
       thPassRate: '上榜概率', thPassRateTitle: '以社区通过率 passcount / playcount 近似', thPotential: 'PP 提升潜力',
@@ -44,7 +45,7 @@
       footerLeft: '个人刷图分析 · 读取 osu! API v2 公开数据 · 免登录免配置 · <a href="index.html">查看公开推荐池</a>',
       metaTitle: '个人分析 · 刷图推荐 osu!taiko',
       metaDesc: '个人刷图分析：输入 osu! 用户名或 ID 即可查询，基于公开 Taiko Top100 拟合准确率，计算预测 PP、破纪录概率与 Top100 提升推荐。无需登录、无需配置密钥。',
-      sortLabels: { gainExpect: 'PP 提升潜力', gainBreak: 'PP 提升（破纪录）', ppPred: '预测 PP', breakProb: '破纪录概率', passRate: '上榜概率', star: '难度星级' },
+      sortLabels: { gainExpect: 'PP 提升潜力', gainBreak: 'PP 提升（破纪录）', ppPred: '预测 PP', ppPerHour: 'PP / 小时', breakProb: '破纪录概率', passRate: '上榜概率', star: '难度星级' },
       sortByLabel: (name) => `按${name}排序`,
       passReadout: (a, b) => `${a}% – ${b}%（社区通过率近似）`,
       breakReadout: (a, b) => `${a}% – ${b}%`,
@@ -104,8 +105,9 @@
       hidePlayedLabel: 'Hide played maps', hidePlayedHint: 'Based on maps in your public Top100 (older scores outside Top100 cannot be detected)',
       onlyReachableLabel: 'Reachable only', sortLabel: 'Sort by',
       sortOptGainExpect: 'Potential PP gain (expected net)', sortOptGainBreak: 'PP gain (if beaten)',
-      sortOptPpPred: 'Predicted PP', sortOptBreakProb: 'Break chance', sortOptPassRate: 'Top100 chance (pass rate)', sortOptStar: 'Star rating',
+      sortOptPpPred: 'Predicted PP', sortOptPpHour: 'PP per hour', sortOptBreakProb: 'Break chance', sortOptPassRate: 'Top100 chance (pass rate)', sortOptStar: 'Star rating',
       shortlistHead: 'Personalized Picks', thMap: 'Beatmap', thStar: 'Stars', thCurPP: 'Current PP', thPredPP: 'Est. PP',
+      thPpHour: 'PP/hr', thPpHourTitle: 'Predicted PP ÷ estimated play time (DT shortens by 1.5×)',
       thBreakProb: 'Break chance', thGainBreak: 'Gain (if beaten)',
       thGainBreakTitle: 'Played: Top100 gain when beating your score; unplayed: net gain from a new score entering Top100',
       thPassRate: 'Top100 chance', thPassRateTitle: 'Approximated by community pass rate (passcount / playcount)', thPotential: 'Potential gain',
@@ -115,7 +117,7 @@
       footerLeft: 'Personal PP analysis · Public osu! API v2 data · No login or setup · <a href="index.html">Public pool (中文)</a>',
       metaTitle: 'Personal PP Analysis · osu!taiko Beatmap Picker',
       metaDesc: 'osu!taiko personal PP analysis: enter an osu! username or ID to get predicted PP, break chance and Top100 gain recommendations from your public Top100. No login or API key needed.',
-      sortLabels: { gainExpect: 'potential gain', gainBreak: 'PP gain (if beaten)', ppPred: 'predicted PP', breakProb: 'break chance', passRate: 'Top100 chance', star: 'star rating' },
+      sortLabels: { gainExpect: 'potential gain', gainBreak: 'PP gain (if beaten)', ppPred: 'predicted PP', ppPerHour: 'PP per hour', breakProb: 'break chance', passRate: 'Top100 chance', star: 'star rating' },
       sortByLabel: (name) => `Sorted by ${name}`,
       passReadout: (a, b) => `${a}% – ${b}% (community pass rate proxy)`,
       breakReadout: (a, b) => `${a}% – ${b}%`,
@@ -461,7 +463,7 @@
       const tr = document.createElement('tr');
       tr.className = 'empty-row';
       const td = document.createElement('td');
-      td.colSpan = 10;
+      td.colSpan = 11;
       td.textContent = L.emptyRow;
       tr.appendChild(td);
       box.appendChild(tr);
@@ -546,6 +548,14 @@
       pp.textContent = `${Number(r.ppPred).toFixed(1)}`;
       tdPp.appendChild(pp);
       tr.appendChild(tdPp);
+
+      const tdPpHour = document.createElement('td');
+      tdPpHour.className = 'num';
+      const pph = document.createElement('span');
+      pph.className = 'len-value';
+      pph.textContent = `${Number(r.ppPerHour).toFixed(1)}`;
+      tdPpHour.appendChild(pph);
+      tr.appendChild(tdPpHour);
 
       const tdBreak = document.createElement('td');
       tdBreak.className = 'num';

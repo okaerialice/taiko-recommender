@@ -304,6 +304,14 @@ class PersonalPageAssetTest(unittest.TestCase):
         self.assertIn('id="hide-played"', html)
         self.assertIn('id="api-badge"', html)
 
+    def test_pp_per_hour_sort_and_column(self):
+        html = (ROOT / "personal.html").read_text(encoding="utf-8")
+        js = (ROOT / "personal.js").read_text(encoding="utf-8")
+        self.assertIn('value="ppPerHour"', html)
+        self.assertIn('data-i18n="thPpHour"', html)
+        self.assertEqual(js.count("sortOptPpHour:"), 2)
+        self.assertIn("r.ppPerHour", js)
+
     def test_high_skill_scope_notice_present(self):
         html = (ROOT / "personal.html").read_text(encoding="utf-8")
         js = (ROOT / "personal.js").read_text(encoding="utf-8")

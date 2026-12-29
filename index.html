@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>刷图推荐 · osu!taiko</title>
-  <meta name="description" content="osu!taiko 公开刷图推荐：社区通过率 × Modded 星数 × 预计 PP，纯静态无登录。">
-  <link rel="stylesheet" href="styles.css?v=20261229-4">
+  <meta name="description" content="osu!taiko 公开刷图推荐：社区通过率 × Modded 星数 × 预计 PP，纯静态无登录。" data-i18n-meta="metaDesc">
+  <link rel="stylesheet" href="styles.css?v=20261230-1">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='44' fill='%23ff5a3c'/><circle cx='50' cy='50' r='26' fill='%230b0a0d'/></svg>">
 </head>
 <body>
@@ -26,15 +26,19 @@
       </span>
       <span class="brand-text">TaikoPicks<sup>public</sup></span>
     </a>
-    <nav class="topnav" aria-label="页面导航">
+    <nav class="topnav" aria-label="页面导航" data-i18n-aria="navAria">
       <a href="#overview">Overview</a>
-      <a href="#filters">Filters</a>
-      <a href="#picks">Picks</a>
-      <a href="#method">Method</a>
-      <a href="personal.html">个人查询</a>
+      <a href="#filters" data-i18n="navFilters">Filters</a>
+      <a href="#picks" data-i18n="navPicks">Picks</a>
+      <a href="#method" data-i18n="navMethod">Method</a>
+      <a href="personal.html" data-i18n="navPersonal">个人查询</a>
     </nav>
-    <button type="button" class="perf-toggle" id="perf-toggle" aria-pressed="false" title="关闭噪点、光斑与动画等重效果，降低渲染负担">性能模式</button>
-    <span class="badge" id="mode-badge">加载中…</span>
+    <div class="lang-switch" role="group" aria-label="Language">
+      <button type="button" data-lang-btn="zh" aria-pressed="true">中文</button>
+      <button type="button" data-lang-btn="en" aria-pressed="false">EN</button>
+    </div>
+    <button type="button" class="perf-toggle" id="perf-toggle" aria-pressed="false" title="关闭噪点、光斑与动画等重效果，降低渲染负担" data-i18n-title="perfTitle" data-i18n="perfToggle">性能模式</button>
+    <span class="badge" id="mode-badge" data-i18n="badgeLoading">加载中…</span>
   </header>
 
   <main id="top">
@@ -46,23 +50,23 @@
           <span class="title-row"><span>FIND YOUR</span></span>
           <span class="title-row"><em>next</em> <span class="stroke">TOP PLAY.</span></span>
         </h1>
-        <p class="hero-lede">
+        <p class="hero-lede" data-i18n-html="heroLede">
           公开 ranked taiko 谱面池，用 <b>社区通过率</b> 与 <b>osu!lazer 公开表现分算法</b>，估算每张谱面在
           NM / HD / HR / DT 下的存活率与刷图效率——不用登录，不读取你的任何成绩。
         </p>
       </div>
-      <aside class="hero-aside" aria-label="数据口径概览">
+      <aside class="hero-aside" aria-label="数据口径概览" data-i18n-aria="asideAria">
         <div class="aside-item">
           <strong id="m-mod-variants">08</strong>
-          <span>Mod 变体<small>基础 4 种 · 复合 4 种组合</small></span>
+          <span><span data-i18n="asideModVariants">Mod 变体</span><small data-i18n="asideModVariantsSub">基础 4 种 · 复合 4 种组合</small></span>
         </div>
         <div class="aside-item">
           <strong>97%</strong>
-          <span>基准准确率<small>全连基准估算单次 PP</small></span>
+          <span><span data-i18n="asideBaseline">基准准确率</span><small data-i18n="asideBaselineSub">全连基准估算单次 PP</small></span>
         </div>
         <div class="aside-item">
           <strong>0</strong>
-          <span>登录与追踪<small>纯静态公开数据</small></span>
+          <span><span data-i18n="asideZero">登录与追踪</span><small data-i18n="asideZeroSub">纯静态公开数据</small></span>
         </div>
       </aside>
     </section>
@@ -84,7 +88,7 @@
 
     <section class="hidden" id="load-error">
       <div class="panel error-panel">
-        <h2>数据加载失败</h2>
+        <h2 data-i18n="loadErrorTitle">数据加载失败</h2>
         <p id="load-error-message"></p>
       </div>
     </section>
@@ -93,40 +97,40 @@
     <section id="overview">
       <div class="section-head reveal">
         <span class="section-no">01</span>
-        <h2>池子概览</h2>
+        <h2 data-i18n="overviewTitle">池子概览</h2>
         <span class="section-sub">POOL SNAPSHOT</span>
       </div>
 
       <div class="bento reveal">
         <div class="panel featured">
-          <small class="tile-label">当前筛选 · Candidates</small>
+          <small class="tile-label" data-i18n="featuredLabel">当前筛选 · Candidates</small>
           <div class="featured-main">
             <strong class="featured-number" id="m-count">0</strong>
-            <span class="featured-unit">张谱面</span>
+            <span class="featured-unit" data-i18n="unitMaps">张谱面</span>
           </div>
-          <p class="featured-note" id="notice">示例数据，仅供界面预览。</p>
-          <span class="tile-foot"><span id="updated">数据加载中…</span></span>
+          <p class="featured-note" id="notice" data-i18n="noticeSample">示例数据，仅供界面预览。</p>
+          <span class="tile-foot"><span id="updated" data-i18n="updatedLoading">数据加载中…</span></span>
         </div>
 
         <div class="panel tile tile-b">
-          <small>最高 PP / 小时</small>
+          <small data-i18n="tileMaxPph">最高 PP / 小时</small>
           <strong class="accent" id="m-pp">0</strong>
-          <span class="tile-foot">当前筛选结果</span>
+          <span class="tile-foot" data-i18n="tileCurrentFilter">当前筛选结果</span>
         </div>
         <div class="panel tile">
-          <small>平均存活率</small>
+          <small data-i18n="tileAvgPass">平均存活率</small>
           <strong id="m-pass">0%</strong>
-          <span class="tile-foot">社区 passcount / playcount</span>
+          <span class="tile-foot" data-i18n="tilePassFoot">社区 passcount / playcount</span>
         </div>
         <div class="panel tile">
-          <small>数据条目</small>
+          <small data-i18n="tileEntries">数据条目</small>
           <strong id="m-total">0</strong>
-          <span class="tile-foot">全 Mod 变体合计</span>
+          <span class="tile-foot" data-i18n="tileEntriesFoot">全 Mod 变体合计</span>
         </div>
         <div class="panel tile">
-          <small>基准准确率</small>
+          <small data-i18n="tileBaselineLabel">基准准确率</small>
           <strong id="m-baseline">97%</strong>
-          <span class="tile-foot">全连 · lazer taiko 公式</span>
+          <span class="tile-foot" data-i18n="tileBaselineFoot">全连 · lazer taiko 公式</span>
         </div>
       </div>
     </section>
@@ -135,40 +139,40 @@
     <section id="filters">
       <div class="section-head reveal">
         <span class="section-no">02</span>
-        <h2>筛选与排序</h2>
+        <h2 data-i18n="filtersTitle">筛选与排序</h2>
         <span class="section-sub">FILTERS</span>
       </div>
 
       <div class="panel filter-panel reveal">
         <div class="filter-row">
-          <span class="field-label">模式</span>
-          <div class="segmented" role="group" aria-label="游戏模式" id="mode-group"></div>
-          <button type="button" class="ghost-btn" id="btn-reset">重置筛选</button>
+          <span class="field-label" data-i18n="fieldMode">模式</span>
+          <div class="segmented" role="group" aria-label="游戏模式" data-i18n-aria="modeGroupAria" id="mode-group"></div>
+          <button type="button" class="ghost-btn" id="btn-reset" data-i18n="resetBtn">重置筛选</button>
         </div>
         <div class="filter-row">
           <span class="field-label">Mod</span>
-          <div class="chips" role="group" aria-label="Mod 筛选（多选）" id="mod-group"></div>
-          <span class="filter-hint">按所选 Mod 组合取并集（如 HD 不含 HD+HR），不选则全部显示</span>
+          <div class="chips" role="group" aria-label="Mod 筛选（多选）" data-i18n-aria="modGroupAria" id="mod-group"></div>
+          <span class="filter-hint" data-i18n="modHint">按所选 Mod 组合取并集（如 HD 不含 HD+HR），不选则全部显示</span>
         </div>
         <div class="filter-grid">
           <label class="field">
-            <span class="field-label">难度区间 <b id="star-val">1.0 – 10.0 ★</b></span>
+            <span class="field-label"><span data-i18n="fieldStar">难度区间</span> <b id="star-val">1.0 – 10.0 ★</b></span>
             <div class="range-pair">
-              <input id="star-min" type="range" min="1" max="10" step="0.1" value="1" aria-label="最低定数">
-              <input id="star-max" type="range" min="1" max="10" step="0.1" value="10" aria-label="最高定数">
+              <input id="star-min" type="range" min="1" max="10" step="0.1" value="1" aria-label="最低定数" data-i18n-aria="starMinAria">
+              <input id="star-max" type="range" min="1" max="10" step="0.1" value="10" aria-label="最高定数" data-i18n-aria="starMaxAria">
             </div>
           </label>
           <label class="field">
-            <span class="field-label">最低存活率 <b id="pass-val">0%</b></span>
-            <input id="pass-min" type="range" min="0" max="100" step="5" value="0" aria-label="最低存活率">
+            <span class="field-label"><span data-i18n="fieldPass">最低存活率</span> <b id="pass-val">0%</b></span>
+            <input id="pass-min" type="range" min="0" max="100" step="5" value="0" aria-label="最低存活率" data-i18n-aria="passMinAria">
           </label>
           <label class="field">
-            <span class="field-label">排序依据</span>
+            <span class="field-label" data-i18n="fieldSort">排序依据</span>
             <select id="sort-by">
-              <option value="ppPerHour">PP / 每小时</option>
-              <option value="netPP">预计 PP</option>
-              <option value="passRate">预计存活率</option>
-              <option value="star">定数</option>
+              <option value="ppPerHour" data-i18n="sortOptPpHour">PP / 每小时</option>
+              <option value="netPP" data-i18n="sortOptNetPP">预计 PP</option>
+              <option value="passRate" data-i18n="sortOptPassRate">预计存活率</option>
+              <option value="star" data-i18n="sortOptStar">定数</option>
             </select>
           </label>
         </div>
@@ -179,7 +183,7 @@
     <section id="map">
       <div class="section-head reveal">
         <span class="section-no">03</span>
-        <h2>收益 × 难度</h2>
+        <h2 data-i18n="chartTitle">收益 × 难度</h2>
         <span class="section-sub">PP MAP</span>
       </div>
 
@@ -190,11 +194,11 @@
             <span><i class="dot dot-hd"></i>HD</span>
             <span><i class="dot dot-hr"></i>HR</span>
             <span><i class="dot dot-dt"></i>DT</span>
-            <span><i class="dot dot-mixed"></i>组合</span>
+            <span><i class="dot dot-mixed"></i><span data-i18n="legendMixed">组合</span></span>
           </div>
-          <span class="chart-axis-note">横轴 定数 ★ · 纵轴 PP / 小时</span>
+          <span class="chart-axis-note" data-i18n="axisNote">横轴 定数 ★ · 纵轴 PP / 小时</span>
         </div>
-        <svg id="pp-chart" viewBox="0 0 760 290" role="img" aria-label="定数与 PP 每小时散点图"></svg>
+        <svg id="pp-chart" viewBox="0 0 760 290" role="img" aria-label="定数与 PP 每小时散点图" data-i18n-aria="chartAria"></svg>
         <p class="chart-note" id="chart-note"></p>
       </div>
     </section>
@@ -203,7 +207,7 @@
     <section id="picks">
       <div class="section-head reveal">
         <span class="section-no">04</span>
-        <h2>推荐谱面</h2>
+        <h2 data-i18n="picksTitle">推荐谱面</h2>
         <span class="section-sub">THE SHORTLIST</span>
       </div>
 
@@ -217,13 +221,13 @@
             <thead>
               <tr>
                 <th class="col-index">#</th>
-                <th class="col-map">谱面</th>
-                <th class="num">定数</th>
+                <th class="col-map" data-i18n="thMap">谱面</th>
+                <th class="num" data-i18n="thStar">定数</th>
                 <th>Mod</th>
-                <th class="num">存活率</th>
-                <th class="num">预计 PP</th>
+                <th class="num" data-i18n="thPass">存活率</th>
+                <th class="num" data-i18n="thPp">预计 PP</th>
                 <th class="num">PP / h</th>
-                <th class="num">时长</th>
+                <th class="num" data-i18n="thLen">时长</th>
               </tr>
             </thead>
             <tbody id="rows"></tbody>
@@ -236,17 +240,17 @@
     <details class="panel model-panel reveal" id="method">
       <summary>
         <span class="section-no">05</span>
-        <span class="summary-title">这些数字怎么来的？</span>
+        <span class="summary-title" data-i18n="methodTitle">这些数字怎么来的？</span>
         <span class="section-sub">METHOD</span>
       </summary>
       <div class="model-body">
         <ol>
-          <li><b>谱面池</b>：<code>scripts/build_dataset.py</code> 通过 osu! API v2 公开 endpoints（client credentials）获取 ranked taiko 谱面，默认按游玩次数排序以获得足够样本。</li>
-          <li><b>Modded 星数</b>：对 NM / HD / HR / DT 分别调用 <code>POST /beatmaps/{id}/attributes</code>，采用真实 <code>star_rating</code>、<code>max_combo</code> 与 <code>mono_stamina_factor</code>。</li>
-          <li><b>存活率</b>：来自谱面公开统计 <code>passcount / playcount</code> 的社区通过率，按全池通过率做小样本平滑。公开 API 不提供分 Mod 通过次数，因此这是全 Mod 综合值。</li>
-          <li><b>预计 PP</b>：移植 osu!lazer 开源的 <code>TaikoPerformanceCalculator</code> 公式，以「全连 + 97% 准确率」为基准与公开 Modded 属性估算；公开接口未返回的 <code>rhythm_difficulty</code> / <code>consistency_factor</code> 取中性默认，属于可解释的公开口径估算。</li>
-          <li><b>PP / 小时</b>：<code>预计 PP ÷ 预计游玩时长</code>，DT 按 1.5 倍速缩短时长。所有数据来自仓库内公开的 <code>data/recommend.json</code>。</li>
-          <li><b>隐私</b>：本站是纯静态页面，不收集或存储任何个人成绩、Cookie 或账号凭据，也不会请求任何 osu! 用户授权。</li>
+          <li data-i18n-html="method1"><b>谱面池</b>：<code>scripts/build_dataset.py</code> 通过 osu! API v2 公开 endpoints（client credentials）获取 ranked taiko 谱面，默认按游玩次数排序以获得足够样本。</li>
+          <li data-i18n-html="method2"><b>Modded 星数</b>：对 NM / HD / HR / DT 分别调用 <code>POST /beatmaps/{id}/attributes</code>，采用真实 <code>star_rating</code>、<code>max_combo</code> 与 <code>mono_stamina_factor</code>。</li>
+          <li data-i18n-html="method3"><b>存活率</b>：来自谱面公开统计 <code>passcount / playcount</code> 的社区通过率，按全池通过率做小样本平滑。公开 API 不提供分 Mod 通过次数，因此这是全 Mod 综合值。</li>
+          <li data-i18n-html="method4"><b>预计 PP</b>：移植 osu!lazer 开源的 <code>TaikoPerformanceCalculator</code> 公式，以「全连 + 97% 准确率」为基准与公开 Modded 属性估算；公开接口未返回的 <code>rhythm_difficulty</code> / <code>consistency_factor</code> 取中性默认，属于可解释的公开口径估算。</li>
+          <li data-i18n-html="method5"><b>PP / 小时</b>：<code>预计 PP ÷ 预计游玩时长</code>，DT 按 1.5 倍速缩短时长。所有数据来自仓库内公开的 <code>data/recommend.json</code>。</li>
+          <li data-i18n-html="method6"><b>隐私</b>：本站是纯静态页面，不收集或存储任何个人成绩、Cookie 或账号凭据，也不会请求任何 osu! 用户授权。</li>
         </ol>
         <p class="muted" id="method-note">—</p>
       </div>
@@ -256,13 +260,13 @@
   <footer>
     <div class="footer-word" aria-hidden="true">TAIKO PICKS!</div>
     <div class="footer-row">
-      <span>非官方工具 · 数据来自 osu! API v2 公开端点 · <a href="https://github.com/okaerialice/taiko-recommender" target="_blank" rel="noopener noreferrer">源码</a></span>
+      <span data-i18n-html="footerLeft">非官方工具 · 数据来自 osu! API v2 公开端点 · <a href="https://github.com/okaerialice/taiko-recommender" target="_blank" rel="noopener noreferrer">源码</a></span>
       <span id="footer-stats"></span>
     </div>
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=20261229-4"></script>
+  <script src="app.js?v=20261230-1"></script>
 </body>
 </html>

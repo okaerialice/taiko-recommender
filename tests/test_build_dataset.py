@@ -247,6 +247,16 @@ class SiteAssetsTest(unittest.TestCase):
         self.assertIn("threshold: 0,", js)
         self.assertIn("data/recommend.json", js)
 
+    def test_index_page_is_bilingual(self):
+        html = (ROOT / "index.html").read_text(encoding="utf-8")
+        js = (ROOT / "app.js").read_text(encoding="utf-8")
+        self.assertIn('data-lang-btn="en"', html)
+        self.assertIn('data-i18n-html="heroLede"', html)
+        self.assertIn("const I18N = {", js)
+        self.assertEqual(js.count("metaTitle:"), 2)
+        self.assertIn("function setLang(", js)
+        self.assertIn("taikopicks-lang", js)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

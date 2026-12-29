@@ -113,6 +113,24 @@ class StagingConsistencyTests(unittest.TestCase):
                 self.assertIn(ref, staged, f"{page} 引用了未暂存的 {ref}")
 
 
+class DatasetRebuildWorkflowTests(unittest.TestCase):
+    def test_uses_secrets_and_never_hardcodes_credentials(self):
+        workflow = ROOT / ".github" / "workflows" / "rebuild-dataset.yml"
+        self.assertTrue(workflow.is_file(), "缺少数据集自动重建 workflow")
+        text = workflow.read_text(encoding="utf-8")
+        self.assertIn("secrets.OSU_CLIENT_ID", text)
+        self.assertIn("secrets.OSU_CLIENT_SECRET", text)
+        self.assertIn("scripts/build_dataset.py", text)
+        self.assertIn("scripts/validate_dataset.py", text)
+        self.assertIn("workflow_dispatch", text)
+        self.assertIn("schedule", text)
+        self.assertIn("contents: write", text)
+        # never triggered by push (only schedule/manual) and no literal credentials
+        self.assertNotIn("  push:", text)
+        for marker in ("client_secret\"", "clientSecret\""):
+            self.assertNotIn(marker, text)
+
+
 class AssetsStagingSafetyTests(unittest.TestCase):
     def test_assets_directory_contains_only_png_images(self):
         assets = ROOT / "assets"

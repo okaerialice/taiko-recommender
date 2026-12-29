@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>个人分析 · 刷图推荐 osu!taiko</title>
   <meta name="description" content="个人刷图分析：输入 osu! 用户名或 ID 即可查询，基于公开 Taiko Top100 拟合准确率，计算预测 PP、破纪录概率与 Top100 提升推荐。无需登录、无需配置密钥。">
-  <link rel="stylesheet" href="styles.css?v=20261229-5">
+  <link rel="stylesheet" href="styles.css?v=20261230-1">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='44' fill='%23ff5a3c'/><circle cx='50' cy='50' r='26' fill='%230b0a0d'/></svg>">
 </head>
 <body>
@@ -178,6 +178,7 @@
                 <option value="gainExpect" data-i18n="sortOptGainExpect">PP 提升潜力（期望净提升）</option>
                 <option value="gainBreak" data-i18n="sortOptGainBreak">PP 提升（破纪录）</option>
                 <option value="ppPred" data-i18n="sortOptPpPred">预测 PP</option>
+                <option value="ppPerHour" data-i18n="sortOptPpHour">PP / 小时</option>
                 <option value="breakProb" data-i18n="sortOptBreakProb">破纪录概率</option>
                 <option value="passRate" data-i18n="sortOptPassRate">上榜概率（通过率）</option>
                 <option value="star" data-i18n="sortOptStar">难度星级</option>
@@ -207,6 +208,7 @@
                 <th class="num" data-i18n="thStar">难度</th>
                 <th class="num" data-i18n="thCurPP">目前 PP</th>
                 <th class="num" data-i18n="thPredPP">预测 PP</th>
+                <th class="num" title="预测 PP ÷ 预计游玩时长（DT 缩短 1.5 倍）" data-i18n="thPpHour" data-i18n-title="thPpHourTitle">PP / 小时</th>
                 <th class="num" data-i18n="thBreakProb">破纪录概率</th>
                 <th class="num" title="已游玩：破纪录时对 Top100 的提升；未游玩：新图进入 Top100 的净提升" data-i18n="thGainBreak" data-i18n-title="thGainBreakTitle">PP 提升（破纪录）</th>
                 <th class="num" title="以社区通过率 passcount / playcount 近似" data-i18n="thPassRate" data-i18n-title="thPassRateTitle">上榜概率</th>
@@ -253,7 +255,7 @@
     </div>
   </footer>
 
-  <script src="api-config.js?v=20261229-5"></script>
-  <script src="personal.js?v=20261229-5"></script>
+  <script src="api-config.js?v=20261230-1"></script>
+  <script src="personal.js?v=20261230-1"></script>
 </body>
 </html>

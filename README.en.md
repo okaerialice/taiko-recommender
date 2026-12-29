@@ -6,6 +6,7 @@ A **public static recommendation site** for osu!taiko. The interaction model is 
 
 ## What it is
 
+- Both the public pool and the personal page are **bilingual (Chinese / English)**: switch instantly with the `中文 / EN` toggle in the header / next to the nav (choice saved in `localStorage`; `?lang=en` shares an English link directly).
 - The public beatmap pool is pure static HTML / CSS / JS reading `data/recommend.json`, hosted on GitHub Pages and deployed automatically on every push to `main` (`.github/workflows/pages.yml`).
 - **Personal analysis (instant lookup by ID)**: `personal.html` lets you type an osu! username / user ID and get results immediately — visitors **do not need to log in, register an OAuth app, or fill in a Client Secret**.
 - `serve.py` provides a same-origin `/api/analyze`: with local credentials it computes locally; without them it proxies to the hosted analysis service configured in `api-config.js`. On purely static hosts such as GitHub Pages, the frontend calls the hosted service directly (cross-origin with `sharecode`).
@@ -97,6 +98,7 @@ Server-side protection: public mode (`--public` or `TAIKO_PUBLIC=1`) enables per
 - **Predicted PP**: recalculated with `taiko_pp` (full-combo assumption) at the predicted accuracy, using `od / totalHits / monoStamina` from `data/recommend.json`.
 - **Net gain `gain`**: difference in the `0.95ⁿ`-weighted Top100 total before vs. after inserting the predicted PP; PP/h = predicted PP ÷ estimated duration (shortened 1.5× for DT).
 - **Gate**: Modded★ ≤ comfort + 1.15★ and community pass rate ≥ 25%; "Reachable only" is on by default and can be turned off to see all candidates.
+- **Efficiency sort & display**: the personal picks table adds a `PP / hour` column (predicted PP ÷ estimated duration, DT shortens 1.5×), and the sort dropdown supports `PP per hour`.
 - Recent player names are stored only in browser `localStorage`; credentials come from `--secret` or environment variables, are never saved or returned by `serve.py`, and `config.json` is in `.gitignore`.
 - **"Filter maps" panel** (features modelled on AlphaOSU's filter panel, styled with this site's dark theme):
   - Search maps by title / id / version
@@ -112,7 +114,7 @@ Server-side protection: public mode (`--public` or `TAIKO_PUBLIC=1`) enables per
 
 Dark editorial canvas + oversized headline + Bento overview, using system fonts only, with no external dependencies and no `backdrop-filter` / `blur()`:
 
-- Brand header, section anchors, **Performance mode** toggle (persisted in `localStorage`; auto-enabled on low FPS or reduced-motion/data-saver, disabling noise, glow, marquee and animations)
+- Brand header, section anchors, **`中文 / EN` language toggle**, **Performance mode** toggle (persisted in `localStorage`; auto-enabled on low FPS or reduced-motion/data-saver, disabling noise, glow, marquee and animations); all static copy, dynamic table and chart texts refresh instantly on switch
 - Hero overview + rotating keyword marquee
 - `01 Pool overview`: Bento stat cards (candidate count, top PP/h, average survival rate, item count, baseline accuracy)
 - `02 Filter & sort`: mode segments, Mod-combo multi-select tags (8 combos; exact union of selected tags, so HD does not include HD+HR), dual-range star slider (dynamic bounds), minimum survival rate, sort key, one-click reset
@@ -198,12 +200,21 @@ Early versions applied rate limiting inside `analyze_user()`, while deployments 
 ```bash
 export OSU_CLIENT_ID=...
 export OSU_CLIENT_SECRET=...
-python scripts/build_dataset.py --limit 50     # ~7 min; current data/recommend.json is 50 maps × 8 combos = 400 items
+python scripts/build_dataset.py --limit 200   # ~30 min; current data/recommend.json is 200 maps × 8 combos = 1,600 items
 ```
 
-- `--limit` is the number of beatmaps (each produces 8 Mod combinations: NM/HD/HR/DT/HD+HR/HD+DT/HR+DT/HD+HR+DT); `--limit 200` takes ~28 min.
+- `--limit` is the number of beatmaps (each produces 8 Mod combinations: NM/HD/HR/DT/HD+HR/HD+DT/HR+DT/HD+HR+DT); `--limit 50` takes ~7 min, `--limit 500` ~80 min.
 - Credentials can also be passed via `--client-id` / `--client-secret`; `config.example.json` in the repo root is only a field template and is never read automatically.
-- Current `data/recommend.json` (generated 2026-12-28): 50 ranked taiko beatmaps × 8 Mod combos = 400 items, overall community pass rate 26.0%.
+- Current `data/recommend.json` (generated 2026-12-29): 200 ranked taiko beatmaps × 8 Mod combos = 1,600 items, overall community pass rate 23.5%.
+
+### Automated dataset rebuild (GitHub Actions)
+
+`.github/workflows/rebuild-dataset.yml` keeps the pool fresh:
+
+- **Triggers**: monthly on the 1st at 03:00 UTC, or manual `Run workflow` (optional `limit`, default `200`).
+- **Flow**: `scripts/build_dataset.py --limit 200` → `scripts/validate_dataset.py` → `python -m unittest discover -s tests` → if `data/recommend.json` changed, `github-actions[bot]` commits and pushes (which triggers the Pages deploy); unchanged runs commit nothing.
+- **Required secrets**: add `OSU_CLIENT_ID` and `OSU_CLIENT_SECRET` in **Settings → Secrets and variables → Actions** (used only for public client-credentials endpoints; no user scores or personal OAuth). The workflow fails with a clear message when they are missing.
+- Local rebuilds still work with the command above; commit the validated `data/recommend.json`.
 
 ### Public methodology
 
@@ -219,14 +230,14 @@ Output fields: `generatedAt`, `notice`, `items[]` (`id/title/star/mods/lengthSec
 ## Tests & validation
 
 ```bash
-python -m unittest discover -s tests -v   # 62 standard-library unit tests
+python -m unittest discover -s tests -v   # 65 standard-library unit tests
 python scripts/validate_dataset.py         # standalone validation of data/recommend.json
 ```
 
-- `tests/test_build_dataset.py` (17 tests), no third-party dependencies: `taiko_pp` (monotonicity, HD bonus, invalid input), `smoothed_pass_rate` (smoothing & bounds), `beatmap_title`, `estimate` fields and `ppPerHour` derivation, `search_ranked_taiko` / `fetch_beatmaps` / `fetch_attributes` (mocked HTTP pagination and params), dataset validator bad-data detection, and local-only asset references in pages.
-- `tests/test_personal_analysis.py` (24 tests): accuracy fit / gate, `gain_for_break` / `break_probability` formulas, `currentPP` and unplayed-map rules, refusing to compute when `od/totalHits` are missing, localStorage credential helper.
+- `tests/test_build_dataset.py` (18 tests), no third-party dependencies: `taiko_pp` (monotonicity, HD bonus, invalid input), `smoothed_pass_rate` (smoothing & bounds), `beatmap_title`, `estimate` fields and `ppPerHour` derivation, `search_ranked_taiko` / `fetch_beatmaps` / `fetch_attributes` (mocked HTTP pagination and params), dataset validator bad-data detection, local-only asset references in pages, and public-pool bilingual hooks.
+- `tests/test_personal_analysis.py` (25 tests): accuracy fit / gate, `gain_for_break` / `break_probability` formulas, `currentPP` and unplayed-map rules, refusing to compute when `od/totalHits` are missing, localStorage credential helper, PP/hour sort & column, and the high-skill scope notice.
 - `tests/test_serve.py` (11 tests): static allowlist blocking `config.json` / source / dotfiles / path traversal (`%2e%2e`), `/api/health` and `/api/analyze` routes, public-mode rate limiting and concurrency cap.
-- `tests/test_packaging.py` (10 tests): spec must include all static files without credentials, Pages publishes only `_site`, `serve.py` / `tests/` / `scripts/` stay private, `assets/` allows PNG images only, all local assets referenced by pages are staged.
+- `tests/test_packaging.py` (11 tests): spec must include all static files without credentials, Pages publishes only `_site`, `serve.py` / `tests/` / `scripts/` stay private, `assets/` allows PNG images only, all local assets referenced by pages are staged, and the dataset-rebuild workflow only uses Secrets without hardcoded credentials.
 - `scripts/validate_dataset.py` validates `data/recommend.json`: required fields, value ranges, `ppPerHour` consistency with `netPP`/length, URL format, duplicate `(id, mods)`; usable locally or in CI.
 - `.github/workflows/pages.yml` runs these tests and validation before deploying, so bad data never goes live.
 

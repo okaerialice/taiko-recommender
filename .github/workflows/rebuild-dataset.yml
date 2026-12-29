@@ -1,0 +1,75 @@
+name: Rebuild dataset
+
+# Rebuilds data/recommend.json from the public osu! API v2 endpoints, validates
+# it and commits the result back to main (which in turn triggers the Pages
+# deploy). Requires two repository Action secrets (never committed to git):
+#   OSU_CLIENT_ID      osu! OAuth application client id
+#   OSU_CLIENT_SECRET  osu! OAuth application client secret
+# The credentials are only used for public client-credentials endpoints
+# (no user scores, no personal OAuth).
+
+on:
+  schedule:
+    # Monthly, on the 1st at 03:00 UTC.
+    - cron: "0 3 1 * *"
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Number of ranked taiko beatmaps to fetch (each yields 8 mod combos)"
+        required: false
+        default: "200"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rebuild-dataset
+  cancel-in-progress: false
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Check credentials configured
+        env:
+          OSU_CLIENT_ID: ${{ secrets.OSU_CLIENT_ID }}
+          OSU_CLIENT_SECRET: ${{ secrets.OSU_CLIENT_SECRET }}
+        run: |
+          if [ -z "$OSU_CLIENT_ID" ] || [ -z "$OSU_CLIENT_SECRET" ]; then
+            echo "::error::Missing repository secrets OSU_CLIENT_ID / OSU_CLIENT_SECRET. Add them in Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+
+      - name: Rebuild dataset
+        env:
+          OSU_CLIENT_ID: ${{ secrets.OSU_CLIENT_ID }}
+          OSU_CLIENT_SECRET: ${{ secrets.OSU_CLIENT_SECRET }}
+          LIMIT: ${{ github.event.inputs.limit || '200' }}
+        run: python scripts/build_dataset.py --limit "$LIMIT" --output data/recommend.json
+
+      - name: Validate dataset
+        run: python scripts/validate_dataset.py
+
+      - name: Run unit tests
+        run: python -m unittest discover -s tests
+
+      - name: Commit dataset if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/recommend.json
+          if git diff --cached --quiet; then
+            echo "Dataset unchanged; nothing to commit."
+            exit 0
+          fi
+          COUNT=$(python -c "import json;d=json.load(open('data/recommend.json',encoding='utf-8'));print(len(d['items']))")
+          git commit -m "chore(dataset): auto-rebuild osu!taiko pool (${COUNT} items)"
+          git push

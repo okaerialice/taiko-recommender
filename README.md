@@ -6,6 +6,7 @@
 
 ## 形态
 
+- 公开推荐池与个人查询页均支持**中英双语**：顶部/导航栏旁 `中文 / EN` 一键切换（`localStorage` 记忆，`?lang=en` 可直接分享英文页）
 - 公开推荐池是纯静态 HTML / CSS / JS，数据全部来自 `data/recommend.json`，托管在 GitHub Pages，推送 `main` 即自动部署（`.github/workflows/pages.yml`）
 - **个人分析（输入 ID 直接查）**：`personal.html` 支持输入 osu! 用户名/ID 立即查询，访客**无需登录、无需注册 OAuth 应用、无需填 Client Secret**
 - `serve.py` 提供同源 `/api/analyze`：配了本地凭据就走本地计算；没配凭据时自动代理到 `api-config.js` 配置的在线分析服务。GitHub Pages 等纯静态环境则由前端直接调用在线分析服务（跨域携带 `sharecode`）
@@ -97,6 +98,7 @@ python serve.py --secret D:/path/to/config.json     # config.json: {"clientId": 
 - **预测 PP**：用 `taiko_pp`（全连假设）按预测准确率重算，公式输入 `od / totalHits / monoStamina` 取自 `data/recommend.json` 条目
 - **净提升 `gain`**：把预测 PP 插入 Top100（`0.95ⁿ` 加权求和）前后之差；PP/h = 预测 PP ÷ 预计时长（DT 缩短 1.5×）
 - **门控**：Modded★ ≤ 舒适点 + 1.15★ 且社区通过率 ≥ 25%；「只看可达候选」开关默认开启，关闭后可查看全部
+- **效率排序与展示**：个人推荐表新增 `PP / 小时` 列（预测 PP ÷ 预计时长，DT 缩短 1.5×），排序下拉支持按 `PP / 小时` 排序
 - 历史分析账号只存在浏览器 `localStorage`；凭据由 `--secret` 或环境变量传入，`serve.py` 不保存也不返回凭据；`config.json` 已在 `.gitignore` 中
 - **「过滤谱面」面板**（参照 AlphaOSU 过滤面板的功能，样式沿用本站的暗色体系）：
   - 搜索谱面（名称 / id / 版本）
@@ -112,7 +114,7 @@ python serve.py --secret D:/path/to/config.json     # config.json: {"clientId": 
 
 暗色画布 + 巨型标题 + Bento 概览的编辑风界面，全部使用系统字体、无外部依赖、不使用 `backdrop-filter` / `blur()`：
 
-- 顶部品牌、章节锚点、**性能模式**开关（`localStorage` 记忆；帧率偏低或开启省流/减少动态效果时自动切换，关闭噪点、光晕、走马灯与动画）
+- 顶部品牌、章节锚点、**`中文 / EN` 语言切换**、**性能模式**开关（`localStorage` 记忆；帧率偏低或开启省流/减少动态效果时自动切换，关闭噪点、光晕、走马灯与动画）；公开池与个人页全部文案与动态表格/图表均随语言切换即时刷新
 - Hero 概览 + 关键词跑马灯
 - `01 池子概览`：Bento 指标卡（候选数、最高 PP/h、平均存活率、条目数、基准准确率）
 - `02 筛选与排序`：模式分段、Mod 组合多选标签（NM/HD/HR/DT/HD+HR/HD+DT/HR+DT/HD+HR+DT 共 8 种，按所选组合标签取并集，如选 HD 不含 HD+HR）、难度区间双滑块（范围随数据自动定界）、最低存活率、排序依据、一键重置
@@ -198,12 +200,21 @@ done
 ```bash
 export OSU_CLIENT_ID=...
 export OSU_CLIENT_SECRET=...
-python scripts/build_dataset.py --limit 50     # 约 7 分钟；当前 data/recommend.json 即 50 张谱面 × 8 组合 = 400 条
+python scripts/build_dataset.py --limit 200   # 约 30 分钟；当前 data/recommend.json 即 200 张谱面 × 8 组合 = 1,600 条
 ```
 
-- `--limit` 是谱面数（每张产出 8 种 Mod 组合：NM/HD/HR/DT/HD+HR/HD+DT/HR+DT/HD+HR+DT）；`--limit 200` 约 28 分钟
+- `--limit` 是谱面数（每张产出 8 种 Mod 组合：NM/HD/HR/DT/HD+HR/HD+DT/HR+DT/HD+HR+DT）；`--limit 50` 约 7 分钟、`--limit 500` 约 80 分钟
 - 凭据也可用 `--client-id` / `--client-secret` 传入；根目录 `config.example.json` 只是字段模板，脚本不会自动读取它
-- 当前 `data/recommend.json`（2026-12-28 生成）：50 张 ranked taiko 谱面 × 8 Mod 组合 = 400 条，社区整体通过率 26.0%
+- 当前 `data/recommend.json`（2026-12-29 生成）：200 张 ranked taiko 谱面 × 8 Mod 组合 = 1,600 条，社区整体通过率 23.5%
+
+### 数据集自动重建（GitHub Actions）
+
+`.github/workflows/rebuild-dataset.yml` 负责定期重建候选池：
+
+- **触发**：每月 1 日 03:00 UTC 定时运行，也可在 GitHub Actions 页面手动 `Run workflow`（可填 `limit`，默认 `200`）
+- **流程**：`scripts/build_dataset.py --limit 200` → `scripts/validate_dataset.py` → `python -m unittest discover -s tests` → 若 `data/recommend.json` 有变化则由 `github-actions[bot]` 提交并推送（随后自动触发 Pages 部署；无变化不提交）
+- **所需 Secrets**：在仓库 **Settings → Secrets and variables → Actions** 添加 `OSU_CLIENT_ID` 与 `OSU_CLIENT_SECRET`（只调用 osu! 公开 client-credentials 端点，不接触用户成绩或个人 OAuth）；未配置时工作流会给出明确报错并退出
+- 本地手动重建仍可按上文命令执行，生成的 `data/recommend.json` 通过校验后直接提交即可
 
 ### 公开统计口径
 
@@ -219,14 +230,14 @@ python scripts/build_dataset.py --limit 50     # 约 7 分钟；当前 data/reco
 ## 测试与校验
 
 ```bash
-python -m unittest discover -s tests -v   # 62 项标准库单测
+python -m unittest discover -s tests -v   # 65 项标准库单测
 python scripts/validate_dataset.py         # 单独校验 data/recommend.json
 ```
 
-- `tests/test_build_dataset.py`（17 项）不依赖第三方库：覆盖 `taiko_pp`（单调性、HD 加成、无效输入）、`smoothed_pass_rate`（平滑与边界）、`beatmap_title`、`estimate` 字段与 `ppPerHour` 派生公式、`search_ranked_taiko` / `fetch_beatmaps` / `fetch_attributes`（mock HTTP 分页与参数）、数据校验器对坏数据的检测、页面只引用本地静态资产
-- `tests/test_personal_analysis.py`（24 项）覆盖个人分析：准确率拟合/门控、`gain_for_break` / `break_probability` 公式、`currentPP` 与未游玩图口径、数据缺 `od/totalHits` 时拒绝计算、localStorage 凭据读取助手
+- `tests/test_build_dataset.py`（18 项）不依赖第三方库：覆盖 `taiko_pp`（单调性、HD 加成、无效输入）、`smoothed_pass_rate`（平滑与边界）、`beatmap_title`、`estimate` 字段与 `ppPerHour` 派生公式、`search_ranked_taiko` / `fetch_beatmaps` / `fetch_attributes`（mock HTTP 分页与参数）、数据校验器对坏数据的检测、页面只引用本地静态资产、公开池首页双语字典与切换钩子
+- `tests/test_personal_analysis.py`（25 项）覆盖个人分析：准确率拟合/门控、`gain_for_break` / `break_probability` 公式、`currentPP` 与未游玩图口径、数据缺 `od/totalHits` 时拒绝计算、localStorage 凭据读取助手、PP/h 排序与列、高段位使用提醒
 - `tests/test_serve.py`（11 项）覆盖服务端：静态白名单拒绝 `config.json` / 源码 / 点文件 / 路径穿越（`%2e%2e`）、`/api/health` 与 `/api/analyze` 路由、公开模式限流与并发上限
-- `tests/test_packaging.py`（10 项）覆盖打包与发布：spec 必须包含全部静态文件且不含凭据、Pages 只发布 `_site` 暂存目录、`serve.py` / `tests/` / `scripts/` 不会被公开、`assets/` 只允许 PNG 图片、页面引用的本地资源都在暂存清单内
+- `tests/test_packaging.py`（11 项）覆盖打包与发布：spec 必须包含全部静态文件且不含凭据、Pages 只发布 `_site` 暂存目录、`serve.py` / `tests/` / `scripts/` 不会被公开、`assets/` 只允许 PNG 图片、页面引用的本地资源都在暂存清单内、数据集自动重建 workflow 只走 Secrets 无硬编码凭据
 - `scripts/validate_dataset.py` 校验 `data/recommend.json`：必填字段、取值范围、`ppPerHour` 与 `netPP`/时长自洽、URL 格式、重复 `(id, mods)`；可直接用于本地或 CI
 - `.github/workflows/pages.yml` 在部署前执行这组测试与校验，坏数据不会上线
 
