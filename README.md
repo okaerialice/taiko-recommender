@@ -1,5 +1,7 @@
 # 刷图推荐 · osu!taiko
 
+**中文** | [English](README.en.md)
+
 一个面向 osu!taiko 的**公开静态推荐站**，交互范式参考 AlphaOSU，但前端与数据层完全独立重写，不依赖其代码或闭源 API，因此没有许可证风险。
 
 ## 形态
@@ -187,7 +189,7 @@ done
 
 ### GitHub Pages（纯静态）
 
-`pages.yml` 只发布静态资源本身（7 个根目录静态文件 + `data/recommend.json` + `assets/*.png` 图片，不含 `tests/`、`scripts/`、`serve.py`、本 README）。纯静态环境没有后端，个人分析走 `api-config.js` 里的在线服务（跨域 + sharecode）。
+`pages.yml` 只发布静态资源本身（7 个根目录静态文件 + `data/recommend.json` + `assets/*.png` 图片，不含 `tests/`、`scripts/`、`serve.py`、两个 README）。纯静态环境没有后端，个人分析走 `api-config.js` 里的在线服务（跨域 + sharecode）。
 
 ## 数据生成
 
@@ -217,13 +219,13 @@ python scripts/build_dataset.py --limit 50     # 约 7 分钟；当前 data/reco
 ## 测试与校验
 
 ```bash
-python -m unittest discover -s tests -v   # 59 项标准库单测
+python -m unittest discover -s tests -v   # 62 项标准库单测
 python scripts/validate_dataset.py         # 单独校验 data/recommend.json
 ```
 
 - `tests/test_build_dataset.py`（17 项）不依赖第三方库：覆盖 `taiko_pp`（单调性、HD 加成、无效输入）、`smoothed_pass_rate`（平滑与边界）、`beatmap_title`、`estimate` 字段与 `ppPerHour` 派生公式、`search_ranked_taiko` / `fetch_beatmaps` / `fetch_attributes`（mock HTTP 分页与参数）、数据校验器对坏数据的检测、页面只引用本地静态资产
-- `tests/test_personal_analysis.py`（23 项）覆盖个人分析：准确率拟合/门控、`gain_for_break` / `break_probability` 公式、`currentPP` 与未游玩图口径、数据缺 `od/totalHits` 时拒绝计算、localStorage 凭据读取助手
-- `tests/test_serve.py`（10 项）覆盖服务端：静态白名单拒绝 `config.json` / 源码 / 点文件 / 路径穿越（`%2e%2e`）、`/api/health` 与 `/api/analyze` 路由、公开模式限流与并发上限
+- `tests/test_personal_analysis.py`（24 项）覆盖个人分析：准确率拟合/门控、`gain_for_break` / `break_probability` 公式、`currentPP` 与未游玩图口径、数据缺 `od/totalHits` 时拒绝计算、localStorage 凭据读取助手
+- `tests/test_serve.py`（11 项）覆盖服务端：静态白名单拒绝 `config.json` / 源码 / 点文件 / 路径穿越（`%2e%2e`）、`/api/health` 与 `/api/analyze` 路由、公开模式限流与并发上限
 - `tests/test_packaging.py`（10 项）覆盖打包与发布：spec 必须包含全部静态文件且不含凭据、Pages 只发布 `_site` 暂存目录、`serve.py` / `tests/` / `scripts/` 不会被公开、`assets/` 只允许 PNG 图片、页面引用的本地资源都在暂存清单内
 - `scripts/validate_dataset.py` 校验 `data/recommend.json`：必填字段、取值范围、`ppPerHour` 与 `netPP`/时长自洽、URL 格式、重复 `(id, mods)`；可直接用于本地或 CI
 - `.github/workflows/pages.yml` 在部署前执行这组测试与校验，坏数据不会上线
