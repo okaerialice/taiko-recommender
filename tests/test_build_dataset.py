@@ -233,13 +233,13 @@ class SiteAssetsTest(unittest.TestCase):
         for asset in ("styles.css", "app.js", "data/recommend.json"):
             self.assertIn(asset, html.replace("data/recommend.json", "data/recommend.json"))
             self.assertTrue((ROOT / asset).exists(), asset)
-        self.assertIn('href="styles.css"', html)
+        self.assertRegex(html, r'href="styles\.css(?:\?v=[^"]*)?"')
         self.assertIn("app.js", html)
         self.assertNotIn("cdn.", html.lower())
         # only local assets: no remote <script src>/<link href> (the inline SVG
         # favicon uses the XML namespace string http://www.w3.org/2000/svg)
         self.assertIsNone(re.search(r'<(?:script|link)[^>]+(?:src|href)="https?://', html, re.I))
-        self.assertIn('<script src="app.js"></script>', html)
+        self.assertRegex(html, r'<script src="app\.js(?:\?v=[^"]*)?"></script>')
 
     def test_frontend_keeps_expected_hooks(self):
         js = (ROOT / "app.js").read_text(encoding="utf-8")

@@ -31,6 +31,10 @@ jobs:
             cp "$f" _site/
           done
           cp data/recommend.json _site/data/
+          if [ -d assets ]; then
+            mkdir -p _site/assets
+            cp assets/*.png _site/assets/
+          fi
           echo "Staged files:"
           find _site -type f | sort
       - uses: actions/configure-pages@v5

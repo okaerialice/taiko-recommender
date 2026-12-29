@@ -564,6 +564,11 @@ async function init() {
     $('updated').textContent = `数据更新于 ${dataset.generatedAt || '未知'}`;
     $('notice').textContent = dataset.notice || '公开数据';
     $('m-total').textContent = numberFormat.format(dataset.items.length);
+    const modVariantEl = $('m-mod-variants');
+    if (modVariantEl) {
+      const comboCount = new Set(dataset.items.map(modLabel)).size;
+      modVariantEl.textContent = String(comboCount).padStart(2, '0');
+    }
     $('method-note').textContent = dataset.notice || '';
 
     const badge = $('mode-badge');

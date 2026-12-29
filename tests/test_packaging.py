@@ -113,5 +113,15 @@ class StagingConsistencyTests(unittest.TestCase):
                 self.assertIn(ref, staged, f"{page} 引用了未暂存的 {ref}")
 
 
+class AssetsStagingSafetyTests(unittest.TestCase):
+    def test_assets_directory_contains_only_png_images(self):
+        assets = ROOT / "assets"
+        if not assets.exists():
+            return
+        for p in assets.iterdir():
+            self.assertTrue(p.is_file(), f"{p} 应是普通文件")
+            self.assertEqual(p.suffix.lower(), ".png", f"assets/ 只允许 PNG 图片（Pages 仅复制 *.png）：{p.name}")
+
+
 if __name__ == "__main__":
     unittest.main()

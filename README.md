@@ -15,8 +15,22 @@
 - **GitHub Pages 个人查询（中文）**：<https://okaerialice.github.io/taiko-recommender/personal.html>（自动连接在线分析接口）
 - **English version（英文版）**：
   - <https://okaerialice.github.io/taiko-recommender/personal-en.html>（自动跳转英文版）
-  - 或在个人查询页右上角点 **`EN` / `中文`** 一键切换；也可在任意链接后加 `&lang=en` / `?lang=en`（会自动记忆选择）
+  - 或在个人查询页导航栏旁点 **`中文` / `EN`** 一键切换；也可在任意链接后加 `&lang=en` / `?lang=en`（会自动记忆选择）
   - 带 ID 分享示例：<https://okaerialice.github.io/taiko-recommender/personal.html?lang=en&uid=villkiss520>
+
+## 界面预览
+
+个人分析（英文界面，右上角/导航旁可切中文）：
+
+![个人画像与过滤面板](assets/screenshot-profile-en.png)
+
+![个性化推荐表：预测 PP、破纪录概率与 Top100 提升](assets/screenshot-table-en.png)
+
+公开推荐池：
+
+![公开推荐池首页](assets/screenshot-pool.png)
+
+品牌图标见 `assets/icon-512.png` / `assets/icon-256.png`（Pages 同步发布到 `https://okaerialice.github.io/taiko-recommender/assets/...`）。
 
 ## 本地预览
 
@@ -171,7 +185,7 @@ done
 
 ### GitHub Pages（纯静态）
 
-`pages.yml` 只发布静态资源本身（不含 `tests/`、`scripts/`、`serve.py`、本 README）。纯静态环境没有后端，个人分析走 `api-config.js` 里的在线服务（跨域 + sharecode）。
+`pages.yml` 只发布静态资源本身（7 个根目录静态文件 + `data/recommend.json` + `assets/*.png` 图片，不含 `tests/`、`scripts/`、`serve.py`、本 README）。纯静态环境没有后端，个人分析走 `api-config.js` 里的在线服务（跨域 + sharecode）。
 
 ## 数据生成
 
@@ -208,7 +222,7 @@ python scripts/validate_dataset.py         # 单独校验 data/recommend.json
 - `tests/test_build_dataset.py`（17 项）不依赖第三方库：覆盖 `taiko_pp`（单调性、HD 加成、无效输入）、`smoothed_pass_rate`（平滑与边界）、`beatmap_title`、`estimate` 字段与 `ppPerHour` 派生公式、`search_ranked_taiko` / `fetch_beatmaps` / `fetch_attributes`（mock HTTP 分页与参数）、数据校验器对坏数据的检测、页面只引用本地静态资产
 - `tests/test_personal_analysis.py`（23 项）覆盖个人分析：准确率拟合/门控、`gain_for_break` / `break_probability` 公式、`currentPP` 与未游玩图口径、数据缺 `od/totalHits` 时拒绝计算、localStorage 凭据读取助手
 - `tests/test_serve.py`（10 项）覆盖服务端：静态白名单拒绝 `config.json` / 源码 / 点文件 / 路径穿越（`%2e%2e`）、`/api/health` 与 `/api/analyze` 路由、公开模式限流与并发上限
-- `tests/test_packaging.py`（9 项）覆盖打包与发布：spec 必须包含全部静态文件且不含凭据、Pages 只发布 `_site` 暂存目录、`serve.py` / `tests/` / `scripts/` 不会被公开、页面引用的本地资源都在暂存清单内
+- `tests/test_packaging.py`（10 项）覆盖打包与发布：spec 必须包含全部静态文件且不含凭据、Pages 只发布 `_site` 暂存目录、`serve.py` / `tests/` / `scripts/` 不会被公开、`assets/` 只允许 PNG 图片、页面引用的本地资源都在暂存清单内
 - `scripts/validate_dataset.py` 校验 `data/recommend.json`：必填字段、取值范围、`ppPerHour` 与 `netPP`/时长自洽、URL 格式、重复 `(id, mods)`；可直接用于本地或 CI
 - `.github/workflows/pages.yml` 在部署前执行这组测试与校验，坏数据不会上线
 
