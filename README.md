@@ -212,7 +212,7 @@ python scripts/build_dataset.py --limit 200   # 约 30 分钟；当前 data/reco
 `.github/workflows/rebuild-dataset.yml` 负责定期重建候选池：
 
 - **触发**：每月 1 日 03:00 UTC 定时运行，也可在 GitHub Actions 页面手动 `Run workflow`（可填 `limit`，默认 `200`）
-- **流程**：`scripts/build_dataset.py --limit 200` → `scripts/validate_dataset.py` → `python -m unittest discover -s tests` → 若 `data/recommend.json` 有变化则由 `github-actions[bot]` 提交并推送（随后自动触发 Pages 部署；无变化不提交）
+- **流程**：`scripts/build_dataset.py --limit 200` → `scripts/validate_dataset.py` → `python -m unittest discover -s tests` → 若 `data/recommend.json` 有变化则由 `github-actions[bot]` 提交并推送，并显式调用 `gh workflow run pages.yml` 触发 Pages 部署（用 `GITHUB_TOKEN` 推送不会自动触发 `on: push` 工作流；无变化不提交）
 - **所需 Secrets**：在仓库 **Settings → Secrets and variables → Actions** 添加 `OSU_CLIENT_ID` 与 `OSU_CLIENT_SECRET`（只调用 osu! 公开 client-credentials 端点，不接触用户成绩或个人 OAuth）；未配置时工作流会给出明确报错并退出
 - 本地手动重建仍可按上文命令执行，生成的 `data/recommend.json` 通过校验后直接提交即可
 

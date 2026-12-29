@@ -212,7 +212,7 @@ python scripts/build_dataset.py --limit 200   # ~30 min; current data/recommend.
 `.github/workflows/rebuild-dataset.yml` keeps the pool fresh:
 
 - **Triggers**: monthly on the 1st at 03:00 UTC, or manual `Run workflow` (optional `limit`, default `200`).
-- **Flow**: `scripts/build_dataset.py --limit 200` → `scripts/validate_dataset.py` → `python -m unittest discover -s tests` → if `data/recommend.json` changed, `github-actions[bot]` commits and pushes (which triggers the Pages deploy); unchanged runs commit nothing.
+- **Flow**: `scripts/build_dataset.py --limit 200` → `scripts/validate_dataset.py` → `python -m unittest discover -s tests` → if `data/recommend.json` changed, `github-actions[bot]` commits and pushes, then explicitly dispatches Pages via `gh workflow run pages.yml` (pushes made with `GITHUB_TOKEN` do not trigger `on: push` workflows); unchanged runs commit nothing.
 - **Required secrets**: add `OSU_CLIENT_ID` and `OSU_CLIENT_SECRET` in **Settings → Secrets and variables → Actions** (used only for public client-credentials endpoints; no user scores or personal OAuth). The workflow fails with a clear message when they are missing.
 - Local rebuilds still work with the command above; commit the validated `data/recommend.json`.
 

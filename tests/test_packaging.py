@@ -125,6 +125,9 @@ class DatasetRebuildWorkflowTests(unittest.TestCase):
         self.assertIn("workflow_dispatch", text)
         self.assertIn("schedule", text)
         self.assertIn("contents: write", text)
+        # GITHUB_TOKEN pushes do not trigger on:push workflows -> explicit dispatch
+        self.assertIn("actions: write", text)
+        self.assertIn("gh workflow run pages.yml", text)
         # never triggered by push (only schedule/manual) and no literal credentials
         self.assertNotIn("  push:", text)
         for marker in ("client_secret\"", "clientSecret\""):

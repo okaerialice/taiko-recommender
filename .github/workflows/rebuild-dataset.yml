@@ -21,6 +21,7 @@ on:
 
 permissions:
   contents: write
+  actions: write   # needed to dispatch pages.yml after committing
 
 concurrency:
   group: rebuild-dataset
@@ -62,14 +63,26 @@ jobs:
         run: python -m unittest discover -s tests
 
       - name: Commit dataset if changed
+        id: commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/recommend.json
           if git diff --cached --quiet; then
             echo "Dataset unchanged; nothing to commit."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           COUNT=$(python -c "import json;d=json.load(open('data/recommend.json',encoding='utf-8'));print(len(d['items']))")
           git commit -m "chore(dataset): auto-rebuild osu!taiko pool (${COUNT} items)"
           git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      # Pushes made with GITHUB_TOKEN do not start on:push workflows, so the
+      # Pages deploy has to be dispatched explicitly (workflow_dispatch is
+      # the one event GITHUB_TOKEN is allowed to trigger).
+      - name: Trigger Pages deployment
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref main
