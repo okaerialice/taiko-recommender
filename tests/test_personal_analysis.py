@@ -303,6 +303,16 @@ class PersonalPageAssetTest(unittest.TestCase):
         self.assertIn('id="sync-btn"', html)
         self.assertIn('id="hide-played"', html)
         self.assertIn('id="api-badge"', html)
+
+    def test_high_skill_scope_notice_present(self):
+        html = (ROOT / "personal.html").read_text(encoding="utf-8")
+        js = (ROOT / "personal.js").read_text(encoding="utf-8")
+        self.assertIn('id="scope-entry-notice"', html)
+        self.assertIn('id="scope-banner"', html)
+        self.assertIn('data-i18n="scopeNotice"', html)
+        self.assertEqual(js.count("scopeNotice:"), 2)
+        self.assertEqual(js.count("scopeResultLow:"), 2)
+        self.assertIn("scope-banner", js)
         self.assertIsNone(re.search(r'<(?:script|link)[^>]+(?:src|href)="https?://', html, re.I))
 
     def test_index_links_personal_page(self):

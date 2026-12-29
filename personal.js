@@ -22,6 +22,9 @@
       uidLabel: 'osu! 用户名或 ID', uidPlaceholder: '例如 villkiss520 或 18484921', analyzeBtn: '分析',
       historyLabel: '历史分析账号',
       entryHint: '直接输入 osu! 用户名或数字 ID（也支持别人的 ID），点「分析」即可。查询的是 osu! 公开资料与公开 Top100 成绩，不需要账号密码或 OAuth 授权；历史查询账号只保存在你自己浏览器的 localStorage 里。',
+      scopeNotice: '面向高段位玩家：本站主要为冲击高 PP、突破个人 Top100 的高段位玩家提供选图参考。中低段位玩家也可查询，但高星与外推结果请结合自身实力与通过率斟酌。',
+      scopeResultOk: '定位高段位玩家：推荐以冲高 PP、突破个人 Top100 为目标，请结合自身手感和通过率参考。',
+      scopeResultLow: (s) => `提醒：你的普通池 Top100 中位星数约 ${s}★，低于本站主要服务的高段位区间。以下预测可能偏挑战向，建议优先参考已游玩/低星项并调低难度星级上限。`,
       backBtn: '← 换个账号', profileHead: '账号画像', filterToggle: '过滤谱面', syncBtn: '立即同步 osu! 数据',
       searchLabel: '搜索谱面', searchPlaceholder: '谱面名称、谱面 id、谱面作者或版本',
       passLabel: '上榜概率', passMinAria: '最低上榜概率', passMaxAria: '最高上榜概率',
@@ -90,6 +93,9 @@
       uidLabel: 'osu! username or user ID', uidPlaceholder: 'e.g. villkiss520 or 18484921', analyzeBtn: 'Analyze',
       historyLabel: 'Recent players',
       entryHint: 'Enter any osu! username or numeric ID (yours or someone else’s) and click Analyze. Uses only public osu! profile and Top100 scores — no password or OAuth sign-in needed. Recent searches stay only in your browser’s localStorage.',
+      scopeNotice: 'Built primarily for higher-skill players pushing PP and Top-100 scores. Lower-bracket players can still look up profiles, but treat high-star and extrapolated picks with care.',
+      scopeResultOk: 'Aimed at higher-skill players pushing PP and Top-100 scores — use alongside your own form and pass-rate filters.',
+      scopeResultLow: (s) => `Heads-up: your non-rate Top100 median is ~${s}★, below the higher-skill bracket this tool primarily serves. Estimates below may be stretch goals — consider lowering the max star filter.`,
       backBtn: '← Another player', profileHead: 'Player Profile', filterToggle: 'Filter maps', syncBtn: 'Sync osu! data now',
       searchLabel: 'Search maps', searchPlaceholder: 'Beatmap title, ID, artist or difficulty name',
       passLabel: 'Top100 chance', passMinAria: 'Minimum Top100 chance', passMaxAria: 'Maximum Top100 chance',
@@ -672,6 +678,13 @@
     const p = (data && data.profile) || {};
     const ds = (data && data.dataset) || {};
     $('result-meta').textContent = L.resultMeta(p.username || state.term || '—', ds);
+    const scopeEl = $('scope-banner');
+    if (scopeEl) {
+      const ps = p.plainStar != null ? Number(p.plainStar) : NaN;
+      const low = Number.isFinite(ps) && ps < 5.0;
+      scopeEl.classList.toggle('warn', low);
+      scopeEl.textContent = low ? L.scopeResultLow(ps.toFixed(2)) : L.scopeResultOk;
+    }
     $('footer-stats').textContent = L.footerStats;
     if (p.starCap != null && p.minPassRate != null) {
       $('gate-hint').textContent = L.gateText(Number(p.starCap).toFixed(2), Math.round(Number(p.minPassRate) * 100));

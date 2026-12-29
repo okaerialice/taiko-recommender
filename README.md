@@ -8,6 +8,8 @@
 - **个人分析（输入 ID 直接查）**：`personal.html` 支持输入 osu! 用户名/ID 立即查询，访客**无需登录、无需注册 OAuth 应用、无需填 Client Secret**
 - `serve.py` 提供同源 `/api/analyze`：配了本地凭据就走本地计算；没配凭据时自动代理到 `api-config.js` 配置的在线分析服务。GitHub Pages 等纯静态环境则由前端直接调用在线分析服务（跨域携带 `sharecode`）
 
+> **定位与使用提醒**：个人刷图分析主要面向**高段位玩家**（冲击高 PP、突破个人 Top100 的选图场景）。页面在输入框下方与结果页顶部均有提示；若查询账号的非变速 Top100 中位星数低于 `5.0★`，会额外提醒当前结果偏挑战向、建议调低难度星级上限。
+
 ## 快速入口（零配置）
 
 - **在线个人查询（打开首页即输入 ID）**：<https://taiko-personal.app.workbuddy.host/?sharecode=QOVHRNWYLQ>

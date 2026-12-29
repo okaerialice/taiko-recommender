@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>个人分析 · 刷图推荐 osu!taiko</title>
   <meta name="description" content="个人刷图分析：输入 osu! 用户名或 ID 即可查询，基于公开 Taiko Top100 拟合准确率，计算预测 PP、破纪录概率与 Top100 提升推荐。无需登录、无需配置密钥。">
-  <link rel="stylesheet" href="styles.css?v=20261228-3">
+  <link rel="stylesheet" href="styles.css?v=20261229-5">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='44' fill='%23ff5a3c'/><circle cx='50' cy='50' r='26' fill='%230b0a0d'/></svg>">
 </head>
 <body>
@@ -68,6 +68,7 @@
           直接输入 osu! 用户名或数字 ID（也支持别人的 ID），点「分析」即可。查询的是 osu! 公开资料与公开 Top100 成绩，
           不需要账号密码或 OAuth 授权；历史查询账号只保存在你自己浏览器的 localStorage 里。
         </p>
+        <p class="scope-notice" id="scope-entry-notice" role="note" data-i18n="scopeNotice">面向高段位玩家：本站主要为冲击高 PP、突破个人 Top100 的高段位玩家提供选图参考。中低段位玩家也可查询，但高星与外推结果请结合自身实力与通过率斟酌。</p>
       </form>
     </section>
 
@@ -77,6 +78,7 @@
         <button type="button" class="ghost-btn" id="back-btn" data-i18n="backBtn">← 换个账号</button>
         <span class="result-meta" id="result-meta"></span>
       </div>
+      <div class="scope-banner" id="scope-banner" role="note"></div>
 
       <div class="section-head">
         <span class="section-no">01</span>
@@ -251,7 +253,7 @@
     </div>
   </footer>
 
-  <script src="api-config.js?v=20261228-3"></script>
-  <script src="personal.js?v=20261228-3"></script>
+  <script src="api-config.js?v=20261229-5"></script>
+  <script src="personal.js?v=20261229-5"></script>
 </body>
 </html>
