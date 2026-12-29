@@ -40,6 +40,20 @@ python serve.py --no-open    # 只起服务，不开浏览器
 - **可选的纯本地模式**：高级用户若想完全脱离在线服务，把 `config.example.json` 复制为 `config.json` 放到 exe 同目录并填入自己的 `clientId` / `clientSecret` 即可；程序本身绝不内置真实密钥
 - 源码运行同样支持自动读取同目录 `config.json`（优先级：`--secret` > 环境变量 > 同目录 `config.json`）
 
+### 自行构建便携版
+
+便携版由 `taiko-personal.spec`（PyInstaller）定义，`build_portable.py` 是封装好的构建入口：
+
+```bash
+python -m pip install pyinstaller
+python build_portable.py            # 产出 dist/taiko-personal.exe
+python build_portable.py --zip --tag v0.4.0   # 同时打出可上传的 zip
+```
+
+- spec 把静态页面与 `data/recommend.json` 一并打进单文件 exe；`config.json` 与外部 `data/recommend.json` 运行时从 exe 同目录读取，因此**真实凭据永远不会被打包进产物**
+- 构建后先本地验证：`dist/taiko-personal.exe --no-open --port 8000`
+- `build_portable.py --zip` 会把 `config.example.json` 与 README 一并放进 zip，方便用户参考配置
+
 ## 个人分析（在线 + 本地均可用）
 
 `personal.html` 仿 AlphaOSU 的 pp-recommend 交互：输入 osu! 用户名或 ID → 展示账号画像与个性化推荐表。
@@ -88,6 +102,77 @@ python serve.py --secret D:/path/to/config.json     # config.json: {"clientId": 
 - `04 推荐谱面`：表格展示（存活率条、预计 PP、PP/h、时长），点击标题跳转 osu! 页面
 - `05 这些数字怎么来的？`：可展开的方法口径与隐私说明
 
+## 部署配置（自己托管时必读）
+
+`serve.py` 既是本地预览服务器，也可以直接当线上服务跑。**公开部署前请完整读这一节**——几个开关漏配会让防护静默失效。
+
+### 环境变量
+
+| 变量 | 默认值 | 作用 | 漏配的后果 |
+| --- | --- | --- | --- |
+| `TAIKO_PUBLIC` | 未设置（= 非公开模式） | 开启公开模式：**启用每 IP 限流与全局并发上限** | **最严重**：漏配则限流完全不生效，共享的 osu! OAuth 客户端可被任意刷 |
+| `TAIKO_RATE_LIMIT` | `30` | 每 60 秒窗口内每 IP 最多查询次数 | 默认值已足够，一般无需调整 |
+| `TAIKO_MAX_CONCURRENCY` | `4` | 同时进行的 osu! API 查询数上限 | 过高可能触发 osu! API 限速 |
+| `TAIKO_CACHE_TTL` | `600` | 查询结果内存缓存秒数 | 缓存命中**不消耗限流配额**（也不打 osu! API），调小会放大上游压力 |
+| `TAIKO_LANDING` | `index` | 落地页（`index` 公开推荐池 / `personal` 个人分析） | 便携版 exe 默认为 `personal` |
+| `OSU_CLIENT_ID` / `OSU_CLIENT_SECRET` | 无 | osu! OAuth 客户端凭据 | 未配置时自动转发到 `api-config.js` 里的在线服务 |
+| `TAIKO_PUBLIC_API` / `TAIKO_PUBLIC_SHARECODE` | 读 `api-config.js` | 在线分析服务地址与 sharecode | 无则本地页面无法零配置查询 |
+
+命令行等价开关：`--public`（同 `TAIKO_PUBLIC=1`）、`--secret <config.json>`、`--landing`、`--port`、`--host`、`--no-open`。
+
+### 必须部署在可信反向代理之后
+
+限流按 **客户端 IP** 分桶，IP 取自：
+
+```python
+client_ip = self.headers.get("X-Forwarded-For", "").split(",")[0].strip() or self.client_address[0]
+```
+
+- ✅ 前面有可信反代（Nginx / Caddy / Cloudflare / 网关）**且已正确设置 `X-Forwarded-For`** → 每个访客独立分桶，符合预期
+- ❌ 直接暴露公网、没有可信代理 → 所有人共用一个桶，30 次/分钟会变成**全局**瓶颈，一人用满所有人被挡
+- ❌ 前面有代理但**不转发 `X-Forwarded-For`** → 同上，退化为全局桶
+- ⚠️ 若代理可以任意伪造该头，请在代理层覆盖而非透传客户端原值
+
+### 分享凭证（sharecode）是有意公开的
+
+`api-config.js` 里的 `TAIKO_PUBLIC_SHARECODE` 是**故意公开**的访问凭证——设计目标就是「任何人输入 osu! ID 都能查，无需注册 OAuth 应用」。它不是秘密，因此：
+
+- 仓库里明文写出是符合设计的，无需隐藏
+- 服务端的实际防护是**三层**：sharecode 门禁 → CORS origin 白名单 → 每 IP 限流 + 并发上限
+- CORS 只允许配置的 origin（默认 `https://okaerialice.github.io`），浏览器侧盗用不成立；但 `curl` 等命令行调用不受 CORS 约束，这是公开服务的既定行为
+- 如需转为私有部署，把 `api-config.js` 中的地址与 sharecode 换掉，并给 `serve.py` 配自己的 `--secret`
+
+### 上线前自检清单
+
+```bash
+# 1) 公开模式必须生效（返回 mode=public）
+curl -s http://127.0.0.1:8000/api/health
+#   期望：{"ok":true,...,"mode":"public","credentials":true}
+
+# 2) 限流必须生效：连续请求 31 次，第 31 次应返回 429
+for i in $(seq 1 31); do
+  curl -s -o /dev/null -w "%{http_code}\n" "http://127.0.0.1:8000/api/analyze?uid=$$RANDOM"
+done | sort | uniq -c
+#   期望：出现 429
+
+# 3) 静态白名单必须挡住敏感文件（均应 404）
+for f in config.json scripts/build_dataset.py tests/test_serve.py .gitignore; do
+  echo -n "$f -> "; curl -s -o /dev/null -w "%{http_code}\n" "http://127.0.0.1:8000/$f"
+done
+```
+
+> **注意 2 的两个坑**：
+> - 必须用**不同的 uid**（`$$RANDOM`）。缓存命中会在限流检查之前直接返回，用同一个 uid 反复请求测不出限流。
+> - 限流在**转发路径上同样生效**——即使本机没配凭据、`/api/analyze` 走的是转发到在线服务的分支，限流照样触发。因此自检不需要真实凭据也能测出 429。
+
+### 已修复的限流绕过（历史行为）
+
+早期版本的限流逻辑写在 `analyze_user()` 内部，而**没有本地凭据时会走 `proxy_analyze()` 转发分支**——该分支不经过限流，导致无凭据的部署可无限转发到线上服务。现已把限流上移到请求处理层，两条路径统一受保护，并由 `tests/test_serve.py` 的 `test_rate_limit_applies_to_proxy_path` 锁定该行为。
+
+### GitHub Pages（纯静态）
+
+`pages.yml` 只发布静态资源本身（不含 `tests/`、`scripts/`、`serve.py`、本 README）。纯静态环境没有后端，个人分析走 `api-config.js` 里的在线服务（跨域 + sharecode）。
+
 ## 数据生成
 
 `scripts/build_dataset.py` 只使用 osu! API v2 的 **client credentials（公开端点）** 与 Python 标准库，不接触个人 OAuth 凭据或成绩库：
@@ -116,12 +201,14 @@ python scripts/build_dataset.py --limit 50     # 约 7 分钟；当前 data/reco
 ## 测试与校验
 
 ```bash
-python -m unittest discover -s tests -v   # 48 项标准库单测
+python -m unittest discover -s tests -v   # 59 项标准库单测
 python scripts/validate_dataset.py         # 单独校验 data/recommend.json
 ```
 
-- `tests/test_build_dataset.py` 不依赖第三方库：覆盖 `taiko_pp`（单调性、HD 加成、无效输入）、`smoothed_pass_rate`（平滑与边界）、`beatmap_title`、`estimate` 字段与 `ppPerHour` 派生公式、`search_ranked_taiko` / `fetch_beatmaps` / `fetch_attributes`（mock HTTP 分页与参数）、数据校验器对坏数据的检测、页面只引用本地静态资产
+- `tests/test_build_dataset.py`（17 项）不依赖第三方库：覆盖 `taiko_pp`（单调性、HD 加成、无效输入）、`smoothed_pass_rate`（平滑与边界）、`beatmap_title`、`estimate` 字段与 `ppPerHour` 派生公式、`search_ranked_taiko` / `fetch_beatmaps` / `fetch_attributes`（mock HTTP 分页与参数）、数据校验器对坏数据的检测、页面只引用本地静态资产
 - `tests/test_personal_analysis.py`（23 项）覆盖个人分析：准确率拟合/门控、`gain_for_break` / `break_probability` 公式、`currentPP` 与未游玩图口径、数据缺 `od/totalHits` 时拒绝计算、localStorage 凭据读取助手
+- `tests/test_serve.py`（10 项）覆盖服务端：静态白名单拒绝 `config.json` / 源码 / 点文件 / 路径穿越（`%2e%2e`）、`/api/health` 与 `/api/analyze` 路由、公开模式限流与并发上限
+- `tests/test_packaging.py`（9 项）覆盖打包与发布：spec 必须包含全部静态文件且不含凭据、Pages 只发布 `_site` 暂存目录、`serve.py` / `tests/` / `scripts/` 不会被公开、页面引用的本地资源都在暂存清单内
 - `scripts/validate_dataset.py` 校验 `data/recommend.json`：必填字段、取值范围、`ppPerHour` 与 `netPP`/时长自洽、URL 格式、重复 `(id, mods)`；可直接用于本地或 CI
 - `.github/workflows/pages.yml` 在部署前执行这组测试与校验，坏数据不会上线
 

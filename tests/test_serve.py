@@ -111,6 +111,42 @@ class ServeHttpTests(unittest.TestCase):
         self.assertEqual(headers.get("access-control-allow-origin"), "*")
         self.assertIn("GET", headers.get("access-control-allow-methods", ""))
 
+    def test_rate_limit_applies_to_proxy_path(self):
+        """A credential-less deployment must not bypass the limit.
+
+        Without credentials /api/analyze proxies to the hosted public
+        service; the limit has to be enforced on that path too, otherwise a
+        local server becomes an unlimited amplifier against it.
+        """
+        saved = dict(serve._state)
+        calls = []
+        orig_proxy = serve.proxy_analyze
+        limit = serve.RATE_LIMIT
+        try:
+            serve._state["public"] = True
+            serve._state["credentials"] = None
+            serve._state["rate_hits"].clear()
+            serve._state["slots"] = threading.BoundedSemaphore(4)
+            serve.RATE_LIMIT = 2
+
+            def fake_proxy(term, refresh=False):
+                calls.append(term)
+                return {"ok": True, "profile": {}, "recommendations": []}
+
+            serve.proxy_analyze = fake_proxy
+            for i in range(2):
+                status, _, _ = self.request("GET", f"/api/analyze?uid=user{i}")
+                self.assertEqual(status, 200)
+            status, _, _ = self.request("GET", "/api/analyze?uid=user3")
+            self.assertEqual(status, 429)
+            self.assertEqual(len(calls), 2, "第三次请求不应到达上游")
+        finally:
+            serve.proxy_analyze = orig_proxy
+            serve.RATE_LIMIT = limit
+            serve._state.clear()
+            serve._state.update(saved)
+            serve._state["rate_hits"].clear()
+
 
 class AnalyzeCacheAndRateLimitTests(unittest.TestCase):
     def setUp(self):
@@ -220,19 +256,25 @@ class AnalyzeCacheAndRateLimitTests(unittest.TestCase):
                 os.environ["TAIKO_PUBLIC_SHARECODE"] = orig_env_code
 
     def test_public_rate_limit_returns_429(self):
+        # The limit is enforced by enforce_rate_limit(), which the request
+        # handler calls for both code paths before dispatching.
         serve._state["public"] = True
         limit = serve.RATE_LIMIT
         try:
             serve.RATE_LIMIT = 3
             for _ in range(3):
-                serve.analyze_user("tester", refresh=True, client_ip="1.2.3.4")
+                serve.enforce_rate_limit("1.2.3.4")
+                serve._state["slots"].release()
             with self.assertRaises(serve.ApiError) as ctx:
-                serve.analyze_user("tester", refresh=True, client_ip="1.2.3.4")
+                serve.enforce_rate_limit("1.2.3.4")
             self.assertEqual(ctx.exception.status, 429)
             # A different IP is unaffected
-            serve.analyze_user("tester", refresh=True, client_ip="5.6.7.8")
+            acquired = serve.enforce_rate_limit("5.6.7.8")
+            self.assertTrue(acquired)
+            serve._state["slots"].release()
         finally:
             serve.RATE_LIMIT = limit
+            serve._state["rate_hits"].clear()
 
 
 if __name__ == "__main__":

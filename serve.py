@@ -193,12 +193,35 @@ def load_dataset():
     return _state["dataset"]
 
 
+def enforce_rate_limit(client_ip):
+    """Apply the public-mode per-IP rate limit. Returns an acquired slot.
+
+    Called by the request handler for both code paths (local computation and
+    upstream proxying) so a credential-less deployment cannot be used to
+    amplify traffic against the hosted public service.
+    """
+    if not _state["public"]:
+        return False
+    now = time.time()
+    with _state["lock"]:
+        bucket = _state["rate_hits"][client_ip or "-"]
+        while bucket and now - bucket[0] > RATE_WINDOW:
+            bucket.popleft()
+        if len(bucket) >= RATE_LIMIT:
+            raise ApiError(429, f"查询太频繁了，每分钟最多查询 {RATE_LIMIT} 次，请稍后再试。")
+        bucket.append(now)
+    if not _state["slots"].acquire(blocking=False):
+        raise ApiError(429, "当前查询人数较多，请几秒钟后再试。")
+    return True
+
+
 def analyze_user(term, refresh=False, client_ip=None):
     """Run the personal analysis for an osu! username or numeric id.
 
     Results are cached in memory (CACHE_TTL seconds, keyed by term + dataset
-    mtime). In public mode a per-IP rate limit and a global concurrency slot
-    protect the shared osu! OAuth client from abuse.
+    mtime). The per-IP rate limit and the global concurrency slot are applied
+    by the caller (see enforce_rate_limit) so the upstream-proxy path is
+    protected as well.
     """
     term = str(term).strip()
     if not term:
@@ -221,47 +244,41 @@ def analyze_user(term, refresh=False, client_ip=None):
             if hit and hit[0] > now:
                 return hit[1]
 
-    acquired = False
-    if _state["public"]:
-        now = time.time()
-        with _state["lock"]:
-            bucket = _state["rate_hits"][client_ip or "-"]
-            while bucket and now - bucket[0] > RATE_WINDOW:
-                bucket.popleft()
-            if len(bucket) >= RATE_LIMIT:
-                raise ApiError(429, f"查询太频繁了，每分钟最多查询 {RATE_LIMIT} 次，请稍后再试。")
-            bucket.append(now)
-        acquired = _state["slots"].acquire(blocking=False)
-        if not acquired:
-            raise ApiError(429, "当前查询人数较多，请几秒钟后再试。")
+    result = _compute_personal_result(term, refresh=refresh)
+    return result
 
+
+def _compute_personal_result(term, refresh=False):
+    """Fetch the player's public data and compute the personalized result.
+
+    Assumes the caller already applied the rate limit and holds a concurrency
+    slot. The result is written to the in-memory cache for CACHE_TTL seconds.
+    """
+    token = get_token(*_state["credentials"])
+    quoted = urllib.parse.quote(term, safe="")
     try:
-        token = get_token(*_state["credentials"])
-        quoted = urllib.parse.quote(term, safe="")
-        try:
-            user = fetch_api(token, f"/users/{quoted}/taiko")
-        except ApiError as exc:
-            if exc.status == 404:
-                raise ApiError(404, f"找不到 osu! 用户「{term}」（或该用户没有 taiko 资料）")
-            raise
-        uid = user.get("id")
-        scores = fetch_api(token, f"/users/{uid}/scores/best?mode=taiko&limit=100")
-        dataset = load_dataset()
-        items = dataset.get("items") or []
-        meta = {
-            "generatedAt": dataset.get("generatedAt"),
-            "itemCount": len(items),
-            "mapCount": len({item.get("id") for item in items}),
-        }
-        result = personal_analysis.analyze(user, scores, items, meta)
-    finally:
-        if acquired:
-            _state["slots"].release()
+        user = fetch_api(token, f"/users/{quoted}/taiko")
+    except ApiError as exc:
+        if exc.status == 404:
+            raise ApiError(404, f"找不到 osu! 用户「{term}」（或该用户没有 taiko 资料）")
+        raise
+    uid = user.get("id")
+    scores = fetch_api(token, f"/users/{uid}/scores/best?mode=taiko&limit=100")
+    dataset = load_dataset()
+    items = dataset.get("items") or []
+    meta = {
+        "generatedAt": dataset.get("generatedAt"),
+        "itemCount": len(items),
+        "mapCount": len({item.get("id") for item in items}),
+    }
+    result = personal_analysis.analyze(user, scores, items, meta)
 
     if CACHE_TTL > 0:
+        mtime = os.path.getmtime(dataset_path())
+        cache_key = (term.lower(), mtime)
         with _state["lock"]:
             if len(_state["cache"]) > 512:
-                for k in [k for k, v in _state["cache"].items() if v[0] <= now]:
+                for k in [k for k, v in _state["cache"].items() if v[0] <= time.time()]:
                     _state["cache"].pop(k, None)
             _state["cache"][cache_key] = (time.time() + CACHE_TTL, result)
     return result
@@ -403,7 +420,12 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             term = (query.get("uid") or [""])[0].strip()
             refresh = (query.get("refresh") or [""])[0] in ("1", "true")
             client_ip = self.headers.get("X-Forwarded-For", "").split(",")[0].strip() or self.client_address[0]
+            acquired = False
             try:
+                # Rate limiting happens here, before either code path, so a
+                # credential-less deployment (which proxies to the hosted
+                # service) cannot be used to bypass the limit.
+                acquired = enforce_rate_limit(client_ip)
                 if not _state["credentials"]:
                     result = proxy_analyze(term, refresh=refresh)
                 else:
@@ -414,6 +436,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             except Exception as exc:  # noqa: BLE001
                 self._send_json(500, {"ok": False, "error": f"分析失败: {type(exc).__name__}: {exc}"})
                 return
+            finally:
+                if acquired:
+                    _state["slots"].release()
             self._send_json(200, result)
             return
         self._serve_static(parsed.path, only_head=False)

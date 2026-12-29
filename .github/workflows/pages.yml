@@ -20,10 +20,23 @@ jobs:
           python-version: "3.12"
       - name: Validate dataset and run tests
         run: python -m unittest discover -s tests -v
+      - name: Stage the static site
+        # Publish only the files the site actually needs. Serving the whole
+        # repository root would also expose tests/, scripts/, serve.py and
+        # this README to the public.
+        run: |
+          set -euo pipefail
+          mkdir -p _site/data
+          for f in index.html personal.html personal-en.html styles.css app.js personal.js api-config.js; do
+            cp "$f" _site/
+          done
+          cp data/recommend.json _site/data/
+          echo "Staged files:"
+          find _site -type f | sort
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
   deploy:
     needs: build
     runs-on: ubuntu-latest
