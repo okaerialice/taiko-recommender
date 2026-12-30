@@ -125,6 +125,8 @@ python serve.py --secret D:/path/to/config.json     # config.json: {"clientId": 
 
 ## 部署配置（自己托管时必读）
 
+> 要把在线个人分析服务迁到别的平台（或不再使用当前 harness 托管），见 [DEPLOY.md](DEPLOY.md)：环境要求、Docker / VPS 示例、`api-config.js` 切换与迁移后自检。
+
 `serve.py` 既是本地预览服务器，也可以直接当线上服务跑。**公开部署前请完整读这一节**——几个开关漏配会让防护静默失效。
 
 ### 环境变量
@@ -163,9 +165,10 @@ client_ip = self.headers.get("X-Forwarded-For", "").split(",")[0].strip() or sel
 `api-config.js` 里的 `TAIKO_PUBLIC_SHARECODE` 是**故意公开**的访问凭证——设计目标就是「任何人输入 osu! ID 都能查，无需注册 OAuth 应用」。它不是秘密，因此：
 
 - 仓库里明文写出是符合设计的，无需隐藏
-- 服务端的实际防护是**三层**：sharecode 门禁 → CORS origin 白名单 → 每 IP 限流 + 并发上限
-- CORS 只允许配置的 origin（默认 `https://okaerialice.github.io`），浏览器侧盗用不成立；但 `curl` 等命令行调用不受 CORS 约束，这是公开服务的既定行为
-- 如需转为私有部署，把 `api-config.js` 中的地址与 sharecode 换掉，并给 `serve.py` 配自己的 `--secret`
+- `serve.py` 自带的服务端防护是 **`TAIKO_PUBLIC=1` 下的每 IP 限流 + 并发上限**；它本身**不校验 sharecode**，响应头为 `Access-Control-Allow-Origin: *`
+- 当前示例地址的 `?sharecode=...` 门禁由最外层网关（agent harness 托管环境）提供；自己托管时如需同等门禁，请在反向代理层实现（Nginx / Caddy / Cloudflare Access 等），否则知道地址的人都能调用 `/api/analyze`（仍受限流约束）
+- `curl` 等命令行调用不受 CORS 约束，这是公开服务的既定行为
+- 如需转为私有部署，把 `api-config.js` 中的地址与 sharecode 换掉，并给 `serve.py` 配自己的 `--secret`；步骤见 [DEPLOY.md](DEPLOY.md)
 
 ### 上线前自检清单
 

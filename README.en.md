@@ -125,6 +125,8 @@ Dark editorial canvas + oversized headline + Bento overview, using system fonts 
 
 ## Deployment configuration (read before self-hosting publicly)
 
+> To move the hosted personal-analysis service to another platform (or off the current agent-harness hosting), see [DEPLOY.md](DEPLOY.md) (in Chinese): requirements, Docker / VPS examples, switching `api-config.js`, and post-migration checks.
+
 `serve.py` doubles as a production server. **Read this whole section before exposing it publicly** — missing a few switches silently disables protections.
 
 ### Environment variables
@@ -163,9 +165,10 @@ client_ip = self.headers.get("X-Forwarded-For", "").split(",")[0].strip() or sel
 `TAIKO_PUBLIC_SHARECODE` in `api-config.js` is an **intentionally public** access token — the goal is "anyone can look up any osu! ID without registering an OAuth app". It is not a secret, therefore:
 
 - Keeping it in plaintext in the repository is by design; no need to hide it.
-- Actual server-side protection has **three layers**: sharecode gate → CORS origin allowlist → per-IP rate limit + concurrency cap.
-- CORS only allows configured origins (default `https://okaerialice.github.io`), so browser-side abuse is blocked; CLI tools such as `curl` are not subject to CORS, which is expected behavior for a public service.
-- To switch to a private deployment, replace the URL and sharecode in `api-config.js` and configure your own `--secret` for `serve.py`.
+- What `serve.py` itself enforces is the **per-IP rate limit + concurrency cap under `TAIKO_PUBLIC=1`**. It does **not** validate the sharecode, and it answers with `Access-Control-Allow-Origin: *`.
+- The `?sharecode=...` gate on the current example URL is provided by the outer gateway (the agent-harness hosting environment). If you need the same gate when self-hosting, add it at the reverse proxy (Nginx / Caddy / Cloudflare Access, etc.); otherwise anyone who knows the URL can call `/api/analyze` (still rate-limited).
+- CLI tools such as `curl` are not subject to CORS, which is expected behavior for a public service.
+- To switch to a private deployment, replace the URL and sharecode in `api-config.js` and configure your own `--secret` for `serve.py`; step-by-step instructions are in [DEPLOY.md](DEPLOY.md).
 
 ### Pre-launch checklist
 
