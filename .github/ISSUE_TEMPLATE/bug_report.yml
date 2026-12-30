@@ -1,50 +1,49 @@
-name: Bug 报告 / Bug report
-description: 页面、分析结果、数据集、便携版或部署脚本出现错误
+name: Bug report
+description: Something is wrong on the site, in analysis results, the dataset, the portable build or the server
 title: "[Bug] "
 labels: ["bug"]
 body:
   - type: markdown
     attributes:
       value: |
-        感谢反馈！请先确认没有重复的 Issue，并**不要**粘贴任何凭据、Token 或个人成绩数据库。
-        Thanks for reporting! Please search existing issues first and never paste credentials or private data.
+        Thanks for reporting! Please search existing issues first, and **never** paste credentials, tokens or personal score databases.
   - type: dropdown
     id: surface
     attributes:
-      label: 出问题的部分 / Where
+      label: Where does it happen?
       options:
-        - 公开推荐池（index.html）
-        - 个人分析页（personal.html）
-        - 便携版（Windows exe）
-        - 本地/自托管 serve.py
-        - 数据集（recommend.json / 重建工作流）
-        - 文档或其他
+        - Public pool (index.html)
+        - Personal analysis page (personal.html)
+        - Portable Windows exe
+        - Local / self-hosted serve.py
+        - Dataset (recommend.json / rebuild workflow)
+        - Docs or other
     validations:
       required: true
   - type: textarea
     id: what
     attributes:
-      label: 现象 / What happened
-      description: 发生了什么？期望是什么？
+      label: What happened?
+      description: What did you see, and what did you expect instead?
     validations:
       required: true
   - type: textarea
     id: steps
     attributes:
-      label: 复现步骤 / Steps to reproduce
+      label: Steps to reproduce
       placeholder: |
-        1. 打开 ...
-        2. 查询 ID ...
-        3. 看到 ...
+        1. Open ...
+        2. Look up ID ...
+        3. See ...
     validations:
       required: true
   - type: input
     id: env
     attributes:
-      label: 环境 / Environment
-      placeholder: 浏览器与版本、系统、页面版本号（如 ?v=20261230-1）/ Release 版本
+      label: Environment
+      placeholder: Browser and version, OS, page version (e.g. ?v=20261230-1) / release version
   - type: textarea
     id: logs
     attributes:
-      label: 报错或截图 / Logs & screenshots
-      description: 浏览器控制台报错、`/api/health` 返回（不要含凭据）、截图等
+      label: Errors or screenshots
+      description: Browser console errors, `/api/health` output (strip any credentials), screenshots, etc.

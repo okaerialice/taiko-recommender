@@ -1,35 +1,34 @@
-name: 功能建议 / Feature request
-description: 提出改进想法（请先简单说明使用场景）
+name: Feature request
+description: Suggest an improvement (start with the use case)
 title: "[Feature] "
 labels: ["enhancement"]
 body:
   - type: markdown
     attributes:
       value: |
-        这是个人维护的小项目，范围有意保持克制；请先描述问题和场景，再谈实现方式。
-        This is a small, personally maintained project with a deliberately narrow scope. Describe the problem first.
+        This is a small, personally maintained project with a deliberately narrow scope. Please describe the problem and context before the implementation.
   - type: textarea
     id: problem
     attributes:
-      label: 想解决的问题 / Problem
-      description: 现在哪里不好用或做不到？你是什么段位、什么使用场景？
+      label: Problem to solve
+      description: What is awkward or impossible today? What is your skill bracket and use case?
     validations:
       required: true
   - type: textarea
     id: proposal
     attributes:
-      label: 建议方案 / Proposed solution
-      description: 你希望它怎么工作？有没有参考？
+      label: Proposed solution
+      description: How would you like it to work? Any references?
   - type: textarea
     id: alternatives
     attributes:
-      label: 备选方案或现有绕过方式 / Alternatives
+      label: Alternatives or current workaround
   - type: checkboxes
     id: checks
     attributes:
-      label: 确认 / Checks
+      label: Checks
       options:
-        - label: 我理解公开站保持纯静态、不收集访客数据，也不接受需要用户 OAuth 凭据或个人成绩库的功能
+        - label: I understand the public site stays purely static, collects no visitor data, and does not accept features requiring user OAuth credentials or personal score databases
           required: true
-        - label: 我搜过已有 Issue，没有重复
+        - label: I searched existing issues and found no duplicate
           required: true
