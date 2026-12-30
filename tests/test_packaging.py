@@ -36,6 +36,8 @@ NEVER_PUBLISH = [
     "tests/test_serve.py",
     "scripts/build_dataset.py",
     "README.md",
+    "README.zh.md",
+    "DEPLOY.md",
 ]
 
 

@@ -129,7 +129,7 @@ taiko.example.com {
    window.TAIKO_PUBLIC_SHARECODE = "";   // 如果新网关不校验 sharecode 就留空
    ```
 3. 推送 `main`，`pages.yml` 自动重新部署 Pages；`personal.html` 里 `api-config.js?v=...` 的版本参数顺手加 1，避免访客被 Pages 10 分钟缓存命中旧配置
-4. 更新 `README.md` / `README.en.md` 顶部的在线入口链接；如果还有别处（推广文案、书签）指向旧地址，一并替换
+4. 更新 `README.md` / `README.zh.md` 顶部的在线入口链接；如果还有别处（推广文案、书签）指向旧地址，一并替换
 5. 便携版 exe 内嵌了旧的 `api-config.js`，需要用 `build_portable.py` 重新打包发布（旧版 exe 自带后端，不受影响）
 6. 回滚：把 `api-config.js` 改回去即可；新后端独立运行，不影响 GitHub Pages 静态池
 
@@ -155,4 +155,4 @@ for f in config.json scripts/build_dataset.py tests/test_serve.py .gitignore; do
 done
 ```
 
-限流验证（用随机 uid，避免命中缓存）见 `README.md` 的「上线前自检清单」。
+限流验证（用随机 uid，避免命中缓存）见 `README.zh.md` 的「上线前自检清单」（`README.md` 为同内容的英文版）。

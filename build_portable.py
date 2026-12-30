@@ -89,7 +89,7 @@ def main() -> int:
         print(f"$ 打包 {zip_path}")
         with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
             zf.write(exe_path, EXE_NAME)
-            for extra in ("config.example.json", "README.md"):
+            for extra in ("config.example.json", "README.md", "README.zh.md"):
                 src = os.path.join(ROOT, extra)
                 if os.path.isfile(src):
                     zf.write(src, extra)

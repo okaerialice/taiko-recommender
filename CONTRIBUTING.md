@@ -22,7 +22,7 @@ python scripts/build_dataset.py --help        # 数据集生成（需 osu! API �
 
 - 改动尽量小而聚焦，一个 PR 解决一件事
 - 修改 `serve.py` / 前端逻辑 / 打包配置时请同步补或改 `tests/` 下的测试，并确保全部通过
-- 改动涉及页面文案时，请同时更新中英文（`README.md` / `README.en.md`、`personal.js` / `app.js` 里的字典）
+- 改动涉及页面文案时，请同时更新中英文（`README.md` / `README.zh.md`、`personal.js` / `app.js` 里的字典）
 - 改动测试数量或候选池统计时，顺手更新 README 里写死的数字
 
 ## 绝对不要提交

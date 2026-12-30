@@ -1,256 +1,266 @@
-# 刷图推荐 · osu!taiko
+# Beatmap Picks · osu!taiko
 
-**中文** | [English](README.en.md)
+[中文](README.zh.md) | **English**
 
-一个面向 osu!taiko 的**公开静态推荐站**，交互范式参考 AlphaOSU，但前端与数据层完全独立重写，不依赖其代码或闭源 API，因此没有许可证风险。
+## Limitations (read first)
 
-## 形态
+- **Built for higher-skill players.** Personal analysis targets players pushing high PP and breaking into their Top 100. Any public account can be queried, but below a non-rate Top100 median of `5.0★` the picks are stretch targets and the page shows an extra warning.
+- **Small, sampled candidate pool.** 200 ranked osu!taiko beatmaps × 8 mod combinations = 1,600 entries, rebuilt monthly by play count — not the full ranked catalogue, so recent or low-play maps may be missing.
+- **PP and pass rate are public-API estimates.** Predicted PP uses osu!lazer's TaikoPerformanceCalculator formula at full combo and 97% reference accuracy; the public attributes endpoint does not expose `rhythm_difficulty` / `consistency_factor`, so no rhythm or consistency penalty is applied (factor 1.0). `passRate` is an all-mod community pass rate with small-sample smoothing. Neither equals your actual score.
+- **Personal predictions are heuristics, not a trained model.** The public site combines your public Top100 / recent scores with a comfort-point rule (median accuracy and star rating, with per-star and per-mod deductions) and a normal approximation for break probability (σ = 15% of predicted PP). The high-rank ML experiment is not enabled publicly; nothing is a guarantee, and maps you have not played show `—`.
+- **Only eight mod combinations.** NM, HD, HR, DT, HD+HR, HD+DT, HR+DT and HD+HR+DT. No other mods, custom rates, multiplayer or replay analysis, and no automatic beatmap download.
+- **Public account required.** No login and no personal OAuth; private or nonexistent scores simply cannot be looked up.
+- **Shared quota and caching.** The hosted zero-setup lookup uses one shared osu! OAuth client with per-IP rate limiting (30 requests/min), a concurrency cap (4) and a 10-minute cache. Results can be up to 10 minutes stale, and requests may be throttled at peak. Self-hosting or the portable exe can use your own OAuth client.
+- **Hosting and platform limits.** GitHub Pages serves only static files; live lookup depends on the hosted analysis service (currently on an agent-harness hosting environment — migration steps in [DEPLOY.md](DEPLOY.md)). The portable exe is Windows x64 only; self-hosting needs a free osu! OAuth app and a long-running process.
+- **Translations may lag.** Chinese is the primary authoring language; English pages and docs may trail the latest data or feature changes.
 
-- 公开推荐池与个人查询页均支持**中英双语**：顶部/导航栏旁 `中文 / EN` 一键切换（`localStorage` 记忆，`?lang=en` 可直接分享英文页）
-- 公开推荐池是纯静态 HTML / CSS / JS，数据全部来自 `data/recommend.json`，托管在 GitHub Pages，推送 `main` 即自动部署（`.github/workflows/pages.yml`）
-- **个人分析（输入 ID 直接查）**：`personal.html` 支持输入 osu! 用户名/ID 立即查询，访客**无需登录、无需注册 OAuth 应用、无需填 Client Secret**
-- `serve.py` 提供同源 `/api/analyze`：配了本地凭据就走本地计算；没配凭据时自动代理到 `api-config.js` 配置的在线分析服务。GitHub Pages 等纯静态环境则由前端直接调用在线分析服务（跨域携带 `sharecode`）
+## What it is
 
-> **定位与使用提醒**：个人刷图分析主要面向**高段位玩家**（冲击高 PP、突破个人 Top100 的选图场景）。页面在输入框下方与结果页顶部均有提示；若查询账号的非变速 Top100 中位星数低于 `5.0★`，会额外提醒当前结果偏挑战向、建议调低难度星级上限。
+A **public static recommendation site** for osu!taiko. The interaction model is inspired by AlphaOSU, but the frontend and data layer were written completely from scratch — no code reuse from AlphaOSU and no dependency on its closed-source API, so there is no licensing risk.
 
-## 快速入口（零配置）
+- Both the public pool and the personal page are **bilingual (Chinese / English)**: switch instantly with the `中文 / EN` toggle in the header / next to the nav (choice saved in `localStorage`; `?lang=en` shares an English link directly).
+- The public beatmap pool is pure static HTML / CSS / JS reading `data/recommend.json`, hosted on GitHub Pages and deployed automatically on every push to `main` (`.github/workflows/pages.yml`).
+- **Personal analysis (instant lookup by ID)**: `personal.html` lets you type an osu! username / user ID and get results immediately — visitors **do not need to log in, register an OAuth app, or fill in a Client Secret**.
+- `serve.py` provides a same-origin `/api/analyze`: with local credentials it computes locally; without them it proxies to the hosted analysis service configured in `api-config.js`. On purely static hosts such as GitHub Pages, the frontend calls the hosted service directly (cross-origin with `sharecode`).
 
-- **在线个人查询（打开首页即输入 ID）**：<https://taiko-personal.app.workbuddy.host/?sharecode=QOVHRNWYLQ>
-  - 注意：分享时请带完整链接（含 `?sharecode=...`）；首次打开后浏览器会种下 Cookie，站内跳转无需再带参数
-- **GitHub Pages 个人查询（中文）**：<https://okaerialice.github.io/taiko-recommender/personal.html>（自动连接在线分析接口）
-- **English version（英文版）**：
-  - <https://okaerialice.github.io/taiko-recommender/personal-en.html>（自动跳转英文版）
-  - 或在个人查询页导航栏旁点 **`中文` / `EN`** 一键切换；也可在任意链接后加 `&lang=en` / `?lang=en`（会自动记忆选择）
-  - 带 ID 分享示例：<https://okaerialice.github.io/taiko-recommender/personal.html?lang=en&uid=villkiss520>
+## Quick start (zero setup)
 
-## 界面预览
+- **Online personal lookup (homepage opens straight to the ID input)**: <https://taiko-personal.app.workbuddy.host/?sharecode=QOVHRNWYLQ>
+  - When sharing, copy the **full URL** including `?sharecode=...`; on first visit the browser sets a cookie so in-site navigation no longer needs the parameter.
+- **GitHub Pages personal lookup (Chinese default)**: <https://okaerialice.github.io/taiko-recommender/personal.html> (connects to the hosted analysis API automatically)
+- **English version**:
+  - <https://okaerialice.github.io/taiko-recommender/personal-en.html> (redirects to the English UI)
+  - Or click **`中文` / `EN`** next to the top navigation on any personal page to switch instantly; you can also append `?lang=en` / `&lang=en` to any link (your choice is remembered).
+  - Example share link with an ID: <https://okaerialice.github.io/taiko-recommender/personal.html?lang=en&uid=villkiss520>
 
-个人分析（英文界面，右上角/导航旁可切中文）：
+## Screenshots
 
-![个人画像与过滤面板](assets/screenshot-profile-en.png)
+Personal analysis (English UI; switch to Chinese via the navbar toggle):
 
-![个性化推荐表：预测 PP、破纪录概率与 Top100 提升](assets/screenshot-table-en.png)
+![Player profile and filter panel](assets/screenshot-profile-en.png)
 
-公开推荐池：
+![Personalized picks table: predicted PP, break chance and Top100 gain](assets/screenshot-table-en.png)
 
-![公开推荐池首页](assets/screenshot-pool.png)
+Public beatmap pool:
 
-品牌图标见 `assets/icon-512.png` / `assets/icon-256.png`（Pages 同步发布到 `https://okaerialice.github.io/taiko-recommender/assets/...`）。
+![Public pool homepage](assets/screenshot-pool.png)
 
-## 本地预览
+Brand icon: `assets/icon-512.png` / `assets/icon-256.png` (also published on Pages at `https://okaerialice.github.io/taiko-recommender/assets/...`).
 
-因为 `app.js` 使用 `fetch('data/recommend.json')`，需通过 HTTP 打开（直接双击 `index.html` 不行）：
+## Local preview
+
+Because `app.js` calls `fetch('data/recommend.json')`, open the site over HTTP (double-clicking `index.html` will not work):
 
 ```bash
-python serve.py              # 启动 http://127.0.0.1:8000（默认落地页为公开推荐池）
-python serve.py --landing personal  # 以「个人分析」作为 / 落地页
-python serve.py --port 9000  # 换端口；端口被占用会自动顺延（默认读取 PORT 环境变量）
-python serve.py --no-open    # 只起服务，不开浏览器
+python serve.py                     # http://127.0.0.1:8000 (landing: public pool)
+python serve.py --landing personal  # use personal analysis as the / landing page
+python serve.py --port 9000         # custom port; auto-increments if busy (also reads PORT env)
+python serve.py --no-open           # start the server without opening a browser
 ```
 
-`serve.py` 只用 Python 标准库，带 `Cache-Control: no-store`，并且有**静态文件白名单**：只有页面、JS/CSS 与 `data/recommend.json` 能被 HTTP 访问，`config.json`、`.py` 源码、`.git`、点文件等一律返回 404。
+`serve.py` uses only the Python standard library, sends `Cache-Control: no-store`, and enforces a **static file allowlist**: only the pages, JS/CSS and `data/recommend.json` are reachable over HTTP; `config.json`, `.py` source files, `.git` and dotfiles always return 404.
 
-## Windows 便携版（免安装 exe）
+## Windows portable build (no-install exe)
 
-不想装 Python 的 Windows 用户可以直接从 [GitHub Releases](https://github.com/okaerialice/taiko-recommender/releases) 下载便携压缩包：
+Windows users who do not want to install Python can download the portable zip from [GitHub Releases](https://github.com/okaerialice/taiko-recommender/releases):
 
-- 解压后双击 `taiko-personal.exe`（个人查询版）：自动启动本地服务并**直接打开个人分析页面**
-- **零配置直接查**：默认通过在线分析服务读取 osu! 公开数据（无需 `config.json`），也可以直接查任何玩家的 ID
-- **可选的纯本地模式**：高级用户若想完全脱离在线服务，把 `config.example.json` 复制为 `config.json` 放到 exe 同目录并填入自己的 `clientId` / `clientSecret` 即可；程序本身绝不内置真实密钥
-- 源码运行同样支持自动读取同目录 `config.json`（优先级：`--secret` > 环境变量 > 同目录 `config.json`）
-- **数据自动同步**：启动时（以及运行期间每 6 小时）从 GitHub Pages / raw GitHub 拉取最新 `data/recommend.json` 到本机缓存（Windows 默认 `%LOCALAPPDATA%\taiko-personal\`），并与外置文件、内置快照按 `generatedAt` 比较自动选用最新的一份；下载内容会先用与 CI 相同的校验器校验，失败/离线自动回退，不影响使用（`TAIKO_DATA_SYNC=0` 可关闭）
+- Extract and double-click `taiko-personal.exe` (personal lookup build): starts a local server and **opens the personal analysis page directly**.
+- **Zero-config lookup**: by default it reads public osu! data through the hosted analysis service (no `config.json` needed) and can look up any player's ID.
+- **Optional fully local mode**: advanced users who want to bypass the hosted service can copy `config.example.json` to `config.json` next to the exe and fill in their own `clientId` / `clientSecret`; the distribution never bundles real secrets.
+- Running from source also picks up a `config.json` next to `serve.py` (priority: `--secret` > environment variables > same-directory `config.json`).
+- **Automatic dataset sync**: on startup (and every 6 hours while running) it fetches the latest `data/recommend.json` from GitHub Pages / raw GitHub into a per-user cache (`%LOCALAPPDATA%\taiko-personal\` on Windows) and picks the newest snapshot by `generatedAt` among the external file, the synced cache and the bundled copy; downloads are validated with the same validator CI uses, and any failure/offline state falls back silently (`TAIKO_DATA_SYNC=0` disables it).
 
-### 自行构建便携版
+### Building the portable exe yourself
 
-便携版由 `taiko-personal.spec`（PyInstaller）定义，`build_portable.py` 是封装好的构建入口：
+The build is defined by `taiko-personal.spec` (PyInstaller), with `build_portable.py` as a convenience wrapper:
 
 ```bash
 python -m pip install pyinstaller
-python build_portable.py            # 产出 dist/taiko-personal.exe
-python build_portable.py --zip --tag v0.4.0   # 同时打出可上传的 zip
+python build_portable.py                       # produces dist/taiko-personal.exe
+python build_portable.py --zip --tag v0.4.0    # also packages an uploadable zip
 ```
 
-- spec 把静态页面与 `data/recommend.json` 一并打进单文件 exe；`config.json` 与外部 `data/recommend.json` 运行时从 exe 同目录读取，因此**真实凭据永远不会被打包进产物**
-- 构建后先本地验证：`dist/taiko-personal.exe --no-open --port 8000`
-- `build_portable.py --zip` 会把 `config.example.json` 与 README 一并放进 zip，方便用户参考配置
+- The spec bundles the static pages and `data/recommend.json` into a single-file exe; `config.json` and an external `data/recommend.json` are read from next to the exe at runtime, so **real credentials are never packaged into the artifact**.
+- Verify locally after building: `dist/taiko-personal.exe --no-open --port 8000`
+- `build_portable.py --zip` includes `config.example.json` and the READMEs in the zip for reference.
 
-## 个人分析（在线 + 本地均可用）
+## Personal analysis (online + local)
 
-`personal.html` 仿 AlphaOSU 的 pp-recommend 交互：输入 osu! 用户名或 ID → 展示账号画像与个性化推荐表。
+`personal.html` follows AlphaOSU's pp-recommend interaction: enter an osu! username or numeric ID → see a player profile and a personalized recommendation table.
 
-接口选择顺序（自动完成，用户无感）：
+Endpoint selection (automatic, no user intervention):
 
-1. 同源 `/api/health` 显示已配凭据 → 直接用本地 API 计算
-2. 同源 `/api/health` 无凭据但配置了 `TAIKO_PUBLIC_API` → 同源代理到在线服务（失败再回退跨域直连）
-3. 纯静态页面（如 GitHub Pages）→ 直接用 `api-config.js` 中的 `TAIKO_PUBLIC_API` + `TAIKO_PUBLIC_SHARECODE` 跨域请求在线服务
+1. Same-origin `/api/health` reports credentials configured → compute with the local API.
+2. Same-origin `/api/health` has no credentials but `TAIKO_PUBLIC_API` is set → same-origin proxy to the hosted service (falling back to direct cross-origin calls on failure).
+3. Purely static page (e.g. GitHub Pages) → call the hosted service directly using `TAIKO_PUBLIC_API` + `TAIKO_PUBLIC_SHARECODE` from `api-config.js`.
 
-自托管完整本地 API（可选）：
+Self-hosting a full local API (optional):
 
 ```bash
 python serve.py --secret D:/path/to/config.json     # config.json: {"clientId": "...", "clientSecret": "..."}
-# 或：export OSU_CLIENT_ID=... OSU_CLIENT_SECRET=... && python serve.py
-# 浏览器打开 http://127.0.0.1:8000/personal.html
+# or: export OSU_CLIENT_ID=... OSU_CLIENT_SECRET=... && python serve.py
+# open http://127.0.0.1:8000/personal.html
 ```
 
-服务端保护：在线/公开模式（`--public` 或 `TAIKO_PUBLIC=1`）开启按 IP 限流（默认每分钟 30 次）与并发上限（默认 4）；查询结果在内存缓存 10 分钟（`TAIKO_CACHE_TTL` 可调），「立即同步 osu! 数据」带 `refresh=1` 绕过缓存强制拉取最新成绩。
+Server-side protection: public mode (`--public` or `TAIKO_PUBLIC=1`) enables per-IP rate limiting (30 requests/60s by default) and a concurrency cap (4 by default); results are cached in memory for 10 minutes (`TAIKO_CACHE_TTL` tunable), and the "Sync osu! data now" button passes `refresh=1` to bypass the cache and refetch fresh scores.
 
-- 输入 osu! 用户名或数字 ID 均可；通过 client credentials 读取 osu! 公开资料与 Taiko Top100，在内存中计算后返回，不落盘保存个人成绩
-- **画像拟合**：普通池（非 DT/NC/HT）Top100 的中位准确率/星数作为「舒适点」；每高 1★ 扣 2.2%，Mod 惩罚叠加（DT 扣 1.2%、HD 扣 0.8%、HR 扣 1.5%），下限 80%
-- **预测 PP**：用 `taiko_pp`（全连假设）按预测准确率重算，公式输入 `od / totalHits / monoStamina` 取自 `data/recommend.json` 条目
-- **净提升 `gain`**：把预测 PP 插入 Top100（`0.95ⁿ` 加权求和）前后之差；PP/h = 预测 PP ÷ 预计时长（DT 缩短 1.5×）
-- **门控**：Modded★ ≤ 舒适点 + 1.15★ 且社区通过率 ≥ 25%；「只看可达候选」开关默认开启，关闭后可查看全部
-- **效率排序与展示**：个人推荐表新增 `PP / 小时` 列（预测 PP ÷ 预计时长，DT 缩短 1.5×），排序下拉支持按 `PP / 小时` 排序
-- 历史分析账号只存在浏览器 `localStorage`；凭据由 `--secret` 或环境变量传入，`serve.py` 不保存也不返回凭据；`config.json` 已在 `.gitignore` 中
-- **「过滤谱面」面板**（参照 AlphaOSU 过滤面板的功能，样式沿用本站的暗色体系）：
-  - 搜索谱面（名称 / id / 版本）
-  - 上榜概率双滑块（0–100%，口径为社区通过率 `passRate`）
-  - 难度星级双滑块（范围随数据自动定界）
-  - 隐藏游玩过的谱面（按公开 Top100 中出现的谱面判断，非 Top100 的旧成绩无法识别）
-  - 只看可达候选开关（默认开；Modded★ ≤ 舒适点 + 1.15★ 且通过率 ≥ 25%，可关闭查看全部）
-  - Mod 组合复选框（NM / HD / HR / DT / HD+HR / HD+DT / HR+DT / HD+HR+DT 共 8 种，按所选组合精确取并集）与排序依据（PP 提升潜力 / PP 提升（破纪录）/ 预测 PP / 破纪录概率 / 上榜概率 / 难度星级）
-  - 「立即同步 osu! 数据」按钮：带 `refresh=1` 绕过服务端缓存，重新拉取该用户的最新公开资料与 Top100 并重算
-- 局限：全连假设偏乐观、未计 miss 与手感波动，准确率是 Top100 的外推——只作选图参考，不是真实成绩预测
+- Accepts either an osu! username or numeric ID; reads public osu! profile + Taiko Top100 via client credentials and computes in memory without persisting personal scores.
+- **Profile fit**: median accuracy / star rating of the non-rate (non-DT/NC/HT) Top100 defines the "comfort point"; expected accuracy drops 2.2% per additional star, with additive Mod penalties (DT −1.2%, HD −0.8%, HR −1.5%) and an 80% floor.
+- **Predicted PP**: recalculated with `taiko_pp` (full-combo assumption) at the predicted accuracy, using `od / totalHits / monoStamina` from `data/recommend.json`.
+- **Net gain `gain`**: difference in the `0.95ⁿ`-weighted Top100 total before vs. after inserting the predicted PP; PP/h = predicted PP ÷ estimated duration (shortened 1.5× for DT).
+- **Gate**: Modded★ ≤ comfort + 1.15★ and community pass rate ≥ 25%; "Reachable only" is on by default and can be turned off to see all candidates.
+- **Efficiency sort & display**: the personal picks table adds a `PP / hour` column (predicted PP ÷ estimated duration, DT shortens 1.5×), and the sort dropdown supports `PP per hour`.
+- Recent player names are stored only in browser `localStorage`; credentials come from `--secret` or environment variables, are never saved or returned by `serve.py`, and `config.json` is in `.gitignore`.
+- **"Filter maps" panel** (features modelled on AlphaOSU's filter panel, styled with this site's dark theme):
+  - Search maps by title / id / version
+  - Dual-range Top100 chance slider (0–100%, using community pass rate `passRate` as proxy)
+  - Dual-range star rating slider (bounds derived dynamically from the dataset)
+  - Hide played maps (detected from public Top100; older scores outside Top100 cannot be identified)
+  - Reachable-only toggle (default on; Modded★ ≤ comfort + 1.15★ and pass rate ≥ 25%, can be disabled)
+  - Mod combination checkboxes (NM / HD / HR / DT / HD+HR / HD+DT / HR+DT / HD+HR+DT — 8 combos, exact union of selected tags) and sort key (Potential PP gain / PP gain if beaten / Predicted PP / Break chance / Top100 chance / Star rating)
+  - "Sync osu! data now" button: sends `refresh=1` to bypass the server cache and recompute from the player's latest public profile and Top100
+- Limitations: full-combo assumption is optimistic and ignores misses and form fluctuations; accuracy is extrapolated from Top100 — use for map-picking guidance only, not as a guaranteed score prediction.
 
-## 界面
+## Interface
 
-暗色画布 + 巨型标题 + Bento 概览的编辑风界面，全部使用系统字体、无外部依赖、不使用 `backdrop-filter` / `blur()`：
+Dark editorial canvas + oversized headline + Bento overview, using system fonts only, with no external dependencies and no `backdrop-filter` / `blur()`:
 
-- 顶部品牌、章节锚点、**`中文 / EN` 语言切换**、**性能模式**开关（`localStorage` 记忆；帧率偏低或开启省流/减少动态效果时自动切换，关闭噪点、光晕、走马灯与动画）；公开池与个人页全部文案与动态表格/图表均随语言切换即时刷新
-- Hero 概览 + 关键词跑马灯
-- `01 池子概览`：Bento 指标卡（候选数、最高 PP/h、平均存活率、条目数、基准准确率）
-- `02 筛选与排序`：模式分段、Mod 组合多选标签（NM/HD/HR/DT/HD+HR/HD+DT/HR+DT/HD+HR+DT 共 8 种，按所选组合标签取并集，如选 HD 不含 HD+HR）、难度区间双滑块（范围随数据自动定界）、最低存活率、排序依据、一键重置
-- `03 收益 × 难度`：手写 SVG 散点图（横轴定数、纵轴 PP/h、按 Mod 着色，悬停查看详情）
-- `04 推荐谱面`：表格展示（存活率条、预计 PP、PP/h、时长），点击标题跳转 osu! 页面
-- `05 这些数字怎么来的？`：可展开的方法口径与隐私说明
+- Brand header, section anchors, **`中文 / EN` language toggle**, **Performance mode** toggle (persisted in `localStorage`; auto-enabled on low FPS or reduced-motion/data-saver, disabling noise, glow, marquee and animations); all static copy, dynamic table and chart texts refresh instantly on switch
+- Hero overview + rotating keyword marquee
+- `01 Pool overview`: Bento stat cards (candidate count, top PP/h, average survival rate, item count, baseline accuracy)
+- `02 Filter & sort`: mode segments, Mod-combo multi-select tags (8 combos; exact union of selected tags, so HD does not include HD+HR), dual-range star slider (dynamic bounds), minimum survival rate, sort key, one-click reset
+- `03 Gain × difficulty`: hand-written SVG scatter plot (X = star rating, Y = PP/h, colored by Mod, hover for details)
+- `04 Recommended maps`: table view (survival bar, estimated PP, PP/h, length); click a title to open the osu! beatmap page
+- `05 How these numbers are made?`: expandable methodology and privacy notes
 
-## 部署配置（自己托管时必读）
+## Deployment configuration (read before self-hosting publicly)
 
-> 要把在线个人分析服务迁到别的平台（或不再使用当前 harness 托管），见 [DEPLOY.md](DEPLOY.md)：环境要求、Docker / VPS 示例、`api-config.js` 切换与迁移后自检。
+> To move the hosted personal-analysis service to another platform (or off the current agent-harness hosting), see [DEPLOY.md](DEPLOY.md) (in Chinese): requirements, Docker / VPS examples, switching `api-config.js`, and post-migration checks.
 
-`serve.py` 既是本地预览服务器，也可以直接当线上服务跑。**公开部署前请完整读这一节**——几个开关漏配会让防护静默失效。
+`serve.py` doubles as a production server. **Read this whole section before exposing it publicly** — missing a few switches silently disables protections.
 
-### 环境变量
+### Environment variables
 
-| 变量 | 默认值 | 作用 | 漏配的后果 |
+| Variable | Default | Purpose | Consequence if missing |
 | --- | --- | --- | --- |
-| `TAIKO_PUBLIC` | 未设置（= 非公开模式） | 开启公开模式：**启用每 IP 限流与全局并发上限** | **最严重**：漏配则限流完全不生效，共享的 osu! OAuth 客户端可被任意刷 |
-| `TAIKO_RATE_LIMIT` | `30` | 每 60 秒窗口内每 IP 最多查询次数 | 默认值已足够，一般无需调整 |
-| `TAIKO_MAX_CONCURRENCY` | `4` | 同时进行的 osu! API 查询数上限 | 过高可能触发 osu! API 限速 |
-| `TAIKO_CACHE_TTL` | `600` | 查询结果内存缓存秒数 | 缓存命中**不消耗限流配额**（也不打 osu! API），调小会放大上游压力 |
-| `TAIKO_LANDING` | `index` | 落地页（`index` 公开推荐池 / `personal` 个人分析） | 便携版 exe 默认为 `personal` |
-| `TAIKO_DATA_SYNC` | `1` | 启动时/定时从 GitHub 拉取最新数据集快照（`0` 关闭） | 关闭后只用手动/内置数据 |
-| `TAIKO_DATA_SYNC_URLS` | Pages + raw GitHub 两个地址 | 逗号分隔的同步源，按顺序尝试 | 自定义镜像/测试用 |
-| `TAIKO_DATA_SYNC_TIMEOUT` / `TAIKO_DATA_SYNC_INTERVAL` | `4` 秒 / `21600` 秒 | 单次同步总超时 / 后台刷新间隔（0 关闭定时） | 便携版启动最多等待约 4 秒 |
-| `TAIKO_DATA_CACHE_DIR` | `%LOCALAPPDATA%\taiko-personal`（Linux `~/.cache/taiko-personal`） | 同步数据集缓存目录 | 不可写时回退系统临时目录 |
-| `OSU_CLIENT_ID` / `OSU_CLIENT_SECRET` | 无 | osu! OAuth 客户端凭据 | 未配置时自动转发到 `api-config.js` 里的在线服务 |
-| `TAIKO_PUBLIC_API` / `TAIKO_PUBLIC_SHARECODE` | 读 `api-config.js` | 在线分析服务地址与 sharecode | 无则本地页面无法零配置查询 |
+| `TAIKO_PUBLIC` | unset (non-public mode) | Enable public mode: **per-IP rate limiting and global concurrency cap** | **Most severe**: without it rate limiting is completely off and the shared osu! OAuth client can be abused |
+| `TAIKO_RATE_LIMIT` | `30` | Max queries per IP per 60s window | Default is sufficient; usually no need to change |
+| `TAIKO_MAX_CONCURRENCY` | `4` | Max concurrent osu! API queries | Too high may trigger osu! API rate limits |
+| `TAIKO_CACHE_TTL` | `600` | In-memory result cache TTL (seconds) | Cache hits **do not consume rate-limit quota** (nor hit osu! API); lowering it increases upstream load |
+| `TAIKO_LANDING` | `index` | Landing page (`index` public pool / `personal` personal analysis) | Portable exe defaults to `personal` |
+| `TAIKO_DATA_SYNC` | `1` | Fetch the latest dataset snapshot on startup / periodically (`0` disables) | Off: only manual/bundled data is used |
+| `TAIKO_DATA_SYNC_URLS` | Pages + raw GitHub URLs | Comma-separated sync sources tried in order | Custom mirrors / testing |
+| `TAIKO_DATA_SYNC_TIMEOUT` / `TAIKO_DATA_SYNC_INTERVAL` | `4` s / `21600` s | Total sync timeout / background refresh interval (0 = no periodic refresh) | Portable startup waits at most ~4 s |
+| `TAIKO_DATA_CACHE_DIR` | `%LOCALAPPDATA%\taiko-personal` (`~/.cache/taiko-personal` on Linux) | Cache directory for the synced dataset | Falls back to the system temp directory if unwritable |
+| `OSU_CLIENT_ID` / `OSU_CLIENT_SECRET` | none | osu! OAuth client credentials | When unset, requests are forwarded to the hosted service in `api-config.js` |
+| `TAIKO_PUBLIC_API` / `TAIKO_PUBLIC_SHARECODE` | read from `api-config.js` | Hosted analysis service URL and sharecode | Without them, local pages cannot query with zero setup |
 
-命令行等价开关：`--public`（同 `TAIKO_PUBLIC=1`）、`--secret <config.json>`、`--landing`、`--port`、`--host`、`--no-open`。
+Equivalent CLI flags: `--public` (same as `TAIKO_PUBLIC=1`), `--secret <config.json>`, `--landing`, `--port`, `--host`, `--no-open`.
 
-### 必须部署在可信反向代理之后
+### Must run behind a trusted reverse proxy
 
-限流按 **客户端 IP** 分桶，IP 取自：
+Rate limiting buckets by **client IP**, taken from:
 
 ```python
 client_ip = self.headers.get("X-Forwarded-For", "").split(",")[0].strip() or self.client_address[0]
 ```
 
-- ✅ 前面有可信反代（Nginx / Caddy / Cloudflare / 网关）**且已正确设置 `X-Forwarded-For`** → 每个访客独立分桶，符合预期
-- ❌ 直接暴露公网、没有可信代理 → 所有人共用一个桶，30 次/分钟会变成**全局**瓶颈，一人用满所有人被挡
-- ❌ 前面有代理但**不转发 `X-Forwarded-For`** → 同上，退化为全局桶
-- ⚠️ 若代理可以任意伪造该头，请在代理层覆盖而非透传客户端原值
+- ✅ Trusted reverse proxy (Nginx / Caddy / Cloudflare / gateway) **with `X-Forwarded-For` correctly set** → each visitor gets their own bucket, as intended.
+- ❌ Exposed directly without a trusted proxy → everyone shares one bucket; 30/min becomes a **global** limit where one user blocks everyone.
+- ❌ Proxy present but **does not forward `X-Forwarded-For`** → same as above, degrades to a global bucket.
+- ⚠️ If the proxy allows clients to spoof that header, overwrite it at the proxy layer instead of passing the client-supplied value through.
 
-### 分享凭证（sharecode）是有意公开的
+### The sharecode is intentionally public
 
-`api-config.js` 里的 `TAIKO_PUBLIC_SHARECODE` 是**故意公开**的访问凭证——设计目标就是「任何人输入 osu! ID 都能查，无需注册 OAuth 应用」。它不是秘密，因此：
+`TAIKO_PUBLIC_SHARECODE` in `api-config.js` is an **intentionally public** access token — the goal is "anyone can look up any osu! ID without registering an OAuth app". It is not a secret, therefore:
 
-- 仓库里明文写出是符合设计的，无需隐藏
-- `serve.py` 自带的服务端防护是 **`TAIKO_PUBLIC=1` 下的每 IP 限流 + 并发上限**；它本身**不校验 sharecode**，响应头为 `Access-Control-Allow-Origin: *`
-- 当前示例地址的 `?sharecode=...` 门禁由最外层网关（agent harness 托管环境）提供；自己托管时如需同等门禁，请在反向代理层实现（Nginx / Caddy / Cloudflare Access 等），否则知道地址的人都能调用 `/api/analyze`（仍受限流约束）
-- `curl` 等命令行调用不受 CORS 约束，这是公开服务的既定行为
-- 如需转为私有部署，把 `api-config.js` 中的地址与 sharecode 换掉，并给 `serve.py` 配自己的 `--secret`；步骤见 [DEPLOY.md](DEPLOY.md)
+- Keeping it in plaintext in the repository is by design; no need to hide it.
+- What `serve.py` itself enforces is the **per-IP rate limit + concurrency cap under `TAIKO_PUBLIC=1`**. It does **not** validate the sharecode, and it answers with `Access-Control-Allow-Origin: *`.
+- The `?sharecode=...` gate on the current example URL is provided by the outer gateway (the agent-harness hosting environment). If you need the same gate when self-hosting, add it at the reverse proxy (Nginx / Caddy / Cloudflare Access, etc.); otherwise anyone who knows the URL can call `/api/analyze` (still rate-limited).
+- CLI tools such as `curl` are not subject to CORS, which is expected behavior for a public service.
+- To switch to a private deployment, replace the URL and sharecode in `api-config.js` and configure your own `--secret` for `serve.py`; step-by-step instructions are in [DEPLOY.md](DEPLOY.md).
 
-### 上线前自检清单
+### Pre-launch checklist
 
 ```bash
-# 1) 公开模式必须生效（返回 mode=public）
+# 1) Public mode must be active (mode=public)
 curl -s http://127.0.0.1:8000/api/health
-#   期望：{"ok":true,...,"mode":"public","credentials":true}
+#   Expected: {"ok":true,...,"mode":"public","credentials":true}
 
-# 2) 限流必须生效：连续请求 31 次，第 31 次应返回 429
+# 2) Rate limiting must work: 31 requests, the 31st should return 429
 for i in $(seq 1 31); do
   curl -s -o /dev/null -w "%{http_code}\n" "http://127.0.0.1:8000/api/analyze?uid=$$RANDOM"
 done | sort | uniq -c
-#   期望：出现 429
+#   Expected: a 429 appears
 
-# 3) 静态白名单必须挡住敏感文件（均应 404）
+# 3) Static allowlist must block sensitive files (all should be 404)
 for f in config.json scripts/build_dataset.py tests/test_serve.py .gitignore; do
   echo -n "$f -> "; curl -s -o /dev/null -w "%{http_code}\n" "http://127.0.0.1:8000/$f"
 done
 ```
 
-> **注意 2 的两个坑**：
-> - 必须用**不同的 uid**（`$$RANDOM`）。缓存命中会在限流检查之前直接返回，用同一个 uid 反复请求测不出限流。
-> - 限流在**转发路径上同样生效**——即使本机没配凭据、`/api/analyze` 走的是转发到在线服务的分支，限流照样触发。因此自检不需要真实凭据也能测出 429。
+> **Two pitfalls in check #2**:
+> - Use **distinct `uid` values** (`$$RANDOM`). Cache hits return before the rate-limit check, so repeating the same uid will not trigger 429.
+> - Rate limiting **also applies to the proxy path** — even when no local credentials are configured and `/api/analyze` forwards to the hosted service, the limit still fires. So this check works without real credentials.
 
-### 已修复的限流绕过（历史行为）
+### Fixed rate-limit bypass (historical behavior)
 
-早期版本的限流逻辑写在 `analyze_user()` 内部，而**没有本地凭据时会走 `proxy_analyze()` 转发分支**——该分支不经过限流，导致无凭据的部署可无限转发到线上服务。现已把限流上移到请求处理层，两条路径统一受保护，并由 `tests/test_serve.py` 的 `test_rate_limit_applies_to_proxy_path` 锁定该行为。
+Early versions applied rate limiting inside `analyze_user()`, while deployments without local credentials took the `proxy_analyze()` forwarding branch — bypassing the limiter and allowing unlimited forwarding to the hosted service. Rate limiting has been moved up to the request handler so both paths are protected, and this is locked in by `test_rate_limit_applies_to_proxy_path` in `tests/test_serve.py`.
 
-### GitHub Pages（纯静态）
+### GitHub Pages (purely static)
 
-`pages.yml` 只发布静态资源本身（7 个根目录静态文件 + `data/recommend.json` + `assets/*.png` 图片，不含 `tests/`、`scripts/`、`serve.py`、两个 README）。纯静态环境没有后端，个人分析走 `api-config.js` 里的在线服务（跨域 + sharecode）。
+`pages.yml` publishes only the static assets themselves (7 root static files + `data/recommend.json` + `assets/*.png` images; excluding `tests/`, `scripts/`, `serve.py` and the READMEs). With no backend, personal analysis calls the hosted service configured in `api-config.js` (cross-origin + sharecode).
 
-## 数据生成
+## Dataset generation
 
-`scripts/build_dataset.py` 只使用 osu! API v2 的 **client credentials（公开端点）** 与 Python 标准库，不接触个人 OAuth 凭据或成绩库：
+`scripts/build_dataset.py` uses only osu! API v2 **client credentials (public endpoints)** and the Python standard library; it never touches personal OAuth credentials or score databases:
 
 ```bash
 export OSU_CLIENT_ID=...
 export OSU_CLIENT_SECRET=...
-python scripts/build_dataset.py --limit 200   # 约 30 分钟；当前 data/recommend.json 即 200 张谱面 × 8 组合 = 1,600 条
+python scripts/build_dataset.py --limit 200   # ~30 min; current data/recommend.json is 200 maps × 8 combos = 1,600 items
 ```
 
-- `--limit` 是谱面数（每张产出 8 种 Mod 组合：NM/HD/HR/DT/HD+HR/HD+DT/HR+DT/HD+HR+DT）；`--limit 50` 约 7 分钟、`--limit 500` 约 80 分钟
-- 凭据也可用 `--client-id` / `--client-secret` 传入；根目录 `config.example.json` 只是字段模板，脚本不会自动读取它
-- 当前 `data/recommend.json`（2026-12-29 生成）：200 张 ranked taiko 谱面 × 8 Mod 组合 = 1,600 条，社区整体通过率 23.5%
+- `--limit` is the number of beatmaps (each produces 8 Mod combinations: NM/HD/HR/DT/HD+HR/HD+DT/HR+DT/HD+HR+DT); `--limit 50` takes ~7 min, `--limit 500` ~80 min.
+- Credentials can also be passed via `--client-id` / `--client-secret`; `config.example.json` in the repo root is only a field template and is never read automatically.
+- Current `data/recommend.json` (generated 2026-12-29): 200 ranked taiko beatmaps × 8 Mod combos = 1,600 items, overall community pass rate 23.5%.
 
-### 数据集自动重建（GitHub Actions）
+### Automated dataset rebuild (GitHub Actions)
 
-`.github/workflows/rebuild-dataset.yml` 负责定期重建候选池：
+`.github/workflows/rebuild-dataset.yml` keeps the pool fresh:
 
-- **触发**：每月 1 日 03:00 UTC 定时运行，也可在 GitHub Actions 页面手动 `Run workflow`（可填 `limit`，默认 `200`）
-- **流程**：`scripts/build_dataset.py --limit 200` → `scripts/validate_dataset.py` → `python -m unittest discover -s tests` → 若 `data/recommend.json` 有变化则由 `github-actions[bot]` 提交并推送，并显式调用 `gh workflow run pages.yml` 触发 Pages 部署（用 `GITHUB_TOKEN` 推送不会自动触发 `on: push` 工作流；无变化不提交）
-- **所需 Secrets**：在仓库 **Settings → Secrets and variables → Actions** 添加 `OSU_CLIENT_ID` 与 `OSU_CLIENT_SECRET`（只调用 osu! 公开 client-credentials 端点，不接触用户成绩或个人 OAuth）；未配置时工作流会给出明确报错并退出
-- 本地手动重建仍可按上文命令执行，生成的 `data/recommend.json` 通过校验后直接提交即可
-- **客户端同步**：`serve.py` 会在启动和运行期间自动拉取最新快照，所以 Pages 更新后，v0.4.0+ 便携版和重新部署过的在线服务无需再手动换数据；更新 `serve.py` 代码本身仍需重新发布便携版/重新部署在线服务
+- **Triggers**: monthly on the 1st at 03:00 UTC, or manual `Run workflow` (optional `limit`, default `200`).
+- **Flow**: `scripts/build_dataset.py --limit 200` → `scripts/validate_dataset.py` → `python -m unittest discover -s tests` → if `data/recommend.json` changed, `github-actions[bot]` commits and pushes, then explicitly dispatches Pages via `gh workflow run pages.yml` (pushes made with `GITHUB_TOKEN` do not trigger `on: push` workflows); unchanged runs commit nothing.
+- **Required secrets**: add `OSU_CLIENT_ID` and `OSU_CLIENT_SECRET` in **Settings → Secrets and variables → Actions** (used only for public client-credentials endpoints; no user scores or personal OAuth). The workflow fails with a clear message when they are missing.
+- Local rebuilds still work with the command above; commit the validated `data/recommend.json`.
+- **Client sync**: `serve.py` fetches the latest snapshot on startup and periodically, so after Pages updates, v0.4.0+ portable builds and a redeployed hosted service pick up new data without manual copying; shipping new `serve.py` code itself still requires a new portable release / hosted redeploy.
 
-### 公开统计口径
+### Public methodology
 
-- **谱面池**：`/beatmapsets/search` 中的 ranked osu!taiko 谱面，按 `--sort`（默认 `plays_desc`，保证社区样本量）分页获取。
-- **Modded 星数**：对每张谱面的 8 个 Mod 组合（NM、HD、HR、DT、HD+HR、HD+DT、HR+DT、HD+HR+DT，API `mods` 传 acronym 数组如 `["HD","HR"]`）分别调用 `POST /beatmaps/{id}/attributes`，使用真实的 `star_rating`、`max_combo` 与 `mono_stamina_factor`。
-- **存活率 `passRate`**：来自谱面公开统计 `passcount / playcount` 的社区聚合通过率，按全池通过率做小样本平滑（`--prior-plays` 默认 50）。公开 API 不提供分 Mod 通过次数，因此这是全 Mod 综合值；`--min-plays`（默认 50）以下的谱面不纳入。
-- **预计 PP `netPP`**：移植 osu!lazer 开源的 `TaikoPerformanceCalculator`（难度版本 20260706）公式，按「全连 + 基准准确率（`--reference-accuracy`，默认 0.97）」与公开 Modded 属性估算单次游玩 PP。公开 attributes 接口返回 `mono_stamina_factor`（已采用），但不返回 `rhythm_difficulty` / `consistency_factor`，因此不做节奏惩罚、`consistency_factor` 取 1.0，结果是**可解释的公开口径估算**，不等于任何玩家的实际得分。
-- **PP/h `ppPerHour`**：`netPP ÷ 预计游玩时长（小时）`，DT 按 1.5 倍速缩短时长。
-- 接口限速约 60 次/分钟，脚本默认每次请求间隔 1.05 秒（`--pace` 可调）；`--limit 200` 约需 15 分钟（每张谱面 4 次 attributes 请求）。
+- **Beatmap pool**: ranked osu!taiko beatmaps from `/beatmapsets/search`, paginated by `--sort` (default `plays_desc` to ensure community sample size).
+- **Modded star rating**: for each beatmap's 8 Mod combinations (NM, HD, HR, DT, HD+HR, HD+DT, HR+DT, HD+HR+DT; API `mods` takes an acronym array such as `["HD","HR"]`), call `POST /beatmaps/{id}/attributes` and use the real `star_rating`, `max_combo` and `mono_stamina_factor`.
+- **Survival rate `passRate`**: community aggregate pass rate `passcount / playcount` from public beatmap stats, smoothed toward the pool-wide pass rate for small samples (`--prior-plays` defaults to 50). The public API does not expose per-Mod pass counts, so this is an all-Mod aggregate; beatmaps below `--min-plays` (default 50) are excluded.
+- **Estimated PP `netPP`**: ports the open-source osu!lazer `TaikoPerformanceCalculator` (difficulty version 20260706), estimating a single play under "full combo + reference accuracy (`--reference-accuracy`, default 0.97)" with real public Modded attributes. The public attributes endpoint returns `mono_stamina_factor` (used), but not `rhythm_difficulty` / `consistency_factor`, so no rhythm penalty is applied and `consistency_factor` is set to 1.0 — an explainable public-data estimate, not any player's actual score.
+- **PP/h `ppPerHour`**: `netPP ÷ estimated duration (hours)`, with DT shortening duration by 1.5×.
+- API rate limit is ~60 requests/min; the script spaces requests by 1.05s by default (`--pace` tunable); `--limit 200` takes ~15 min (4 attribute requests per beatmap).
 
-输出字段：`generatedAt`、`notice`、`items[]`（`id/title/star/mods/lengthSec/gameMode/passRate/netPP/ppPerHour/note/url/od/totalHits/monoStamina`），其中 `netPP` 表示「预计单次 PP」（为兼容前端保留字段名）；`od / totalHits / monoStamina` 是 `taiko_pp` 的输入，保留下来供本地个人分析按玩家准确率重算 PP。任何个人 OAuth 凭据或成绩数据库都**不得**进入本公开仓库。
+Output fields: `generatedAt`, `notice`, `items[]` (`id/title/star/mods/lengthSec/gameMode/passRate/netPP/ppPerHour/note/url/od/totalHits/monoStamina`), where `netPP` means "estimated single-play PP" (field name kept for frontend compatibility); `od / totalHits / monoStamina` are inputs to `taiko_pp`, retained so local personal analysis can recompute PP at the player's accuracy. **No personal OAuth credentials or score databases may ever enter this public repository.**
 
-## 测试与校验
+## Tests & validation
 
 ```bash
-python -m unittest discover -s tests -v   # 72 项标准库单测
-python scripts/validate_dataset.py         # 单独校验 data/recommend.json
+python -m unittest discover -s tests -v   # 72 standard-library unit tests
+python scripts/validate_dataset.py         # standalone validation of data/recommend.json
 ```
 
-- `tests/test_build_dataset.py`（18 项）不依赖第三方库：覆盖 `taiko_pp`（单调性、HD 加成、无效输入）、`smoothed_pass_rate`（平滑与边界）、`beatmap_title`、`estimate` 字段与 `ppPerHour` 派生公式、`search_ranked_taiko` / `fetch_beatmaps` / `fetch_attributes`（mock HTTP 分页与参数）、数据校验器对坏数据的检测、页面只引用本地静态资产、公开池首页双语字典与切换钩子
-- `tests/test_personal_analysis.py`（25 项）覆盖个人分析：准确率拟合/门控、`gain_for_break` / `break_probability` 公式、`currentPP` 与未游玩图口径、数据缺 `od/totalHits` 时拒绝计算、localStorage 凭据读取助手、PP/h 排序与列、高段位使用提醒
-- `tests/test_serve.py`（18 项）覆盖服务端：静态白名单拒绝 `config.json` / 源码 / 点文件 / 路径穿越（`%2e%2e`）、`/api/health` 与 `/api/analyze` 路由、公开模式限流与并发上限，以及数据集自动同步（写入缓存、相同快照跳过、非法/旧快照拒绝、多源回退、超时预算、断网回退、损坏缓存忽略）
-- `tests/test_packaging.py`（11 项）覆盖打包与发布：spec 必须包含全部静态文件且不含凭据、Pages 只发布 `_site` 暂存目录、`serve.py` / `tests/` / `scripts/` 不会被公开、`assets/` 只允许 PNG 图片、页面引用的本地资源都在暂存清单内、数据集自动重建 workflow 只走 Secrets 无硬编码凭据
-- `scripts/validate_dataset.py` 校验 `data/recommend.json`：必填字段、取值范围、`ppPerHour` 与 `netPP`/时长自洽、URL 格式、重复 `(id, mods)`；可直接用于本地或 CI
-- `.github/workflows/pages.yml` 在部署前执行这组测试与校验，坏数据不会上线
+- `tests/test_build_dataset.py` (18 tests), no third-party dependencies: `taiko_pp` (monotonicity, HD bonus, invalid input), `smoothed_pass_rate` (smoothing & bounds), `beatmap_title`, `estimate` fields and `ppPerHour` derivation, `search_ranked_taiko` / `fetch_beatmaps` / `fetch_attributes` (mocked HTTP pagination and params), dataset validator bad-data detection, local-only asset references in pages, and public-pool bilingual hooks.
+- `tests/test_personal_analysis.py` (25 tests): accuracy fit / gate, `gain_for_break` / `break_probability` formulas, `currentPP` and unplayed-map rules, refusing to compute when `od/totalHits` are missing, localStorage credential helper, PP/hour sort & column, and the high-skill scope notice.
+- `tests/test_serve.py` (18 tests): static allowlist blocking `config.json` / source / dotfiles / path traversal (`%2e%2e`), `/api/health` and `/api/analyze` routes, public-mode rate limiting and concurrency cap, plus dataset auto-sync (cache writes, identical-snapshot skip, invalid/stale snapshot rejection, multi-source fallback, timeout budget, offline fallback, corrupt cache handling).
+- `tests/test_packaging.py` (11 tests): spec must include all static files without credentials, Pages publishes only `_site`, `serve.py` / `tests/` / `scripts/` stay private, `assets/` allows PNG images only, all local assets referenced by pages are staged, and the dataset-rebuild workflow only uses Secrets without hardcoded credentials.
+- `scripts/validate_dataset.py` validates `data/recommend.json`: required fields, value ranges, `ppPerHour` consistency with `netPP`/length, URL format, duplicate `(id, mods)`; usable locally or in CI.
+- `.github/workflows/pages.yml` runs these tests and validation before deploying, so bad data never goes live.
 
-## 隐私与许可
+## Privacy & license
 
-- 本站不收集访客数据，不请求任何 osu! 用户授权
-- 本项目代码采用 MIT 许可；与 AlphaOSU 上游仓库无代码复用关系
+- This site collects no visitor data and requests no osu! user authorization.
+- Code is licensed under MIT; there is no code reuse from the upstream AlphaOSU repository.

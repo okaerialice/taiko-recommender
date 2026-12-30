@@ -8,4 +8,4 @@ contact_links:
     about: 自托管、迁移平台、环境变量与访问控制说明。
   - name: 使用说明 / Usage
     url: https://github.com/okaerialice/taiko-recommender/blob/main/README.md
-    about: 先看 README（含 English 版）里的口径与限制说明。
+    about: 先看 README（默认英文，另有中文版 README.zh.md）里的口径与限制说明。
