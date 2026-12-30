@@ -1,5 +1,7 @@
 # Contributing
 
+[中文](CONTRIBUTING.zh.md)
+
 Thanks for wanting to improve this project. It is a small, personally maintained open-source project with a deliberately narrow scope — please read the notes below before submitting.
 
 ## What is welcome

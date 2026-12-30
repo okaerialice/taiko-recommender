@@ -1,5 +1,7 @@
 # Code of Conduct
 
+[中文](CODE_OF_CONDUCT.zh.md)
+
 This project adopts the core rules of the [Contributor Covenant 2.1](https://www.contributor-covenant.org/version/2/1/code_of_conduct/). They apply to the repository, issues, pull requests, discussions, and any situation where someone represents the project.
 
 ## Expected behavior

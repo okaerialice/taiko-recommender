@@ -1,5 +1,7 @@
 # Security Policy
 
+[中文](SECURITY.zh.md)
+
 ## Supported versions
 
 | Version | Security fixes |

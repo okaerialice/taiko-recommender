@@ -39,6 +39,12 @@ NEVER_PUBLISH = [
     "README.zh.md",
     "DEPLOY.md",
     "DEPLOY.zh.md",
+    "CODE_OF_CONDUCT.md",
+    "CODE_OF_CONDUCT.zh.md",
+    "CONTRIBUTING.md",
+    "CONTRIBUTING.zh.md",
+    "SECURITY.md",
+    "SECURITY.zh.md",
 ]
 
 
