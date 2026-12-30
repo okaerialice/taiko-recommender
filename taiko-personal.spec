@@ -37,7 +37,7 @@ datas = [(path, os.path.dirname(path) or ".") for path in STATIC_FILES]
 
 # personal_analysis.py is imported by serve.py at runtime; make sure the
 # module is importable from the bundle.
-hiddenimports = ["personal_analysis"]
+hiddenimports = ["personal_analysis", "validate_dataset"]
 
 a = Analysis(
     ["serve.py"],

@@ -58,6 +58,7 @@ Windows users who do not want to install Python can download the portable zip fr
 - **Zero-config lookup**: by default it reads public osu! data through the hosted analysis service (no `config.json` needed) and can look up any player's ID.
 - **Optional fully local mode**: advanced users who want to bypass the hosted service can copy `config.example.json` to `config.json` next to the exe and fill in their own `clientId` / `clientSecret`; the distribution never bundles real secrets.
 - Running from source also picks up a `config.json` next to `serve.py` (priority: `--secret` > environment variables > same-directory `config.json`).
+- **Automatic dataset sync**: on startup (and every 6 hours while running) it fetches the latest `data/recommend.json` from GitHub Pages / raw GitHub into a per-user cache (`%LOCALAPPDATA%\taiko-personal\` on Windows) and picks the newest snapshot by `generatedAt` among the external file, the synced cache and the bundled copy; downloads are validated with the same validator CI uses, and any failure/offline state falls back silently (`TAIKO_DATA_SYNC=0` disables it).
 
 ### Building the portable exe yourself
 
@@ -135,6 +136,10 @@ Dark editorial canvas + oversized headline + Bento overview, using system fonts 
 | `TAIKO_MAX_CONCURRENCY` | `4` | Max concurrent osu! API queries | Too high may trigger osu! API rate limits |
 | `TAIKO_CACHE_TTL` | `600` | In-memory result cache TTL (seconds) | Cache hits **do not consume rate-limit quota** (nor hit osu! API); lowering it increases upstream load |
 | `TAIKO_LANDING` | `index` | Landing page (`index` public pool / `personal` personal analysis) | Portable exe defaults to `personal` |
+| `TAIKO_DATA_SYNC` | `1` | Fetch the latest dataset snapshot on startup / periodically (`0` disables) | Off: only manual/bundled data is used |
+| `TAIKO_DATA_SYNC_URLS` | Pages + raw GitHub URLs | Comma-separated sync sources tried in order | Custom mirrors / testing |
+| `TAIKO_DATA_SYNC_TIMEOUT` / `TAIKO_DATA_SYNC_INTERVAL` | `4` s / `21600` s | Total sync timeout / background refresh interval (0 = no periodic refresh) | Portable startup waits at most ~4 s |
+| `TAIKO_DATA_CACHE_DIR` | `%LOCALAPPDATA%\taiko-personal` (`~/.cache/taiko-personal` on Linux) | Cache directory for the synced dataset | Falls back to the system temp directory if unwritable |
 | `OSU_CLIENT_ID` / `OSU_CLIENT_SECRET` | none | osu! OAuth client credentials | When unset, requests are forwarded to the hosted service in `api-config.js` |
 | `TAIKO_PUBLIC_API` / `TAIKO_PUBLIC_SHARECODE` | read from `api-config.js` | Hosted analysis service URL and sharecode | Without them, local pages cannot query with zero setup |
 
@@ -215,6 +220,7 @@ python scripts/build_dataset.py --limit 200   # ~30 min; current data/recommend.
 - **Flow**: `scripts/build_dataset.py --limit 200` → `scripts/validate_dataset.py` → `python -m unittest discover -s tests` → if `data/recommend.json` changed, `github-actions[bot]` commits and pushes, then explicitly dispatches Pages via `gh workflow run pages.yml` (pushes made with `GITHUB_TOKEN` do not trigger `on: push` workflows); unchanged runs commit nothing.
 - **Required secrets**: add `OSU_CLIENT_ID` and `OSU_CLIENT_SECRET` in **Settings → Secrets and variables → Actions** (used only for public client-credentials endpoints; no user scores or personal OAuth). The workflow fails with a clear message when they are missing.
 - Local rebuilds still work with the command above; commit the validated `data/recommend.json`.
+- **Client sync**: `serve.py` fetches the latest snapshot on startup and periodically, so after Pages updates, v0.4.0+ portable builds and a redeployed hosted service pick up new data without manual copying; shipping new `serve.py` code itself still requires a new portable release / hosted redeploy.
 
 ### Public methodology
 
@@ -230,13 +236,13 @@ Output fields: `generatedAt`, `notice`, `items[]` (`id/title/star/mods/lengthSec
 ## Tests & validation
 
 ```bash
-python -m unittest discover -s tests -v   # 65 standard-library unit tests
+python -m unittest discover -s tests -v   # 72 standard-library unit tests
 python scripts/validate_dataset.py         # standalone validation of data/recommend.json
 ```
 
 - `tests/test_build_dataset.py` (18 tests), no third-party dependencies: `taiko_pp` (monotonicity, HD bonus, invalid input), `smoothed_pass_rate` (smoothing & bounds), `beatmap_title`, `estimate` fields and `ppPerHour` derivation, `search_ranked_taiko` / `fetch_beatmaps` / `fetch_attributes` (mocked HTTP pagination and params), dataset validator bad-data detection, local-only asset references in pages, and public-pool bilingual hooks.
 - `tests/test_personal_analysis.py` (25 tests): accuracy fit / gate, `gain_for_break` / `break_probability` formulas, `currentPP` and unplayed-map rules, refusing to compute when `od/totalHits` are missing, localStorage credential helper, PP/hour sort & column, and the high-skill scope notice.
-- `tests/test_serve.py` (11 tests): static allowlist blocking `config.json` / source / dotfiles / path traversal (`%2e%2e`), `/api/health` and `/api/analyze` routes, public-mode rate limiting and concurrency cap.
+- `tests/test_serve.py` (18 tests): static allowlist blocking `config.json` / source / dotfiles / path traversal (`%2e%2e`), `/api/health` and `/api/analyze` routes, public-mode rate limiting and concurrency cap, plus dataset auto-sync (cache writes, identical-snapshot skip, invalid/stale snapshot rejection, multi-source fallback, timeout budget, offline fallback, corrupt cache handling).
 - `tests/test_packaging.py` (11 tests): spec must include all static files without credentials, Pages publishes only `_site`, `serve.py` / `tests/` / `scripts/` stay private, `assets/` allows PNG images only, all local assets referenced by pages are staged, and the dataset-rebuild workflow only uses Secrets without hardcoded credentials.
 - `scripts/validate_dataset.py` validates `data/recommend.json`: required fields, value ranges, `ppPerHour` consistency with `netPP`/length, URL format, duplicate `(id, mods)`; usable locally or in CI.
 - `.github/workflows/pages.yml` runs these tests and validation before deploying, so bad data never goes live.

@@ -4,6 +4,7 @@ import http.client
 import json
 import os
 import sys
+import tempfile
 import threading
 import unittest
 
@@ -104,6 +105,9 @@ class ServeHttpTests(unittest.TestCase):
         self.assertTrue(data["ok"])
         self.assertTrue(data["personal"])
         self.assertIn("credentials", data)
+        self.assertIn("dataset", data)
+        self.assertGreater(data["dataset"].get("items", 0), 0)
+        self.assertIn("dataSync", data)
         self.assertEqual(headers.get("access-control-allow-origin"), "*")
 
         status, headers, _ = self.request("OPTIONS", "/api/analyze")
@@ -275,6 +279,180 @@ class AnalyzeCacheAndRateLimitTests(unittest.TestCase):
         finally:
             serve.RATE_LIMIT = limit
             serve._state["rate_hits"].clear()
+
+
+class DatasetSyncTests(unittest.TestCase):
+    """Auto-sync of data/recommend.json from GitHub Pages / raw GitHub."""
+
+    URL_A = "https://example.invalid/first/recommend.json"
+    URL_B = "https://example.invalid/second/recommend.json"
+
+    def setUp(self):
+        self._saved = dict(serve._state)
+        serve._state["dataset_meta"] = {}
+        serve._state["dataset"] = None
+        serve._state["dataset_sig"] = None
+        serve._state["data_sync"] = {
+            "lastResult": "never", "lastError": None, "lastAttempt": None,
+            "lastSuccess": None, "sourceUrl": None,
+        }
+        self._tmp = tempfile.TemporaryDirectory()
+        self._env_saved = {k: os.environ.get(k) for k in (
+            "TAIKO_DATA_CACHE_DIR", "TAIKO_DATA_SYNC", "TAIKO_DATA_SYNC_URLS")}
+        os.environ["TAIKO_DATA_CACHE_DIR"] = os.path.join(self._tmp.name, "cache")
+        os.environ.pop("TAIKO_DATA_SYNC", None)
+        os.environ.pop("TAIKO_DATA_SYNC_URLS", None)
+        self._orig_fetch = serve._fetch_dataset_bytes
+        self.fetch_calls = []
+
+    def tearDown(self):
+        serve._fetch_dataset_bytes = self._orig_fetch
+        for key, value in self._env_saved.items():
+            if value is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = value
+        self._tmp.cleanup()
+        serve._state.clear()
+        serve._state.update(self._saved)
+
+    @staticmethod
+    def make_dataset(generated_at):
+        mods_list = [["NM"], ["HD"], ["HR"], ["DT"],
+                     ["HD", "HR"], ["HD", "DT"], ["HR", "DT"], ["HD", "HR", "DT"]]
+        items = []
+        for mods in mods_list:
+            length = 120
+            net_pp = 100.0
+            play_sec = max(60.0, length / (1.5 if "DT" in mods else 1.0))
+            items.append({
+                "id": 12345, "title": "Test Song", "star": 3.5, "mods": mods,
+                "lengthSec": length, "gameMode": 1, "passRate": 0.5,
+                "netPP": net_pp, "ppPerHour": round(net_pp * 3600.0 / play_sec, 1),
+                "note": "public", "url": "https://osu.ppy.sh/beatmaps/12345",
+                "od": 5.0, "totalHits": 300, "monoStamina": 0.5,
+            })
+        return {"generatedAt": generated_at, "notice": "test snapshot", "items": items}
+
+    def cache_path(self):
+        return os.path.join(os.environ["TAIKO_DATA_CACHE_DIR"], "recommend.json")
+
+    def install_fetch(self, responses):
+        def fake_fetch(url, timeout):
+            self.fetch_calls.append((url, timeout))
+            value = responses[url]
+            if isinstance(value, Exception):
+                raise value
+            return value
+        serve._fetch_dataset_bytes = fake_fetch
+
+    def test_sync_updates_cache_and_dataset_path_prefers_newer_snapshot(self):
+        payload = self.make_dataset("2099-01-01")
+        raw = json.dumps(payload).encode("utf-8")
+        self.install_fetch({self.URL_A: raw})
+
+        result = serve.sync_dataset(timeout=2, urls=[self.URL_A])
+        self.assertEqual(result["result"], "updated")
+        self.assertEqual(result["generatedAt"], "2099-01-01")
+        self.assertEqual(result["items"], 8)
+        with open(self.cache_path(), "rb") as fd:
+            self.assertEqual(fd.read(), raw)
+
+        self.assertEqual(os.path.abspath(serve.dataset_path()), os.path.abspath(self.cache_path()))
+        self.assertEqual(serve.dataset_source(), "cache")
+        self.assertEqual(serve.load_dataset()["generatedAt"], "2099-01-01")
+        self.assertEqual(serve._state["data_sync"]["lastResult"], "updated")
+        self.assertEqual(serve._state["data_sync"]["sourceUrl"], self.URL_A)
+
+    def test_second_sync_is_unchanged_and_identical_bundled_data_is_not_rewritten(self):
+        raw = json.dumps(self.make_dataset("2099-02-02")).encode("utf-8")
+        self.install_fetch({self.URL_A: raw})
+        self.assertEqual(serve.sync_dataset(timeout=2, urls=[self.URL_A])["result"], "updated")
+        again = serve.sync_dataset(timeout=2, urls=[self.URL_A])
+        self.assertEqual(again["result"], "unchanged")
+
+        # Remote bytes identical to the already-bundled snapshot -> no cache write.
+        os.remove(self.cache_path())
+        serve._state["dataset_meta"] = {}
+        bundle_path = os.path.join(serve.BUNDLE_DIR, "data", "recommend.json")
+        with open(bundle_path, "rb") as fd:
+            bundle_raw = fd.read()
+        self.install_fetch({self.URL_B: bundle_raw})
+        result = serve.sync_dataset(timeout=2, urls=[self.URL_B])
+        self.assertEqual(result["result"], "unchanged")
+        self.assertFalse(os.path.exists(self.cache_path()))
+
+    def test_invalid_or_older_snapshot_is_rejected(self):
+        good = self.make_dataset("2099-03-03")
+        invalid_json = b"{not json"
+        missing_field = json.loads(json.dumps(good))
+        del missing_field["items"][0]["od"]
+        invalid_schema = json.dumps(missing_field).encode("utf-8")
+        older = json.dumps(self.make_dataset("2020-01-01")).encode("utf-8")
+
+        for name, raw, needle in (
+            ("invalid_json", invalid_json, "invalid JSON"),
+            ("invalid_schema", invalid_schema, "invalid dataset"),
+            ("older", older, "older than"),
+        ):
+            self.install_fetch({self.URL_A: raw})
+            result = serve.sync_dataset(timeout=1, urls=[self.URL_A])
+            self.assertEqual(result["result"], "failed", name)
+            self.assertIn(needle, result["error"], name)
+            self.assertFalse(os.path.exists(self.cache_path()), name)
+            # Existing bundled dataset still loads normally.
+            self.assertNotEqual(serve.load_dataset()["generatedAt"], "2020-01-01", name)
+
+    def test_falls_back_to_second_url_when_first_fails(self):
+        raw = json.dumps(self.make_dataset("2099-04-04")).encode("utf-8")
+        self.install_fetch({self.URL_A: OSError("boom"), self.URL_B: raw})
+        result = serve.sync_dataset(timeout=2, urls=[self.URL_A, self.URL_B])
+        self.assertEqual(result["result"], "updated")
+        self.assertEqual(result["url"], self.URL_B)
+        self.assertEqual([call[0] for call in self.fetch_calls], [self.URL_A, self.URL_B])
+        self.assertTrue(os.path.isfile(self.cache_path()))
+
+    def test_total_timeout_budget_is_respected(self):
+        import time as _time
+        called = []
+
+        def slow_fetch(url, timeout):
+            called.append((url, timeout))
+            _time.sleep(0.55)
+            raise OSError("connection refused")
+
+        serve._fetch_dataset_bytes = slow_fetch
+        started = _time.monotonic()
+        result = serve.sync_dataset(timeout=0.7, urls=[self.URL_A, self.URL_B, "https://x.invalid/3"])
+        elapsed = _time.monotonic() - started
+        self.assertEqual(result["result"], "failed")
+        self.assertEqual(len(called), 1, "剩余预算不足 0.2s 时不应继续尝试后续源")
+        self.assertLess(elapsed, 1.2)
+
+    def test_sync_can_be_disabled_and_failure_keeps_offline_snapshot(self):
+        os.environ["TAIKO_DATA_SYNC"] = "0"
+        self.install_fetch({self.URL_A: json.dumps(self.make_dataset("2099-05-05")).encode("utf-8")})
+        disabled = serve.sync_dataset(timeout=1, urls=[self.URL_A])
+        self.assertEqual(disabled["result"], "disabled")
+        self.assertEqual(self.fetch_calls, [])
+
+        os.environ.pop("TAIKO_DATA_SYNC", None)
+        self.install_fetch({self.URL_A: ConnectionRefusedError("offline")})
+        failed = serve.sync_dataset(timeout=1, urls=[self.URL_A])
+        self.assertEqual(failed["result"], "failed")
+        self.assertFalse(os.path.exists(self.cache_path()))
+        # Offline fallback: the bundled dataset is still served.
+        self.assertIn("items", serve.load_dataset())
+        self.assertIn(serve.dataset_source(), ("external", "bundled"))
+
+    def test_corrupt_cache_is_ignored(self):
+        os.makedirs(os.path.dirname(self.cache_path()), exist_ok=True)
+        with open(self.cache_path(), "wb") as fd:
+            fd.write(b'{"generatedAt": "2099-01-01", "items": ')
+        self.install_fetch({self.URL_A: OSError("offline")})
+        self.assertEqual(serve.sync_dataset(timeout=1, urls=[self.URL_A])["result"], "failed")
+        self.assertNotEqual(os.path.abspath(serve.dataset_path()), os.path.abspath(self.cache_path()))
+        self.assertIn("items", serve.load_dataset())
 
 
 if __name__ == "__main__":

@@ -19,6 +19,15 @@ are never served over HTTP or returned by the API. When a visitor opens the page
 without local credentials, personal.js falls back to the hosted public API
 configured in api-config.js.
 
+Dataset sync: on startup (and periodically while running) the newest
+``data/recommend.json`` snapshot is fetched from GitHub Pages / raw GitHub and
+cached per user, so portable builds and the hosted service pick up monthly
+auto-rebuilds without shipping a new exe. An external ``data/recommend.json``
+next to the program, the synced cache and the bundled snapshot are compared by
+``generatedAt``; the newest valid one wins, and any failure keeps the old data
+(fully usable offline). Set TAIKO_DATA_SYNC=0 to disable, or override the
+source list with TAIKO_DATA_SYNC_URLS (comma separated).
+
 Usage:
     python serve.py                               # static (+ API if env vars set)
     python serve.py --secret D:/path/config.json  # read credentials from file
@@ -33,6 +42,7 @@ import json
 import os
 import re
 import sys
+import tempfile
 import threading
 import time
 import urllib.error
@@ -51,6 +61,7 @@ if SCRIPTS not in sys.path and not IS_FROZEN:
     sys.path.insert(0, SCRIPTS)
 
 import personal_analysis  # noqa: E402
+import validate_dataset  # noqa: E402
 
 API = "https://osu.ppy.sh/api/v2"
 TOKEN_URL = "https://osu.ppy.sh/oauth/token"
@@ -80,12 +91,28 @@ CACHE_TTL = int(os.environ.get("TAIKO_CACHE_TTL", "600"))
 RATE_WINDOW = 60
 RATE_LIMIT = int(os.environ.get("TAIKO_RATE_LIMIT", "30"))
 
+DEFAULT_DATA_SYNC_URLS = (
+    "https://okaerialice.github.io/taiko-recommender/data/recommend.json,"
+    "https://raw.githubusercontent.com/okaerialice/taiko-recommender/main/data/recommend.json"
+)
+DATA_SYNC_MAX_BYTES = 16 * 1024 * 1024  # sanity cap for downloaded snapshots
+
 _state = {
     "credentials": None,
     "token": None,
     "token_expires": 0.0,
     "dataset_mtime": None,
+    "dataset_sig": None,
     "dataset": None,
+    "dataset_meta": {},
+    "dataset_source": None,
+    "data_sync": {
+        "lastResult": "never",
+        "lastError": None,
+        "lastAttempt": None,
+        "lastSuccess": None,
+        "sourceUrl": None,
+    },
     "landing": "personal" if IS_FROZEN else "index",
     "public": os.environ.get("TAIKO_PUBLIC") == "1",
     "cache": {},
@@ -108,12 +135,288 @@ def default_secret_file():
     return candidate if os.path.isfile(candidate) else None
 
 
+def data_sync_enabled():
+    return os.environ.get("TAIKO_DATA_SYNC", "1").strip().lower() not in ("0", "false", "no", "off")
+
+
+def data_sync_urls():
+    raw = os.environ.get("TAIKO_DATA_SYNC_URLS")
+    if raw is None:
+        raw = DEFAULT_DATA_SYNC_URLS
+    return [part.strip() for part in raw.split(",") if part.strip()]
+
+
+def data_sync_timeout():
+    try:
+        return max(0.5, float(os.environ.get("TAIKO_DATA_SYNC_TIMEOUT", "4")))
+    except ValueError:
+        return 4.0
+
+
+def data_sync_interval():
+    try:
+        return max(0.0, float(os.environ.get("TAIKO_DATA_SYNC_INTERVAL", "21600")))
+    except ValueError:
+        return 21600.0
+
+
+def data_cache_dir():
+    """Per-user directory for the auto-synced dataset snapshot."""
+    override = os.environ.get("TAIKO_DATA_CACHE_DIR", "").strip()
+    if override:
+        return override
+    if os.name == "nt":
+        base = os.environ.get("LOCALAPPDATA") or os.environ.get("APPDATA") or os.path.expanduser("~")
+        return os.path.join(base, "taiko-personal")
+    base = os.environ.get("XDG_CACHE_HOME") or os.path.join(os.path.expanduser("~"), ".cache")
+    return os.path.join(base, "taiko-personal")
+
+
+def data_cache_candidates():
+    primary = os.path.join(data_cache_dir(), "recommend.json")
+    fallback = os.path.join(tempfile.gettempdir(), "taiko-personal", "recommend.json")
+    candidates = [primary]
+    if os.path.abspath(fallback) != os.path.abspath(primary):
+        candidates.append(fallback)
+    return candidates
+
+
+def _dataset_candidates():
+    """Existing dataset files as (source label, path), highest priority first."""
+    entries = [("external", os.path.join(APP_DIR, "data", "recommend.json"))]
+    for index, path in enumerate(data_cache_candidates()):
+        entries.append(("cache" if index == 0 else "cache-tmp", path))
+    entries.append(("bundled", os.path.join(BUNDLE_DIR, "data", "recommend.json")))
+    seen = set()
+    result = []
+    for label, path in entries:
+        key = os.path.normcase(os.path.abspath(path))
+        if key in seen:
+            continue
+        seen.add(key)
+        if os.path.isfile(path):
+            result.append((label, path))
+    return result
+
+
+def _dataset_file_meta(path):
+    """generatedAt / item count for a dataset file, cached by (path, mtime, size)."""
+    try:
+        stat = os.stat(path)
+    except OSError:
+        return {"generatedAt": "", "items": 0, "signature": None}
+    signature = (path, stat.st_mtime_ns, stat.st_size)
+    meta_cache = _state.setdefault("dataset_meta", {})
+    cached = meta_cache.get(path)
+    if cached is not None and cached[0] == signature:
+        return cached[1]
+    meta = {"generatedAt": "", "items": 0, "signature": signature}
+    try:
+        with open(path, encoding="utf-8") as fd:
+            payload = json.load(fd)
+        if isinstance(payload, dict):
+            generated = payload.get("generatedAt")
+            items = payload.get("items")
+            if isinstance(generated, str) and isinstance(items, list):
+                meta = {"generatedAt": generated, "items": len(items), "signature": signature}
+    except (OSError, ValueError):
+        pass
+    meta_cache[path] = (signature, meta)
+    return meta
+
+
+def _select_dataset():
+    """Pick the newest valid dataset among external, synced cache and bundled."""
+    best_label, best_path, best_gen = None, None, None
+    for label, path in _dataset_candidates():
+        meta = _dataset_file_meta(path)
+        if meta["items"] <= 0:
+            continue
+        generated = meta["generatedAt"]
+        if best_path is None or generated > best_gen:
+            best_label, best_path, best_gen = label, path, generated
+    if best_path is not None:
+        return best_label, best_path
+    candidates = _dataset_candidates()
+    if candidates:
+        return candidates[0]
+    return "bundled", os.path.join(BUNDLE_DIR, "data", "recommend.json")
+
+
 def dataset_path():
-    """Path to data/recommend.json; an external copy next to the program wins."""
-    external = os.path.join(APP_DIR, "data", "recommend.json")
-    if os.path.isfile(external):
-        return external
-    return os.path.join(BUNDLE_DIR, "data", "recommend.json")
+    """Path to the newest data/recommend.json (external > cache > bundled on ties)."""
+    return _select_dataset()[1]
+
+
+def dataset_source():
+    return _select_dataset()[0]
+
+
+def dataset_signature():
+    try:
+        path = dataset_path()
+        stat = os.stat(path)
+        return (path, stat.st_mtime_ns, stat.st_size)
+    except OSError:
+        return ("missing", 0, 0)
+
+
+def load_dataset():
+    """Load the newest dataset, re-reading when the selected file changes."""
+    _, path = _select_dataset()
+    stat = os.stat(path)
+    signature = (path, stat.st_mtime_ns, stat.st_size)
+    if _state["dataset"] is None or _state["dataset_sig"] != signature:
+        with open(path, encoding="utf-8") as fd:
+            _state["dataset"] = json.load(fd)
+        _state["dataset_sig"] = signature
+        _state["dataset_mtime"] = signature
+    return _state["dataset"]
+
+
+def dataset_summary():
+    try:
+        payload = load_dataset()
+    except (OSError, ValueError):
+        return {}
+    if not isinstance(payload, dict):
+        return {}
+    items = payload.get("items")
+    label, _ = _select_dataset()
+    return {
+        "generatedAt": payload.get("generatedAt"),
+        "items": len(items) if isinstance(items, list) else 0,
+        "source": label,
+    }
+
+
+def _fetch_dataset_bytes(url, timeout):
+    request = urllib.request.Request(
+        url,
+        headers={
+            "Accept": "application/json",
+            "User-Agent": "taiko-personal/0.4 (+https://github.com/okaerialice/taiko-recommender)",
+        },
+    )
+    with urllib.request.urlopen(request, timeout=timeout) as response:
+        raw = response.read(DATA_SYNC_MAX_BYTES + 1)
+    if len(raw) > DATA_SYNC_MAX_BYTES:
+        raise ValueError("dataset response is larger than 16 MiB")
+    return raw
+
+
+def _parse_synced_dataset(raw):
+    """Validate downloaded bytes with the same validator the CI workflow uses."""
+    if not raw:
+        raise ValueError("empty response")
+    try:
+        payload = json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError) as exc:
+        raise ValueError(f"invalid JSON: {exc}") from None
+    problems = validate_dataset.validate_dataset(payload)
+    if problems:
+        raise ValueError("invalid dataset: " + "; ".join(problems[:3]))
+    return payload
+
+
+def _write_dataset_cache(raw):
+    last_exc = None
+    for path in data_cache_candidates():
+        try:
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            tmp_path = f"{path}.{os.getpid()}.tmp"
+            with open(tmp_path, "wb") as fd:
+                fd.write(raw)
+                fd.flush()
+                os.fsync(fd.fileno())
+            os.replace(tmp_path, path)
+            return path
+        except OSError as exc:
+            last_exc = exc
+    raise last_exc if last_exc is not None else OSError("no writable cache directory")
+
+
+def _set_sync_result(result, error=None, url=None):
+    info = _state.setdefault("data_sync", {})
+    info["lastResult"] = result
+    info["lastError"] = error
+    info["lastAttempt"] = time.time()
+    if result in ("updated", "unchanged"):
+        info["lastSuccess"] = info["lastAttempt"]
+        if url:
+            info["sourceUrl"] = url
+
+
+def sync_dataset(timeout=None, urls=None):
+    """Fetch the latest dataset snapshot and cache it atomically.
+
+    Returns a small status dict and never raises: on network/validation errors
+    the previous local snapshots stay in use, so offline operation is intact.
+    """
+    if not data_sync_enabled():
+        _set_sync_result("disabled", "TAIKO_DATA_SYNC is off")
+        return {"result": "disabled", "error": "TAIKO_DATA_SYNC is off"}
+    target_urls = list(urls) if urls is not None else data_sync_urls()
+    if not target_urls:
+        _set_sync_result("disabled", "no sync URLs configured")
+        return {"result": "disabled", "error": "no sync URLs configured"}
+    budget = data_sync_timeout() if timeout is None else float(timeout)
+    deadline = time.monotonic() + budget
+    errors = []
+    for url in target_urls:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0.2:
+            errors.append("timeout")
+            break
+        try:
+            raw = _fetch_dataset_bytes(url, remaining)
+            payload = _parse_synced_dataset(raw)
+        except Exception as exc:  # noqa: BLE001 (network or validation error)
+            errors.append(f"{url}: {exc}")
+            continue
+        existing_generated = max(
+            (_dataset_file_meta(path)["generatedAt"] for _, path in _dataset_candidates()
+             if _dataset_file_meta(path)["items"] > 0),
+            default="",
+        )
+        remote_generated = str(payload.get("generatedAt") or "")
+        if existing_generated and remote_generated < existing_generated:
+            errors.append(f"{url}: remote dataset {remote_generated} is older than {existing_generated}")
+            continue
+        already_present = False
+        for _, path in _dataset_candidates():
+            try:
+                with open(path, "rb") as fd:
+                    if fd.read() == raw:
+                        already_present = True
+                        break
+            except OSError:
+                continue
+        if already_present:
+            _set_sync_result("unchanged", None, url)
+            return {"result": "unchanged", "url": url, "generatedAt": remote_generated,
+                    "items": len(payload.get("items") or [])}
+        try:
+            cached_path = _write_dataset_cache(raw)
+        except OSError as exc:
+            error = f"cannot write cache: {exc}"
+            _set_sync_result("failed", error, url)
+            return {"result": "failed", "error": error}
+        _set_sync_result("updated", None, url)
+        return {"result": "updated", "url": url, "cache": cached_path,
+                "generatedAt": remote_generated, "items": len(payload.get("items") or [])}
+    error = "; ".join(errors)[:300] if errors else "all sources failed"
+    _set_sync_result("failed", error)
+    return {"result": "failed", "error": error}
+
+
+def _sync_loop(interval):
+    while True:
+        time.sleep(interval)
+        try:
+            sync_dataset()
+        except Exception:  # noqa: BLE001
+            pass
 
 
 def load_credentials(secret_path=None):
@@ -182,17 +485,6 @@ def fetch_api(token, path):
     )
 
 
-def load_dataset():
-    """Load data/recommend.json, re-reading it when the file changes on disk."""
-    path = dataset_path()
-    mtime = os.path.getmtime(path)
-    if _state["dataset"] is None or _state["dataset_mtime"] != mtime:
-        with open(path, encoding="utf-8") as fd:
-            _state["dataset"] = json.load(fd)
-        _state["dataset_mtime"] = mtime
-    return _state["dataset"]
-
-
 def enforce_rate_limit(client_ip):
     """Apply the public-mode per-IP rate limit. Returns an acquired slot.
 
@@ -235,8 +527,7 @@ def analyze_user(term, refresh=False, client_ip=None):
             + ("" if _state["public"] else "（本地服务请用 --secret <config.json> 或设置 OSU_CLIENT_ID / OSU_CLIENT_SECRET）"),
         )
 
-    mtime = os.path.getmtime(dataset_path())
-    cache_key = (term.lower(), mtime)
+    cache_key = (term.lower(), dataset_signature())
     now = time.time()
     if not refresh:
         with _state["lock"]:
@@ -274,8 +565,7 @@ def _compute_personal_result(term, refresh=False):
     result = personal_analysis.analyze(user, scores, items, meta)
 
     if CACHE_TTL > 0:
-        mtime = os.path.getmtime(dataset_path())
-        cache_key = (term.lower(), mtime)
+        cache_key = (term.lower(), dataset_signature())
         with _state["lock"]:
             if len(_state["cache"]) > 512:
                 for k in [k for k, v in _state["cache"].items() if v[0] <= time.time()]:
@@ -407,13 +697,23 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):  # noqa: N802 (http.server API)
         parsed = urllib.parse.urlsplit(self.path)
         if parsed.path == "/api/health":
-            self._send_json(200, {
+            sync_info = _state.get("data_sync") or {}
+            payload = {
                 "ok": True,
                 "personal": True,
                 "service": "taiko-recommender-local",
                 "mode": "public" if _state["public"] else "local",
                 "credentials": bool(_state["credentials"]),
-            })
+                "dataset": dataset_summary(),
+                "dataSync": {
+                    "enabled": data_sync_enabled(),
+                    "lastResult": sync_info.get("lastResult", "never"),
+                    "lastAttempt": sync_info.get("lastAttempt"),
+                    "lastSuccess": sync_info.get("lastSuccess"),
+                    "lastError": sync_info.get("lastError"),
+                },
+            }
+            self._send_json(200, payload)
             return
         if parsed.path == "/api/analyze":
             query = urllib.parse.parse_qs(parsed.query)
@@ -505,6 +805,18 @@ def main() -> int:
         else:
             print("个人分析 API: 未配置凭据且未配置在线服务。", flush=True)
     _state["credentials"] = credentials
+
+    if data_sync_enabled():
+        sync_status = sync_dataset()
+        if sync_status.get("result") == "updated":
+            print(f"数据自动同步: 已更新到 {sync_status.get('generatedAt')}（{sync_status.get('items')} 条）", flush=True)
+        elif sync_status.get("result") == "unchanged":
+            print("数据自动同步: 当前已是最新快照", flush=True)
+        elif sync_status.get("result") == "failed":
+            print(f"数据自动同步失败，继续使用本地快照: {sync_status.get('error')}", flush=True)
+        interval = data_sync_interval()
+        if interval > 0:
+            threading.Thread(target=_sync_loop, args=(interval,), daemon=True).start()
 
     handler = functools.partial(Handler, directory=BUNDLE_DIR)
     httpd = None

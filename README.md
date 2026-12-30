@@ -58,6 +58,7 @@ python serve.py --no-open    # 只起服务，不开浏览器
 - **零配置直接查**：默认通过在线分析服务读取 osu! 公开数据（无需 `config.json`），也可以直接查任何玩家的 ID
 - **可选的纯本地模式**：高级用户若想完全脱离在线服务，把 `config.example.json` 复制为 `config.json` 放到 exe 同目录并填入自己的 `clientId` / `clientSecret` 即可；程序本身绝不内置真实密钥
 - 源码运行同样支持自动读取同目录 `config.json`（优先级：`--secret` > 环境变量 > 同目录 `config.json`）
+- **数据自动同步**：启动时（以及运行期间每 6 小时）从 GitHub Pages / raw GitHub 拉取最新 `data/recommend.json` 到本机缓存（Windows 默认 `%LOCALAPPDATA%\taiko-personal\`），并与外置文件、内置快照按 `generatedAt` 比较自动选用最新的一份；下载内容会先用与 CI 相同的校验器校验，失败/离线自动回退，不影响使用（`TAIKO_DATA_SYNC=0` 可关闭）
 
 ### 自行构建便携版
 
@@ -135,6 +136,10 @@ python serve.py --secret D:/path/to/config.json     # config.json: {"clientId": 
 | `TAIKO_MAX_CONCURRENCY` | `4` | 同时进行的 osu! API 查询数上限 | 过高可能触发 osu! API 限速 |
 | `TAIKO_CACHE_TTL` | `600` | 查询结果内存缓存秒数 | 缓存命中**不消耗限流配额**（也不打 osu! API），调小会放大上游压力 |
 | `TAIKO_LANDING` | `index` | 落地页（`index` 公开推荐池 / `personal` 个人分析） | 便携版 exe 默认为 `personal` |
+| `TAIKO_DATA_SYNC` | `1` | 启动时/定时从 GitHub 拉取最新数据集快照（`0` 关闭） | 关闭后只用手动/内置数据 |
+| `TAIKO_DATA_SYNC_URLS` | Pages + raw GitHub 两个地址 | 逗号分隔的同步源，按顺序尝试 | 自定义镜像/测试用 |
+| `TAIKO_DATA_SYNC_TIMEOUT` / `TAIKO_DATA_SYNC_INTERVAL` | `4` 秒 / `21600` 秒 | 单次同步总超时 / 后台刷新间隔（0 关闭定时） | 便携版启动最多等待约 4 秒 |
+| `TAIKO_DATA_CACHE_DIR` | `%LOCALAPPDATA%\taiko-personal`（Linux `~/.cache/taiko-personal`） | 同步数据集缓存目录 | 不可写时回退系统临时目录 |
 | `OSU_CLIENT_ID` / `OSU_CLIENT_SECRET` | 无 | osu! OAuth 客户端凭据 | 未配置时自动转发到 `api-config.js` 里的在线服务 |
 | `TAIKO_PUBLIC_API` / `TAIKO_PUBLIC_SHARECODE` | 读 `api-config.js` | 在线分析服务地址与 sharecode | 无则本地页面无法零配置查询 |
 
@@ -215,6 +220,7 @@ python scripts/build_dataset.py --limit 200   # 约 30 分钟；当前 data/reco
 - **流程**：`scripts/build_dataset.py --limit 200` → `scripts/validate_dataset.py` → `python -m unittest discover -s tests` → 若 `data/recommend.json` 有变化则由 `github-actions[bot]` 提交并推送，并显式调用 `gh workflow run pages.yml` 触发 Pages 部署（用 `GITHUB_TOKEN` 推送不会自动触发 `on: push` 工作流；无变化不提交）
 - **所需 Secrets**：在仓库 **Settings → Secrets and variables → Actions** 添加 `OSU_CLIENT_ID` 与 `OSU_CLIENT_SECRET`（只调用 osu! 公开 client-credentials 端点，不接触用户成绩或个人 OAuth）；未配置时工作流会给出明确报错并退出
 - 本地手动重建仍可按上文命令执行，生成的 `data/recommend.json` 通过校验后直接提交即可
+- **客户端同步**：`serve.py` 会在启动和运行期间自动拉取最新快照，所以 Pages 更新后，v0.4.0+ 便携版和重新部署过的在线服务无需再手动换数据；更新 `serve.py` 代码本身仍需重新发布便携版/重新部署在线服务
 
 ### 公开统计口径
 
@@ -230,13 +236,13 @@ python scripts/build_dataset.py --limit 200   # 约 30 分钟；当前 data/reco
 ## 测试与校验
 
 ```bash
-python -m unittest discover -s tests -v   # 65 项标准库单测
+python -m unittest discover -s tests -v   # 72 项标准库单测
 python scripts/validate_dataset.py         # 单独校验 data/recommend.json
 ```
 
 - `tests/test_build_dataset.py`（18 项）不依赖第三方库：覆盖 `taiko_pp`（单调性、HD 加成、无效输入）、`smoothed_pass_rate`（平滑与边界）、`beatmap_title`、`estimate` 字段与 `ppPerHour` 派生公式、`search_ranked_taiko` / `fetch_beatmaps` / `fetch_attributes`（mock HTTP 分页与参数）、数据校验器对坏数据的检测、页面只引用本地静态资产、公开池首页双语字典与切换钩子
 - `tests/test_personal_analysis.py`（25 项）覆盖个人分析：准确率拟合/门控、`gain_for_break` / `break_probability` 公式、`currentPP` 与未游玩图口径、数据缺 `od/totalHits` 时拒绝计算、localStorage 凭据读取助手、PP/h 排序与列、高段位使用提醒
-- `tests/test_serve.py`（11 项）覆盖服务端：静态白名单拒绝 `config.json` / 源码 / 点文件 / 路径穿越（`%2e%2e`）、`/api/health` 与 `/api/analyze` 路由、公开模式限流与并发上限
+- `tests/test_serve.py`（18 项）覆盖服务端：静态白名单拒绝 `config.json` / 源码 / 点文件 / 路径穿越（`%2e%2e`）、`/api/health` 与 `/api/analyze` 路由、公开模式限流与并发上限，以及数据集自动同步（写入缓存、相同快照跳过、非法/旧快照拒绝、多源回退、超时预算、断网回退、损坏缓存忽略）
 - `tests/test_packaging.py`（11 项）覆盖打包与发布：spec 必须包含全部静态文件且不含凭据、Pages 只发布 `_site` 暂存目录、`serve.py` / `tests/` / `scripts/` 不会被公开、`assets/` 只允许 PNG 图片、页面引用的本地资源都在暂存清单内、数据集自动重建 workflow 只走 Secrets 无硬编码凭据
 - `scripts/validate_dataset.py` 校验 `data/recommend.json`：必填字段、取值范围、`ppPerHour` 与 `netPP`/时长自洽、URL 格式、重复 `(id, mods)`；可直接用于本地或 CI
 - `.github/workflows/pages.yml` 在部署前执行这组测试与校验，坏数据不会上线
