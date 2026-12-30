@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 安全漏洞 / Security vulnerability
+    url: https://github.com/okaerialice/taiko-recommender/security/advisories/new
+    about: 请通过私密渠道报告安全问题，不要开公开 Issue。
+  - name: 部署与迁移文档 / Deployment & migration
+    url: https://github.com/okaerialice/taiko-recommender/blob/main/DEPLOY.md
+    about: 自托管、迁移平台、环境变量与访问控制说明。
+  - name: 使用说明 / Usage
+    url: https://github.com/okaerialice/taiko-recommender/blob/main/README.md
+    about: 先看 README（含 English 版）里的口径与限制说明。
