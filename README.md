@@ -135,7 +135,7 @@ Dark editorial canvas + oversized headline + Bento overview, using system fonts 
 
 ## Deployment configuration (read before self-hosting publicly)
 
-> To move the hosted personal-analysis service to another platform (or off the current agent-harness hosting), see [DEPLOY.md](DEPLOY.md) (in Chinese): requirements, Docker / VPS examples, switching `api-config.js`, and post-migration checks.
+> To move the hosted personal-analysis service to another platform (or off the current agent-harness hosting), see [DEPLOY.md](DEPLOY.md) (English; Chinese: [DEPLOY.zh.md](DEPLOY.zh.md)): requirements, Docker / VPS examples, switching `api-config.js`, and post-migration checks.
 
 `serve.py` doubles as a production server. **Read this whole section before exposing it publicly** — missing a few switches silently disables protections.
 

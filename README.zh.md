@@ -11,7 +11,7 @@
 - **只覆盖 8 种 Mod 组合**：NM、HD、HR、DT、HD+HR、HD+DT、HR+DT、HD+HR+DT。不含其他 Mod、自定义速率、多人/回放分析，也不提供自动下载谱面。
 - **需要公开账号**：不登录、不请求个人 OAuth；成绩私密或不存在的账号无法查询。
 - **共享配额与缓存**：托管版零配置查询共用一个 osu! OAuth 客户端，每 IP 限流 30 次/分钟、并发上限 4、缓存 10 分钟；结果最多可能滞后 10 分钟，高峰期可能被限流。自托管或便携版可用自己的 OAuth 客户端。
-- **托管与平台限制**：GitHub Pages 只提供静态文件，在线查询依赖在线分析服务（当前跑在 agent harness 托管环境，迁移步骤见 [DEPLOY.md](DEPLOY.md)）；便携版只有 Windows x64；自托管需要自己的 osu! OAuth 应用（免费）和一个常驻进程。
+- **托管与平台限制**：GitHub Pages 只提供静态文件，在线查询依赖在线分析服务（当前跑在 agent harness 托管环境，迁移步骤见 [DEPLOY.zh.md](DEPLOY.zh.md)）；便携版只有 Windows x64；自托管需要自己的 osu! OAuth 应用（免费）和一个常驻进程。
 - **翻译可能滞后**：中文是主要撰写语言，英文页面与文档可能落后于最新数据或功能。
 
 ## 形态
@@ -135,7 +135,7 @@ python serve.py --secret D:/path/to/config.json     # config.json: {"clientId": 
 
 ## 部署配置（自己托管时必读）
 
-> 要把在线个人分析服务迁到别的平台（或不再使用当前 harness 托管），见 [DEPLOY.md](DEPLOY.md)：环境要求、Docker / VPS 示例、`api-config.js` 切换与迁移后自检。
+> 要把在线个人分析服务迁到别的平台（或不再使用当前 harness 托管），见 [DEPLOY.zh.md](DEPLOY.zh.md)：环境要求、Docker / VPS 示例、`api-config.js` 切换与迁移后自检。
 
 `serve.py` 既是本地预览服务器，也可以直接当线上服务跑。**公开部署前请完整读这一节**——几个开关漏配会让防护静默失效。
 
@@ -178,7 +178,7 @@ client_ip = self.headers.get("X-Forwarded-For", "").split(",")[0].strip() or sel
 - `serve.py` 自带的服务端防护是 **`TAIKO_PUBLIC=1` 下的每 IP 限流 + 并发上限**；它本身**不校验 sharecode**，响应头为 `Access-Control-Allow-Origin: *`
 - 当前示例地址的 `?sharecode=...` 门禁由最外层网关（agent harness 托管环境）提供；自己托管时如需同等门禁，请在反向代理层实现（Nginx / Caddy / Cloudflare Access 等），否则知道地址的人都能调用 `/api/analyze`（仍受限流约束）
 - `curl` 等命令行调用不受 CORS 约束，这是公开服务的既定行为
-- 如需转为私有部署，把 `api-config.js` 中的地址与 sharecode 换掉，并给 `serve.py` 配自己的 `--secret`；步骤见 [DEPLOY.md](DEPLOY.md)
+- 如需转为私有部署，把 `api-config.js` 中的地址与 sharecode 换掉，并给 `serve.py` 配自己的 `--secret`；步骤见 [DEPLOY.zh.md](DEPLOY.zh.md)
 
 ### 上线前自检清单
 

@@ -5,7 +5,7 @@ contact_links:
     about: Report security issues privately; please do not open a public issue.
   - name: Deployment & migration
     url: https://github.com/okaerialice/taiko-recommender/blob/main/DEPLOY.md
-    about: Self-hosting, moving platforms, environment variables and access control (in Chinese).
+    about: Self-hosting, moving platforms, environment variables and access control (English; Chinese at DEPLOY.zh.md).
   - name: Usage
     url: https://github.com/okaerialice/taiko-recommender/blob/main/README.md
     about: Read the README first — methodology, scope and limitations (English default; Chinese at README.zh.md).

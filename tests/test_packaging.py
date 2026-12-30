@@ -38,6 +38,7 @@ NEVER_PUBLISH = [
     "README.md",
     "README.zh.md",
     "DEPLOY.md",
+    "DEPLOY.zh.md",
 ]
 
 

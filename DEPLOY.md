@@ -1,51 +1,53 @@
-# 部署与迁移（脱离当前托管环境）
+# Deployment & migration (moving off the current hosted environment)
 
-这个项目由三部分组成，依赖关系很清楚：
+中文版：[DEPLOY.zh.md](DEPLOY.zh.md)
 
-| 部分 | 跑在哪 | 依赖当前 harness 托管？ |
+The project has three parts, with clear dependencies:
+
+| Part | Runs on | Depends on the current agent-harness hosting? |
 | --- | --- | --- |
-| 公开推荐池 + 个人页静态前端 | GitHub Pages（`pages.yml`） | 否（但个人页查询默认走 `api-config.js` 指向的在线分析服务） |
-| 在线个人分析服务（`serve.py`） | 当前 agent harness 的托管环境，示例地址 `https://taiko-personal.app.workbuddy.host` | **是** |
-| 便携版 exe / 本地 `python serve.py` | 用户本机 | 否（exe 自带后端；未配凭据时会转发到上面那个在线服务） |
-| 数据集月度重建（`rebuild-dataset.yml`） | GitHub Actions + 仓库 Secrets | 否 |
+| Public pool + static personal page | GitHub Pages (`pages.yml`) | No (but personal lookup defaults to the hosted analysis service in `api-config.js`) |
+| Hosted personal analysis service (`serve.py`) | Currently an agent-harness hosting environment, example URL `https://taiko-personal.app.workbuddy.host` | **Yes** |
+| Portable exe / local `python serve.py` | The user's machine | No (the exe bundles its own backend; without local credentials it proxies to the hosted service above) |
+| Monthly dataset rebuild (`rebuild-dataset.yml`) | GitHub Actions + repository secrets | No |
 
-所以，如果哪天不再使用当前 harness，**只有「在线个人分析服务」需要搬家**。GitHub 仓库、Pages、Actions、Releases、osu! OAuth 应用和 Secrets 都留在你自己的账号下，不受影响。
+So if you stop using the current harness, **only the hosted personal analysis service needs to move**. The GitHub repository, Pages, Actions, Releases, osu! OAuth app and secrets all stay under your own account.
 
-## 先选路线
+## Pick a route
 
-1. **零运维（推荐给个人使用）**：不搬家，直接用 Release 里的便携版 exe。它自带完整后端和数据同步，不依赖任何在线服务。
-2. **继续提供网页直查**：把 `serve.py` 部署到任意能跑常驻进程的地方（VPS、NAS、Render / Railway / Fly.io / Koyeb 等），然后改 `api-config.js` 指向新地址，见下文。
-3. **只保留静态推荐池**：什么都不用做；只是 `personal.html` 的在线查询会失效（页面还能打开）。
+1. **Zero ops (recommended for personal use)**: don't move anything — just use the portable exe from Releases. It bundles the full backend and dataset sync and depends on no online service.
+2. **Keep web lookup**: deploy `serve.py` anywhere that can run a long-lived process (VPS, NAS, Render / Railway / Fly.io / Koyeb, …), then point `api-config.js` at the new address (see below).
+3. **Keep the static pool only**: do nothing; only the online lookup on `personal.html` stops working (the page itself still opens).
 
-## 部署 `serve.py`（最小要求）
+## Deploying `serve.py` (minimum requirements)
 
-`serve.py` 只用 Python 标准库，没有 `pip` 依赖，但需要同目录下的静态文件、`data/recommend.json` 和 `scripts/personal_analysis.py`、`scripts/validate_dataset.py`（`serve.py` 会 import 这两个模块）。
+`serve.py` uses only the Python standard library — no `pip` dependencies — but it needs the static files, `data/recommend.json`, and `scripts/personal_analysis.py` + `scripts/validate_dataset.py` (both are imported by `serve.py`).
 
-**必须配置的环境变量**
+**Required environment variables**
 
-| 变量 | 值 | 说明 |
+| Variable | Value | Notes |
 | --- | --- | --- |
-| `TAIKO_PUBLIC` | `1` | 开启每 IP 限流 + 全局并发上限，公网部署必开 |
-| `OSU_CLIENT_ID` / `OSU_CLIENT_SECRET` | 你的 osu! OAuth 应用凭据 | **一定要配**。不配时 `serve.py` 会自动转发到 `api-config.js` 里的在线服务——那仍然是 harness 托管的那一个 |
-| `TAIKO_LANDING` | `personal` | 打开 `/` 直接是个人查询页 |
-| `PORT` | 平台分配（默认 `8000`） | `serve.py` 默认读取该变量 |
-| `TAIKO_DATA_CACHE_DIR` | 可写目录（建议挂持久卷） | 不设时用用户缓存目录/临时目录，容器重建后会丢缓存（不影响启动，会自动重新同步） |
+| `TAIKO_PUBLIC` | `1` | Enables per-IP rate limiting and the global concurrency cap; mandatory for public deployments |
+| `OSU_CLIENT_ID` / `OSU_CLIENT_SECRET` | Your osu! OAuth app credentials | **Always set these.** Without them, `serve.py` proxies to the hosted service in `api-config.js` — which is still the harness-hosted instance |
+| `TAIKO_LANDING` | `personal` | Makes `/` open the personal lookup directly |
+| `PORT` | Injected by the platform (default `8000`) | `serve.py` reads this variable by default |
+| `TAIKO_DATA_CACHE_DIR` | A writable directory (use a persistent volume) | Defaults to the user cache/temp dir; container rebuilds lose the cache but this is harmless (it re-syncs on startup) |
 
-可选：`TAIKO_RATE_LIMIT`（默认 30 次/60 秒/IP）、`TAIKO_MAX_CONCURRENCY`（4）、`TAIKO_CACHE_TTL`（600）、`TAIKO_DATA_SYNC` / `TAIKO_DATA_SYNC_URLS` / `TAIKO_DATA_SYNC_INTERVAL`、`TAIKO_PUBLIC_API` / `TAIKO_PUBLIC_SHARECODE`。
+Optional: `TAIKO_RATE_LIMIT` (default 30 requests / 60 s / IP), `TAIKO_MAX_CONCURRENCY` (4), `TAIKO_CACHE_TTL` (600), `TAIKO_DATA_SYNC` / `TAIKO_DATA_SYNC_URLS` / `TAIKO_DATA_SYNC_INTERVAL`, `TAIKO_PUBLIC_API` / `TAIKO_PUBLIC_SHARECODE`.
 
-**启动命令**
+**Start command**
 
 ```bash
 python3 serve.py --host 0.0.0.0 --landing personal --public --no-open
 ```
 
-- `--host 0.0.0.0` 必须加（默认只监听 `127.0.0.1`）；`--no-open` 必须加，否则会尝试开浏览器
-- 凭据也可以改用 `--secret /path/to/config.json`
-- 平台必须支持**长驻 HTTP 进程**；单次 `/api/analyze` 可能要访问 osu! API 数秒到十几秒，反向代理/平台的读超时请调到 ≥ 60 秒（serverless 短超时函数不合适）
-- 健康检查用 `GET /api/health`，期望 `"mode":"public"`、`"credentials":true`；数据集同步状态看 `dataSync`
-- 防火墙/安全组只需放行 443（由反向代理终结 TLS），不要直接暴露 8000
+- `--host 0.0.0.0` is required (the default binds only `127.0.0.1`); `--no-open` is required, otherwise it tries to launch a browser
+- Credentials can alternatively be passed via `--secret /path/to/config.json`
+- The platform must support a **long-running HTTP process**. A single `/api/analyze` call can take several seconds to low tens of seconds while calling the osu! API; raise reverse-proxy/platform read timeouts to ≥ 60 s (short-timeout serverless functions are not suitable)
+- Health check: `GET /api/health`; expect `"mode":"public"` and `"credentials":true`; dataset sync status is under `dataSync`
+- Only port 443 needs to be open (TLS terminated by the reverse proxy); never expose port 8000 directly
 
-**布局示意**
+**Layout**
 
 ```
 /opt/taiko-personal/
@@ -56,15 +58,15 @@ python3 serve.py --host 0.0.0.0 --landing personal --public --no-open
 └── scripts/personal_analysis.py  scripts/validate_dataset.py
 ```
 
-## 访问控制：先看清楚 `serve.py` 自己做了什么
+## Access control: what `serve.py` actually does
 
-- `serve.py` **不校验 `sharecode`**，响应头是 `Access-Control-Allow-Origin: *`。当前 `?sharecode=...` 门禁是 harness 托管网关提供的，不是 `serve.py` 的能力
-- `serve.py` 自带的防护是：静态文件白名单、`TAIKO_PUBLIC=1` 下的每 IP 限流 + 并发上限
-- 也就是说，搬到新地方后，**只要知道地址的人都能调 `/api/analyze`**（受限流约束，消耗的是你的 osu! OAuth 客户端配额）
-- 想保留「只有拿链接的人能用」的效果，要自己在反向代理/网关层加一层：例如 Cloudflare Zero Trust、Caddy `basic_auth`、Nginx 校验 `?sharecode=` 后种 Cookie，或只让 Pages 的 `/api/` 走一个带校验的代理
-- `X-Forwarded-For` 必须由可信反向代理设置并**覆盖**客户端传入值，否则所有人共用一个限流桶（30 次/分钟变成全站瓶颈）
+- `serve.py` **does not validate the `sharecode`**, and its responses carry `Access-Control-Allow-Origin: *`. The current `?sharecode=...` gate is provided by the harness hosting gateway, not by `serve.py`
+- The protections built into `serve.py` are: the static file whitelist, and per-IP rate limiting + the concurrency cap under `TAIKO_PUBLIC=1`
+- In other words, after moving, **anyone who knows the address can call `/api/analyze`** (within the rate limit, consuming your osu! OAuth client quota)
+- To keep a "only people with the link can use it" gate, add one yourself at the reverse proxy/gateway: e.g. Cloudflare Zero Trust, Caddy `basic_auth`, Nginx checking `?sharecode=` and then setting a cookie, or routing only the Pages `/api/` calls through a validating proxy
+- `X-Forwarded-For` must be set by a trusted reverse proxy that **overwrites** any client-supplied value; otherwise every client shares one rate-limit bucket (30 requests/minute becomes a global bottleneck)
 
-## 示例 A：Docker + PaaS（Render / Railway / Fly.io / Koyeb 等）
+## Example A: Docker + PaaS (Render / Railway / Fly.io / Koyeb, …)
 
 ```dockerfile
 FROM python:3.12-slim
@@ -77,12 +79,12 @@ EXPOSE 8000
 CMD ["python3", "serve.py", "--host", "0.0.0.0", "--public", "--no-open"]
 ```
 
-- 平台设置：环境变量填 `OSU_CLIENT_ID`、`OSU_CLIENT_SECRET`（`PORT` 由平台注入，`serve.py` 自动读取）；健康检查路径 `/api/health`；如果平台要求固定监听端口，确认没有残留进程占用它
-- 免费层可能会休眠/冷启动；容器重启后缓存目录会重置，数据同步在启动时自动重新拉取（失败则回退内置快照）
+- Platform settings: environment variables `OSU_CLIENT_ID` and `OSU_CLIENT_SECRET` (`PORT` is injected by the platform and read by `serve.py` automatically); health check path `/api/health`; if the platform requires a fixed listen port, make sure no stale process holds it
+- Free tiers may sleep or cold-start; container restarts reset the cache directory, and dataset sync re-runs on startup (falling back to the bundled snapshot if it fails)
 
-## 示例 B：自己的 VPS（systemd + Caddy）
+## Example B: your own VPS (systemd + Caddy)
 
-`/etc/systemd/system/taiko-personal.service`：
+`/etc/systemd/system/taiko-personal.service`:
 
 ```ini
 [Unit]
@@ -102,7 +104,7 @@ StateDirectory=taiko-personal
 WantedBy=multi-user.target
 ```
 
-`/etc/taiko-personal.env`（`chmod 600`）：
+`/etc/taiko-personal.env` (`chmod 600`):
 
 ```ini
 TAIKO_PUBLIC=1
@@ -112,7 +114,7 @@ OSU_CLIENT_SECRET=...
 TAIKO_DATA_CACHE_DIR=/var/lib/taiko-personal
 ```
 
-Caddy（自动 HTTPS，并自动设置/覆盖 `X-Forwarded-For`）：
+Caddy (automatic HTTPS and `X-Forwarded-For` handling):
 
 ```caddyfile
 taiko.example.com {
@@ -120,39 +122,39 @@ taiko.example.com {
 }
 ```
 
-## 切换到新服务
+## Switching to the new service
 
-1. 先在新地址上测通：`/api/health` 显示 `mode=public`、`credentials=true`；`/api/analyze?uid=villkiss520` 返回 `"ok": true`
-2. 改 `api-config.js`：
+1. Verify the new deployment first: `/api/health` shows `mode=public` and `credentials=true`; `/api/analyze?uid=villkiss520` returns `"ok": true`
+2. Edit `api-config.js`:
    ```js
-   window.TAIKO_PUBLIC_API = "https://你的新域名";
-   window.TAIKO_PUBLIC_SHARECODE = "";   // 如果新网关不校验 sharecode 就留空
+   window.TAIKO_PUBLIC_API = "https://your-new-domain";
+   window.TAIKO_PUBLIC_SHARECODE = "";   // leave empty if the new gateway does not check a sharecode
    ```
-3. 推送 `main`，`pages.yml` 自动重新部署 Pages；`personal.html` 里 `api-config.js?v=...` 的版本参数顺手加 1，避免访客被 Pages 10 分钟缓存命中旧配置
-4. 更新 `README.md` / `README.zh.md` 顶部的在线入口链接；如果还有别处（推广文案、书签）指向旧地址，一并替换
-5. 便携版 exe 内嵌了旧的 `api-config.js`，需要用 `build_portable.py` 重新打包发布（旧版 exe 自带后端，不受影响）
-6. 回滚：把 `api-config.js` 改回去即可；新后端独立运行，不影响 GitHub Pages 静态池
+3. Push to `main` and `pages.yml` redeploys Pages automatically; bump the `api-config.js?v=...` version parameter in `personal.html` to avoid Pages' 10-minute cache serving the old config
+4. Update the online entry links at the top of `README.md` / `README.zh.md`; replace any other references to the old address (promotion posts, bookmarks)
+5. The portable exe embeds the old `api-config.js` and must be rebuilt with `build_portable.py` and republished (older exes bundle their own backend and are unaffected)
+6. Rollback: change `api-config.js` back; the new backend runs independently and does not affect the GitHub Pages static pool
 
-## 数据同步
+## Dataset sync
 
-- `serve.py` 启动时和运行期间（默认每 6 小时）会从 `TAIKO_DATA_SYNC_URLS` 拉取最新 `recommend.json`，按 `generatedAt` 择优（外置 `data/recommend.json` > 缓存 > 内置快照），失败自动回退
-- 默认同步源是本仓库的 Pages 与 raw GitHub 地址；如果你 fork 了仓库并沿用月度重建，把 `TAIKO_DATA_SYNC_URLS` 改成自己仓库的两个地址（逗号分隔）
-- 完全离线部署可设 `TAIKO_DATA_SYNC=0`，只用手上的 `data/recommend.json`
-- 响应里的 `dataSync.lastResult` / `lastSuccess` / `lastError` 可直接用来排查
+- On startup and periodically (every 6 hours by default), `serve.py` fetches the latest `recommend.json` from `TAIKO_DATA_SYNC_URLS` and picks the newest by `generatedAt` (external `data/recommend.json` > cache > bundled snapshot), falling back automatically on failure
+- The default sync sources are this repository's Pages and raw GitHub URLs; if you fork the repo and keep the monthly rebuild, point `TAIKO_DATA_SYNC_URLS` at your own two URLs (comma-separated)
+- For a fully offline deployment, set `TAIKO_DATA_SYNC=0` and use the `data/recommend.json` you have
+- `dataSync.lastResult` / `lastSuccess` / `lastError` in `/api/health` are handy for troubleshooting
 
-## 迁移后自检
+## Post-migration checks
 
 ```bash
-# 公开模式 + 凭据 + 数据版本
-curl -s https://你的新域名/api/health
+# Public mode + credentials + dataset version
+curl -s https://your-new-domain/api/health
 
-# 正常查询（某位真实玩家）
-curl -s "https://你的新域名/api/analyze?uid=villkiss520" | head -c 200
+# Normal lookup (a real player)
+curl -s "https://your-new-domain/api/analyze?uid=villkiss520" | head -c 200
 
-# 敏感文件必须 404
+# Sensitive files must return 404
 for f in config.json scripts/build_dataset.py tests/test_serve.py .gitignore; do
-  echo -n "$f -> "; curl -s -o /dev/null -w "%{http_code}\n" "https://你的新域名/$f"
+  echo -n "$f -> "; curl -s -o /dev/null -w "%{http_code}\n" "https://your-new-domain/$f"
 done
 ```
 
-限流验证（用随机 uid，避免命中缓存）见 `README.zh.md` 的「上线前自检清单」（`README.md` 为同内容的英文版）。
+For rate-limit verification (use random uids to avoid cache hits) see the pre-launch checklist in `README.md`.
