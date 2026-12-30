@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>个人分析 · 刷图推荐 osu!taiko</title>
   <meta name="description" content="个人刷图分析：输入 osu! 用户名或 ID 即可查询，基于公开 Taiko Top100 拟合准确率，计算预测 PP、破纪录概率与 Top100 提升推荐。无需登录、无需配置密钥。">
-  <link rel="stylesheet" href="styles.css?v=20261230-1">
+  <link rel="stylesheet" href="styles.css?v=20261230-2">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='44' fill='%23ff5a3c'/><circle cx='50' cy='50' r='26' fill='%230b0a0d'/></svg>">
 </head>
 <body>
@@ -107,11 +107,11 @@
             <div class="f-control">
               <div class="dual-range">
                 <div class="dual-track"><div class="dual-fill" id="pass-fill"></div></div>
-                <input type="range" class="dual-input" id="pass-min" min="0" max="100" step="5" value="20" aria-label="最低上榜概率" data-i18n-aria="passMinAria">
+                <input type="range" class="dual-input" id="pass-min" min="0" max="100" step="5" value="0" aria-label="最低上榜概率" data-i18n-aria="passMinAria">
                 <input type="range" class="dual-input" id="pass-max" min="0" max="100" step="5" value="100" aria-label="最高上榜概率" data-i18n-aria="passMaxAria">
               </div>
               <div class="dual-ticks"><span>0%</span><span>20%</span><span>40%</span><span>60%</span><span>80%</span><span>100%</span></div>
-              <div class="f-hint" id="pass-readout">20% – 100%（社区通过率近似）</div>
+              <div class="f-hint" id="pass-readout">0% – 100%（社区通过率近似）</div>
             </div>
           </div>
 
@@ -153,7 +153,7 @@
             <span class="f-label" data-i18n="onlyReachableLabel">只看可达候选</span>
             <div class="f-control f-inline">
               <button type="button" class="switch" id="only-reachable" role="switch" aria-checked="true" aria-label="只看可达候选" data-i18n-aria="onlyReachableLabel"><span></span></button>
-              <span class="f-hint" id="gate-hint">Modded★ ≤ 舒适点 + 1.15★ 且通过率 ≥ 25%</span>
+              <span class="f-hint" id="gate-hint">Modded★ ≤ 舒适星数 + 1.15★，通过率门槛随段位动态放宽（25% → 5%）</span>
             </div>
           </div>
 
@@ -198,6 +198,7 @@
           <span class="table-summary" id="table-summary">—</span>
           <span class="table-sort-label" id="table-sort-label"></span>
         </div>
+        <div class="gain-note hidden" id="gain-note" role="note"></div>
         <div class="table-wrap">
           <table>
             <thead>
@@ -256,6 +257,6 @@
   </footer>
 
   <script src="api-config.js?v=20261230-1"></script>
-  <script src="personal.js?v=20261230-1"></script>
+  <script src="personal.js?v=20261230-2"></script>
 </body>
 </html>

@@ -4,10 +4,11 @@
 
 ## Limitations (read first)
 
-- **Built for higher-skill players.** Personal analysis targets players pushing high PP and breaking into their Top 100. Any public account can be queried, but below a non-rate Top100 median of `5.0★` the picks are stretch targets and the page shows an extra warning.
-- **Small, sampled candidate pool.** 200 ranked osu!taiko beatmaps × 8 mod combinations = 1,600 entries, rebuilt monthly by play count — not the full ranked catalogue, so recent or low-play maps may be missing.
+- **Built for higher-skill players.** Personal analysis targets players pushing high PP and breaking into their Top 100. Any public account can be queried, but when the fitted comfort star is below `5.0★` the picks are stretch targets and the page shows an extra warning.
+- **Small, sampled candidate pool.** 320 ranked osu!taiko beatmaps × 8 mod combinations = 2,560 entries (200 most-played maps + 120 high-star maps stratified from the 7.2–8.2★ crossover band and the >8.2★ band), rebuilt monthly — not the full ranked catalogue, so recent or low-play maps may be missing.
 - **PP and pass rate are public-API estimates.** Predicted PP uses osu!lazer's TaikoPerformanceCalculator formula at full combo and 97% reference accuracy; the public attributes endpoint does not expose `rhythm_difficulty` / `consistency_factor`, so no rhythm or consistency penalty is applied (factor 1.0). `passRate` is an all-mod community pass rate with small-sample smoothing. Neither equals your actual score.
-- **Personal predictions are heuristics, not a trained model.** The public site combines your public Top100 / recent scores with a comfort-point rule (median accuracy and star rating, with per-star and per-mod deductions) and a normal approximation for break probability (σ = 15% of predicted PP). The high-rank ML experiment is not enabled publicly; nothing is a guarantee, and maps you have not played show `—`.
+- **Personal predictions are heuristics, not a trained model.** The public site fits comfort points from your public Top100 (separate curves for non-rate and DT/NC/HT plays, with no extra DT penalty when the rate curve applies; with fewer than five non-rate plays it falls back to the overall Top100 median accuracy and 75th-percentile star), then applies per-star/per-mod deductions and a normal approximation for break probability (σ = 15% of predicted PP). The high-rank ML experiment is not enabled publicly; nothing is a guarantee, and maps you have not played show `—`.
+- **Top-rank net gain is near zero by design.** Under osu!'s 0.95-weighted Top100, a world-top player's scores are dense and high, so a new play must beat the 100th score (often >1,100 PP) to move the total and the weighted marginal gain stays tiny. The high-star pool and a relaxed pass-rate floor (25% → 5% for high-skill profiles) make those push targets visible; when every reachable candidate has less than 1 PP expected gain, the page defaults to sorting by predicted PP and explains the zero-gain rows instead of pretending they are improvements.
 - **Only eight mod combinations.** NM, HD, HR, DT, HD+HR, HD+DT, HR+DT and HD+HR+DT. No other mods, custom rates, multiplayer or replay analysis, and no automatic beatmap download.
 - **Public account required.** No login and no personal OAuth; private or nonexistent scores simply cannot be looked up.
 - **Shared quota and caching.** The hosted zero-setup lookup uses one shared osu! OAuth client with per-IP rate limiting (30 requests/min), a concurrency cap (4) and a 10-minute cache. Results can be up to 10 minutes stale, and requests may be throttled at peak. Self-hosting or the portable exe can use your own OAuth client.
@@ -218,43 +219,45 @@ Early versions applied rate limiting inside `analyze_user()`, while deployments 
 ```bash
 export OSU_CLIENT_ID=...
 export OSU_CLIENT_SECRET=...
-python scripts/build_dataset.py --limit 200   # ~30 min; current data/recommend.json is 200 maps × 8 combos = 1,600 items
+python scripts/build_dataset.py --limit 200 --hard-limit 120   # ~45 min full build; current data/recommend.json is 320 maps × 8 combos = 2,560 items
 ```
 
-- `--limit` is the number of beatmaps (each produces 8 Mod combinations: NM/HD/HR/DT/HD+HR/HD+DT/HR+DT/HD+HR+DT); `--limit 50` takes ~7 min, `--limit 500` ~80 min.
+- `--limit` is the most-played pool size (each beatmap produces 8 Mod combinations: NM/HD/HR/DT/HD+HR/HD+DT/HR+DT/HD+HR+DT); `--limit 50` takes ~7 min, `--limit 500` ~80 min.
+- `--hard-limit` (default `120`, `0` disables) adds the high-star stratified supplement: 60% picked by play count from the base-star 7.2–8.2★ band (whose modded combos cover 9.5–11.5★) and the rest from the >8.2★ band, scanned deterministically from `sort=difficulty_desc` and requiring `--min-plays`.
+- `--reuse-existing` keeps already-generated beatmap × mod entries from `--output` and only fetches attributes for new maps (a crash-safe `.partial` checkpoint is written every 10 maps); useful for local incremental rebuilds.
 - Credentials can also be passed via `--client-id` / `--client-secret`; `config.example.json` in the repo root is only a field template and is never read automatically.
-- Current `data/recommend.json` (generated 2026-12-29): 200 ranked taiko beatmaps × 8 Mod combos = 1,600 items, overall community pass rate 23.5%.
+- Current `data/recommend.json` (generated 2026-12-30): 320 ranked taiko beatmaps × 8 Mod combos = 2,560 items (200 most-played + 120 high-star), overall community pass rate 22.2%.
 
 ### Automated dataset rebuild (GitHub Actions)
 
 `.github/workflows/rebuild-dataset.yml` keeps the pool fresh:
 
-- **Triggers**: monthly on the 1st at 03:00 UTC, or manual `Run workflow` (optional `limit`, default `200`).
-- **Flow**: `scripts/build_dataset.py --limit 200` → `scripts/validate_dataset.py` → `python -m unittest discover -s tests` → if `data/recommend.json` changed, `github-actions[bot]` commits and pushes, then explicitly dispatches Pages via `gh workflow run pages.yml` (pushes made with `GITHUB_TOKEN` do not trigger `on: push` workflows); unchanged runs commit nothing.
+- **Triggers**: monthly on the 1st at 03:00 UTC, or manual `Run workflow` (optional `limit` default `200`, `hard_limit` default `120`; a full 320-map build takes ~45–50 minutes at the 1.05 s request pace).
+- **Flow**: `scripts/build_dataset.py --limit 200 --hard-limit 120` → `scripts/validate_dataset.py` → `python -m unittest discover -s tests` → if `data/recommend.json` changed, `github-actions[bot]` commits and pushes, then explicitly dispatches Pages via `gh workflow run pages.yml` (pushes made with `GITHUB_TOKEN` do not trigger `on: push` workflows); unchanged runs commit nothing.
 - **Required secrets**: add `OSU_CLIENT_ID` and `OSU_CLIENT_SECRET` in **Settings → Secrets and variables → Actions** (used only for public client-credentials endpoints; no user scores or personal OAuth). The workflow fails with a clear message when they are missing.
 - Local rebuilds still work with the command above; commit the validated `data/recommend.json`.
 - **Client sync**: `serve.py` fetches the latest snapshot on startup and periodically, so after Pages updates, v0.4.0+ portable builds and a redeployed hosted service pick up new data without manual copying; shipping new `serve.py` code itself still requires a new portable release / hosted redeploy.
 
 ### Public methodology
 
-- **Beatmap pool**: ranked osu!taiko beatmaps from `/beatmapsets/search`, paginated by `--sort` (default `plays_desc` to ensure community sample size).
+- **Beatmap pool**: ranked osu!taiko beatmaps from `/beatmapsets/search`: the `--limit` most-played maps (`sort=plays_desc`, to ensure community sample size) plus the `--hard-limit` high-star stratified supplement scanned from `sort=difficulty_desc` (60% in the 7.2–8.2★ base-star band and the rest >8.2★, highest play count first, at least `--min-plays`).
 - **Modded star rating**: for each beatmap's 8 Mod combinations (NM, HD, HR, DT, HD+HR, HD+DT, HR+DT, HD+HR+DT; API `mods` takes an acronym array such as `["HD","HR"]`), call `POST /beatmaps/{id}/attributes` and use the real `star_rating`, `max_combo` and `mono_stamina_factor`.
 - **Survival rate `passRate`**: community aggregate pass rate `passcount / playcount` from public beatmap stats, smoothed toward the pool-wide pass rate for small samples (`--prior-plays` defaults to 50). The public API does not expose per-Mod pass counts, so this is an all-Mod aggregate; beatmaps below `--min-plays` (default 50) are excluded.
 - **Estimated PP `netPP`**: ports the open-source osu!lazer `TaikoPerformanceCalculator` (difficulty version 20260706), estimating a single play under "full combo + reference accuracy (`--reference-accuracy`, default 0.97)" with real public Modded attributes. The public attributes endpoint returns `mono_stamina_factor` (used), but not `rhythm_difficulty` / `consistency_factor`, so no rhythm penalty is applied and `consistency_factor` is set to 1.0 — an explainable public-data estimate, not any player's actual score.
 - **PP/h `ppPerHour`**: `netPP ÷ estimated duration (hours)`, with DT shortening duration by 1.5×.
-- API rate limit is ~60 requests/min; the script spaces requests by 1.05s by default (`--pace` tunable); `--limit 200` takes ~15 min (4 attribute requests per beatmap).
+- API rate limit is ~60 requests/min; the script spaces requests by 1.05s by default (`--pace` tunable); `--limit 200` takes ~30 min and the full 320-map build ~45–50 min (8 attribute requests per beatmap).
 
 Output fields: `generatedAt`, `notice`, `items[]` (`id/title/star/mods/lengthSec/gameMode/passRate/netPP/ppPerHour/note/url/od/totalHits/monoStamina`), where `netPP` means "estimated single-play PP" (field name kept for frontend compatibility); `od / totalHits / monoStamina` are inputs to `taiko_pp`, retained so local personal analysis can recompute PP at the player's accuracy. **No personal OAuth credentials or score databases may ever enter this public repository.**
 
 ## Tests & validation
 
 ```bash
-python -m unittest discover -s tests -v   # 72 standard-library unit tests
+python -m unittest discover -s tests -v   # 80 standard-library unit tests
 python scripts/validate_dataset.py         # standalone validation of data/recommend.json
 ```
 
-- `tests/test_build_dataset.py` (18 tests), no third-party dependencies: `taiko_pp` (monotonicity, HD bonus, invalid input), `smoothed_pass_rate` (smoothing & bounds), `beatmap_title`, `estimate` fields and `ppPerHour` derivation, `search_ranked_taiko` / `fetch_beatmaps` / `fetch_attributes` (mocked HTTP pagination and params), dataset validator bad-data detection, local-only asset references in pages, and public-pool bilingual hooks.
-- `tests/test_personal_analysis.py` (25 tests): accuracy fit / gate, `gain_for_break` / `break_probability` formulas, `currentPP` and unplayed-map rules, refusing to compute when `od/totalHits` are missing, localStorage credential helper, PP/hour sort & column, and the high-skill scope notice.
+- `tests/test_build_dataset.py` (20 tests), no third-party dependencies: `taiko_pp` (monotonicity, HD bonus, invalid input), `smoothed_pass_rate` (smoothing & bounds), `beatmap_title`, `estimate` fields and `ppPerHour` derivation, `search_ranked_taiko` / `search_hard_taiko` / `fetch_beatmaps` / `fetch_attributes` (mocked HTTP pagination and params), incremental `--reuse-existing` build, dataset validator bad-data detection, local-only asset references in pages, and public-pool bilingual hooks.
+- `tests/test_personal_analysis.py` (31 tests): accuracy fit / gate / rate curve & top-100 fallback, dynamic pass-rate floor, suggested sort, `gain_for_break` / `break_probability` formulas, `currentPP` and unplayed-map rules, refusing to compute when `od/totalHits` are missing, localStorage credential helper, PP/hour sort & column, and the high-skill scope notice.
 - `tests/test_serve.py` (18 tests): static allowlist blocking `config.json` / source / dotfiles / path traversal (`%2e%2e`), `/api/health` and `/api/analyze` routes, public-mode rate limiting and concurrency cap, plus dataset auto-sync (cache writes, identical-snapshot skip, invalid/stale snapshot rejection, multi-source fallback, timeout budget, offline fallback, corrupt cache handling).
 - `tests/test_packaging.py` (11 tests): spec must include all static files without credentials, Pages publishes only `_site`, `serve.py` / `tests/` / `scripts/` stay private, `assets/` allows PNG images only, all local assets referenced by pages are staged, and the dataset-rebuild workflow only uses Secrets without hardcoded credentials.
 - `scripts/validate_dataset.py` validates `data/recommend.json`: required fields, value ranges, `ppPerHour` consistency with `netPP`/length, URL format, duplicate `(id, mods)`; usable locally or in CI.

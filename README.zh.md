@@ -4,10 +4,11 @@
 
 ## 局限性（先看这里）
 
-- **面向高段位玩家**：个人分析主要服务冲击高 PP、突破个人 Top100 的选图场景。任意公开账号都能查，但非变速 Top100 中位星数低于 `5.0★` 时结果偏挑战向，页面会额外提醒并建议调低星级上限。
-- **候选池是抽样，不是全量**：200 张 ranked taiko 谱面 × 8 种 Mod = 1,600 条，每月按游玩次数重建；新图或冷门图可能不在池中。
+- **面向高段位玩家**：个人分析主要服务冲击高 PP、突破个人 Top100 的选图场景。任意公开账号都能查，但拟合出的舒适星数低于 `5.0★` 时结果偏挑战向，页面会额外提醒并建议调低星级上限。
+- **候选池是抽样，不是全量**：320 张 ranked taiko 谱面 × 8 种 Mod = 2,560 条（200 张最常玩 + 120 张高星分层补充：7.2–8.2★ 交叉区间与 >8.2★ 区间按游玩次数挑选），每月重建；新图或冷门图可能不在池中。
 - **PP 与存活率是公开 API 估算**：预计 PP 按 osu!lazer 的 TaikoPerformanceCalculator 公式、全连 + 97% 基准准确率计算；公开 attributes 不返回 `rhythm_difficulty` / `consistency_factor`，因此不做节奏/一致性惩罚（系数取 1.0）。`passRate` 是未区分 Mod 的社区通过率（小样本平滑）。两者都不等于你的实际得分。
-- **个人预测是启发式规则，不是训练出来的模型**：公开站用公开 Top100 / 近期成绩 + 舒适点规则（中位准确率与星数，按星级、Mod 扣减）和正态近似破纪录概率（σ = 预测 PP 的 15%）。高段位 ML 实验未在公开站启用；结果不保证成真，未游玩的谱面显示 `—`。
+- **个人预测是启发式规则，不是训练出来的模型**：公开站用公开 Top100 拟合舒适点（普通池与 DT/NC/HT 改速池分开拟合，使用改速曲线时不再额外扣 DT 惩罚；普通池不足 5 条时回退为全 Top100 中位准确率与 75 分位星数），再按星级与 Mod 扣减，并用正态近似估算破纪录概率（σ = 预测 PP 的 15%）。高段位 ML 实验未在公开站启用；结果不保证成真，未游玩的谱面显示 `—`。
+- **世界前列玩家的净增益趋近 0 属预期**：osu! Top100 按 0.95 加权衰减，榜首玩家的 Top100 又高又密，新成绩必须超过第 100 名（常在 1,100 PP 以上）才能改变总分，加权边际增益必然很小。高星补充池与随段位放宽的通过率门槛（高段位从 25% 线性降到 5%）用于让这些冲榜目标可见；当可达候选的期望净提升都低于 1 PP 时，页面默认改为按「预测 PP」排序，并在表格上方说明净提升为 0 的原因，而不是把全 0 当作有效推荐。
 - **只覆盖 8 种 Mod 组合**：NM、HD、HR、DT、HD+HR、HD+DT、HR+DT、HD+HR+DT。不含其他 Mod、自定义速率、多人/回放分析，也不提供自动下载谱面。
 - **需要公开账号**：不登录、不请求个人 OAuth；成绩私密或不存在的账号无法查询。
 - **共享配额与缓存**：托管版零配置查询共用一个 osu! OAuth 客户端，每 IP 限流 30 次/分钟、并发上限 4、缓存 10 分钟；结果最多可能滞后 10 分钟，高峰期可能被限流。自托管或便携版可用自己的 OAuth 客户端。
@@ -218,43 +219,45 @@ done
 ```bash
 export OSU_CLIENT_ID=...
 export OSU_CLIENT_SECRET=...
-python scripts/build_dataset.py --limit 200   # 约 30 分钟；当前 data/recommend.json 即 200 张谱面 × 8 组合 = 1,600 条
+python scripts/build_dataset.py --limit 200 --hard-limit 120   # 完整构建约 45 分钟；当前 data/recommend.json 为 320 张谱面 × 8 组合 = 2,560 条
 ```
 
-- `--limit` 是谱面数（每张产出 8 种 Mod 组合：NM/HD/HR/DT/HD+HR/HD+DT/HR+DT/HD+HR+DT）；`--limit 50` 约 7 分钟、`--limit 500` 约 80 分钟
+- `--limit` 是最常玩池的谱面数（每张产出 8 种 Mod 组合：NM/HD/HR/DT/HD+HR/HD+DT/HR+DT/HD+HR+DT）；`--limit 50` 约 7 分钟、`--limit 500` 约 80 分钟
+- `--hard-limit`（默认 `120`，`0` 关闭）按难度分层补充高星谱面：60% 取自基础星数 7.2–8.2★ 区间（其 Mod 组合覆盖 9.5–11.5★），其余取自 >8.2★ 区间，按 `sort=difficulty_desc` 确定性扫描后在各区间内按游玩次数挑选，并要求满足 `--min-plays`
+- `--reuse-existing` 复用 `--output` 中已有的谱面 × Mod 条目，只对新谱面请求 attributes（每 10 张写一次可断点续跑的 `.partial` 检查点），适合本地增量重建
 - 凭据也可用 `--client-id` / `--client-secret` 传入；根目录 `config.example.json` 只是字段模板，脚本不会自动读取它
-- 当前 `data/recommend.json`（2026-12-29 生成）：200 张 ranked taiko 谱面 × 8 Mod 组合 = 1,600 条，社区整体通过率 23.5%
+- 当前 `data/recommend.json`（2026-12-30 生成）：320 张 ranked taiko 谱面 × 8 Mod 组合 = 2,560 条（200 张最常玩 + 120 张高星补充），全池社区整体通过率 22.2%
 
 ### 数据集自动重建（GitHub Actions）
 
 `.github/workflows/rebuild-dataset.yml` 负责定期重建候选池：
 
-- **触发**：每月 1 日 03:00 UTC 定时运行，也可在 GitHub Actions 页面手动 `Run workflow`（可填 `limit`，默认 `200`）
-- **流程**：`scripts/build_dataset.py --limit 200` → `scripts/validate_dataset.py` → `python -m unittest discover -s tests` → 若 `data/recommend.json` 有变化则由 `github-actions[bot]` 提交并推送，并显式调用 `gh workflow run pages.yml` 触发 Pages 部署（用 `GITHUB_TOKEN` 推送不会自动触发 `on: push` 工作流；无变化不提交）
+- **触发**：每月 1 日 03:00 UTC 定时运行，也可在 GitHub Actions 页面手动 `Run workflow`（可填 `limit` 默认 `200`、`hard_limit` 默认 `120`；按 1.05 秒请求间隔，完整 320 张构建约需 45–50 分钟）
+- **流程**：`scripts/build_dataset.py --limit 200 --hard-limit 120` → `scripts/validate_dataset.py` → `python -m unittest discover -s tests` → 若 `data/recommend.json` 有变化则由 `github-actions[bot]` 提交并推送，并显式调用 `gh workflow run pages.yml` 触发 Pages 部署（用 `GITHUB_TOKEN` 推送不会自动触发 `on: push` 工作流；无变化不提交）
 - **所需 Secrets**：在仓库 **Settings → Secrets and variables → Actions** 添加 `OSU_CLIENT_ID` 与 `OSU_CLIENT_SECRET`（只调用 osu! 公开 client-credentials 端点，不接触用户成绩或个人 OAuth）；未配置时工作流会给出明确报错并退出
 - 本地手动重建仍可按上文命令执行，生成的 `data/recommend.json` 通过校验后直接提交即可
 - **客户端同步**：`serve.py` 会在启动和运行期间自动拉取最新快照，所以 Pages 更新后，v0.4.0+ 便携版和重新部署过的在线服务无需再手动换数据；更新 `serve.py` 代码本身仍需重新发布便携版/重新部署在线服务
 
 ### 公开统计口径
 
-- **谱面池**：`/beatmapsets/search` 中的 ranked osu!taiko 谱面，按 `--sort`（默认 `plays_desc`，保证社区样本量）分页获取。
+- **谱面池**：`/beatmapsets/search` 中的 ranked osu!taiko 谱面——`--limit` 张最常玩谱面（`sort=plays_desc`，保证社区样本量）加上 `--hard-limit` 张高星分层补充（`sort=difficulty_desc` 扫描，60% 取自基础 7.2–8.2★ 区间、其余 >8.2★，各区间按游玩次数优先且至少 `--min-plays` 次游玩）。
 - **Modded 星数**：对每张谱面的 8 个 Mod 组合（NM、HD、HR、DT、HD+HR、HD+DT、HR+DT、HD+HR+DT，API `mods` 传 acronym 数组如 `["HD","HR"]`）分别调用 `POST /beatmaps/{id}/attributes`，使用真实的 `star_rating`、`max_combo` 与 `mono_stamina_factor`。
 - **存活率 `passRate`**：来自谱面公开统计 `passcount / playcount` 的社区聚合通过率，按全池通过率做小样本平滑（`--prior-plays` 默认 50）。公开 API 不提供分 Mod 通过次数，因此这是全 Mod 综合值；`--min-plays`（默认 50）以下的谱面不纳入。
 - **预计 PP `netPP`**：移植 osu!lazer 开源的 `TaikoPerformanceCalculator`（难度版本 20260706）公式，按「全连 + 基准准确率（`--reference-accuracy`，默认 0.97）」与公开 Modded 属性估算单次游玩 PP。公开 attributes 接口返回 `mono_stamina_factor`（已采用），但不返回 `rhythm_difficulty` / `consistency_factor`，因此不做节奏惩罚、`consistency_factor` 取 1.0，结果是**可解释的公开口径估算**，不等于任何玩家的实际得分。
 - **PP/h `ppPerHour`**：`netPP ÷ 预计游玩时长（小时）`，DT 按 1.5 倍速缩短时长。
-- 接口限速约 60 次/分钟，脚本默认每次请求间隔 1.05 秒（`--pace` 可调）；`--limit 200` 约需 15 分钟（每张谱面 4 次 attributes 请求）。
+- 接口限速约 60 次/分钟，脚本默认每次请求间隔 1.05 秒（`--pace` 可调）；`--limit 200` 约需 30 分钟，完整 320 张构建约 45–50 分钟（每张谱面 8 次 attributes 请求）。
 
 输出字段：`generatedAt`、`notice`、`items[]`（`id/title/star/mods/lengthSec/gameMode/passRate/netPP/ppPerHour/note/url/od/totalHits/monoStamina`），其中 `netPP` 表示「预计单次 PP」（为兼容前端保留字段名）；`od / totalHits / monoStamina` 是 `taiko_pp` 的输入，保留下来供本地个人分析按玩家准确率重算 PP。任何个人 OAuth 凭据或成绩数据库都**不得**进入本公开仓库。
 
 ## 测试与校验
 
 ```bash
-python -m unittest discover -s tests -v   # 72 项标准库单测
+python -m unittest discover -s tests -v   # 80 项标准库单测
 python scripts/validate_dataset.py         # 单独校验 data/recommend.json
 ```
 
-- `tests/test_build_dataset.py`（18 项）不依赖第三方库：覆盖 `taiko_pp`（单调性、HD 加成、无效输入）、`smoothed_pass_rate`（平滑与边界）、`beatmap_title`、`estimate` 字段与 `ppPerHour` 派生公式、`search_ranked_taiko` / `fetch_beatmaps` / `fetch_attributes`（mock HTTP 分页与参数）、数据校验器对坏数据的检测、页面只引用本地静态资产、公开池首页双语字典与切换钩子
-- `tests/test_personal_analysis.py`（25 项）覆盖个人分析：准确率拟合/门控、`gain_for_break` / `break_probability` 公式、`currentPP` 与未游玩图口径、数据缺 `od/totalHits` 时拒绝计算、localStorage 凭据读取助手、PP/h 排序与列、高段位使用提醒
+- `tests/test_build_dataset.py`（20 项）不依赖第三方库：覆盖 `taiko_pp`（单调性、HD 加成、无效输入）、`smoothed_pass_rate`（平滑与边界）、`beatmap_title`、`estimate` 字段与 `ppPerHour` 派生公式、`search_ranked_taiko` / `search_hard_taiko` / `fetch_beatmaps` / `fetch_attributes`（mock HTTP 分页与参数）、`--reuse-existing` 增量复用、数据校验器对坏数据的检测、页面只引用本地静态资产、公开池首页双语字典与切换钩子
+- `tests/test_personal_analysis.py`（31 项）覆盖个人分析：准确率拟合/门控/改速曲线与 Top100 回退、动态通过率门槛、建议排序、`gain_for_break` / `break_probability` 公式、`currentPP` 与未游玩图口径、数据缺 `od/totalHits` 时拒绝计算、localStorage 凭据读取助手、PP/h 排序与列、高段位使用提醒
 - `tests/test_serve.py`（18 项）覆盖服务端：静态白名单拒绝 `config.json` / 源码 / 点文件 / 路径穿越（`%2e%2e`）、`/api/health` 与 `/api/analyze` 路由、公开模式限流与并发上限，以及数据集自动同步（写入缓存、相同快照跳过、非法/旧快照拒绝、多源回退、超时预算、断网回退、损坏缓存忽略）
 - `tests/test_packaging.py`（11 项）覆盖打包与发布：spec 必须包含全部静态文件且不含凭据、Pages 只发布 `_site` 暂存目录、`serve.py` / `tests/` / `scripts/` 不会被公开、`assets/` 只允许 PNG 图片、页面引用的本地资源都在暂存清单内、数据集自动重建 workflow 只走 Secrets 无硬编码凭据
 - `scripts/validate_dataset.py` 校验 `data/recommend.json`：必填字段、取值范围、`ppPerHour` 与 `netPP`/时长自洽、URL 格式、重复 `(id, mods)`；可直接用于本地或 CI

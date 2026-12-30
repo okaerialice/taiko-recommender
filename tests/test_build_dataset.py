@@ -6,10 +6,13 @@ Run from the repository root:
 """
 import copy
 import json
+import os
 import re
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "scripts"
@@ -165,6 +168,71 @@ class MockApiTest(unittest.TestCase):
         self.assertEqual(calls[-1][0], "POST")
         self.assertTrue(calls[-1][1].endswith("/beatmaps/123/attributes"))
         self.assertEqual(calls[-1][2], {"mods": ["HD"], "ruleset": "taiko"})
+
+    def test_search_hard_taiko_buckets_band_and_high_by_playcount(self):
+        page = {"beatmapsets": [{"beatmaps": [
+            {"id": 1, "mode_int": 1, "status": "ranked", "difficulty_rating": 7.3, "playcount": 500},
+            {"id": 2, "mode_int": 1, "status": "ranked", "difficulty_rating": 7.9, "playcount": 800},
+            {"id": 3, "mode_int": 1, "status": "ranked", "difficulty_rating": 7.5, "playcount": 100},
+            {"id": 4, "mode_int": 1, "status": "ranked", "difficulty_rating": 7.5, "playcount": 10},
+            {"id": 5, "mode_int": 1, "status": "ranked", "difficulty_rating": 9.5, "playcount": 900},
+            {"id": 6, "mode_int": 1, "status": "ranked", "difficulty_rating": 10.2, "playcount": 600},
+            {"id": 7, "mode_int": 1, "status": "ranked", "difficulty_rating": 8.5, "playcount": 50},
+            {"id": 8, "mode_int": 1, "status": "ranked", "difficulty_rating": 6.0, "playcount": 9000},
+        ]}]}
+        calls = []
+
+        def fake(method, url, token=None, payload=None, form=None, retries=4):
+            calls.append(url)
+            return page
+
+        self._patch(fake)
+        ids = bd.search_hard_taiko("token", limit=4, min_plays=50, max_pages=3)
+        # 60% band quota (2): top band by plays -> 2, 1; high quota (2) -> 5, 6
+        self.assertEqual(ids, [2, 1, 5, 6])
+        self.assertIn("sort=difficulty_desc", calls[0])
+        self.assertEqual(len(calls), 1)  # no cursor -> pagination stops
+
+
+class IncrementalBuildTest(unittest.TestCase):
+    def _patch(self, name, fake):
+        original = getattr(bd, name)
+        setattr(bd, name, fake)
+        self.addCleanup(setattr, bd, name, original)
+
+    def test_build_reuses_existing_items_and_skips_attribute_fetch(self):
+        bm = {
+            "id": 1, "mode_int": 1, "playcount": 200, "passcount": 60,
+            "accuracy": 5.0, "count_circles": 300, "hit_length": 90,
+            "beatmapset": {"artist": "A", "title": "T"}, "version": "v",
+        }
+        attrs = {"star_rating": 5.0, "max_combo": 300, "mono_stamina_factor": 0.1}
+        existing_items = [
+            bd.estimate(bm, label, api, attrs, 0.5, 0.97)
+            for label, api in bd.MOD_VARIANTS
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            out = os.path.join(tmp, "recommend.json")
+            with open(out, "w", encoding="utf-8") as fd:
+                json.dump({"generatedAt": "2026-01-01", "notice": "x", "items": existing_items}, fd)
+
+            self._patch("search_ranked_taiko", lambda access, limit, sort="plays_desc": [1])
+            self._patch("search_hard_taiko", lambda access, limit, min_plays=50, max_pages=12: [])
+            self._patch("fetch_beatmaps", lambda access, ids: {1: bm})
+
+            def fail_attributes(*args, **kwargs):
+                raise AssertionError("existing maps must be reused without /attributes calls")
+
+            self._patch("fetch_attributes", fail_attributes)
+            args = SimpleNamespace(
+                limit=1, hard_limit=0, sort="plays_desc", min_plays=50, prior_plays=50,
+                reference_accuracy=0.97, output=out, reuse_existing=True,
+            )
+            payload = bd.build("token", args)
+            self.assertEqual(len(payload["items"]), 8)
+            expected_pass = bd.smoothed_pass_rate(60, 200, 60 / 200, 50)
+            self.assertTrue(all(item["passRate"] == expected_pass for item in payload["items"]))
+            self.assertEqual(payload["items"][0]["netPP"], existing_items[0]["netPP"])
 
 
 class DatasetTest(unittest.TestCase):

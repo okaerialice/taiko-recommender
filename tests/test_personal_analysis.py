@@ -110,6 +110,109 @@ class ProfileTest(unittest.TestCase):
     def test_mod_acronyms_accepts_dicts_and_strings(self):
         self.assertEqual(pa.mod_acronyms([{"acronym": "HD"}, "DT", ""]), ["HD", "DT"])
 
+    def test_modded_star_estimate(self):
+        self.assertAlmostEqual(pa.estimate_modded_star(7.0, ["DT"]), 7.0 * 1.38)
+        self.assertAlmostEqual(pa.estimate_modded_star(7.0, ["HR", "DT"]), 7.0 * 1.47)
+        self.assertAlmostEqual(pa.estimate_modded_star(7.0, ["HR"]), 7.0 * 1.04)
+        self.assertAlmostEqual(pa.estimate_modded_star(7.0, ["HD"]), 7.0)
+
+
+class RateCurveAndGateTest(unittest.TestCase):
+    USER = ProfileTest.USER
+
+    @staticmethod
+    def score(star, pp, acc, mods):
+        return {
+            "pp": pp, "accuracy": acc,
+            "mods": [{"acronym": m} for m in mods],
+            "beatmap": {"difficulty_rating": star},
+        }
+
+    def rate_heavy_scores(self):
+        # 1 non-rate play + 99 rate plays = full Top100, lowest score 2202 pp
+        scores = [self.score(10.4, 2600.0, 0.982, ["HD"])]
+        for i in range(99):
+            scores.append(self.score(
+                7.0 + (i % 20) * 0.05,
+                2300.0 - i,
+                0.975 + (i % 5) * 0.001,
+                ["DT"],
+            ))
+        return scores
+
+    @staticmethod
+    def item(bid, star, mods, pass_rate):
+        return {
+            "id": bid, "title": f"Map {bid}", "url": f"https://osu.ppy.sh/beatmaps/{bid}",
+            "star": star, "mods": mods, "od": 7.0, "totalHits": 1000,
+            "monoStamina": 0.1, "passRate": pass_rate, "lengthSec": 120,
+        }
+
+    def test_dynamic_min_pass_rate_relaxes_with_skill(self):
+        self.assertEqual(pa.dynamic_min_pass_rate(4.0), 0.25)
+        self.assertEqual(pa.dynamic_min_pass_rate(5.0), 0.25)
+        self.assertEqual(pa.dynamic_min_pass_rate(6.0), 0.21)
+        self.assertEqual(pa.dynamic_min_pass_rate(7.0), 0.17)
+        self.assertEqual(pa.dynamic_min_pass_rate(8.0), 0.13)
+        self.assertEqual(pa.dynamic_min_pass_rate(9.0), 0.09)
+        self.assertEqual(pa.dynamic_min_pass_rate(10.0), 0.05)
+        self.assertEqual(pa.dynamic_min_pass_rate(12.0), 0.05)
+
+    def test_rate_heavy_profile_falls_back_and_skips_dt_penalty(self):
+        scores = self.rate_heavy_scores()
+        profile = pa.build_profile(self.USER, scores)
+        self.assertEqual(profile["plainCount"], 1)
+        self.assertEqual(profile["rateCount"], 99)
+        self.assertEqual(profile["comfortSource"], "top100_fallback")
+        self.assertIsNotNone(profile["rateAcc"])
+        self.assertGreater(profile["comfortStar"], profile["plainStar"])
+        self.assertEqual(profile["minPassRate"], pa.MIN_PASS_RATE_FLOOR)
+
+        expected = pa.predict_accuracy_curve(
+            10.2, ["DT"], profile["rateAcc"], profile["rateStar"], skip_dt_penalty=True,
+        )
+        legacy = pa.predict_accuracy(10.2, ["DT"], profile["plainAcc"], profile["plainStar"])
+        self.assertGreater(expected, legacy)
+        # 10.2★ is below the rate comfort star (7.5 base × 1.38 = 10.35★)
+        self.assertAlmostEqual(expected, profile["rateAcc"], places=4)
+
+        items = [
+            self.item(5, 10.2, ["DT"], 0.10),
+            self.item(6, 10.2, ["DT"], 0.03),
+            self.item(7, 11.9, ["DT"], 0.20),
+        ]
+        result = pa.analyze(self.USER, scores, items)
+        recs = {r["id"]: r for r in result["recommendations"]}
+        self.assertTrue(recs[5]["reachable"])          # 10% >= relaxed 5% floor
+        self.assertFalse(recs[6]["reachable"])         # 3% < floor
+        self.assertFalse(recs[7]["reachable"])         # above comfort star + 1.15
+        self.assertEqual(recs[5]["accPred"], expected)
+        self.assertEqual(result["profile"]["minPassRate"], 0.05)
+        self.assertEqual(
+            result["profile"]["starCap"],
+            round(profile["comfortStar"] + pa.REACH_STAR_BUFFER, 2),
+        )
+
+    def test_suggested_sort_prefers_pp_pred_when_all_gains_zero(self):
+        scores = self.rate_heavy_scores()
+        items = [self.item(5, 10.2, ["DT"], 0.10), self.item(6, 9.8, ["DT"], 0.10)]
+        result = pa.analyze(self.USER, scores, items)
+        self.assertLess(result["profile"]["maxGainExpect"], 1.0)
+        self.assertEqual(result["profile"]["suggestedSort"], "ppPred")
+        self.assertTrue(all(r["gainBreak"] == 0 for r in result["recommendations"]))
+
+    def test_suggested_sort_stays_gain_expect_for_normal_players(self):
+        weak_user = {"id": 7, "username": "weak", "statistics": {"pp": 1.0, "global_rank": 999999}}
+        scores = [{"pp": 1.0, "accuracy": 0.97, "mods": [], "beatmap": {"difficulty_rating": 2.0, "id": 1}}]
+        items = [{
+            "id": 1, "title": "Easy", "url": "https://osu.ppy.sh/beatmaps/1", "star": 2.1,
+            "mods": ["NM"], "od": 5.0, "totalHits": 300, "monoStamina": 0.0,
+            "passRate": 0.8, "lengthSec": 90,
+        }]
+        result = pa.analyze(weak_user, scores, items)
+        self.assertGreater(result["profile"]["maxGainExpect"], 1.0)
+        self.assertEqual(result["profile"]["suggestedSort"], "gainExpect")
+
 
 class AnalyzeTest(unittest.TestCase):
     USER = ProfileTest.USER
@@ -259,6 +362,9 @@ class CredentialsTest(unittest.TestCase):
     def test_default_secret_file_and_external_dataset_priority(self):
         serve = self._serve()
         with tempfile.TemporaryDirectory() as tmp:
+            # Isolate from any real synced dataset cache on this machine.
+            os.environ["TAIKO_DATA_CACHE_DIR"] = os.path.join(tmp, "cache")
+            self.addCleanup(os.environ.pop, "TAIKO_DATA_CACHE_DIR", None)
             app_dir = os.path.join(tmp, "app")
             bundle_dir = os.path.join(tmp, "bundle")
             os.makedirs(os.path.join(app_dir, "data"))
@@ -322,6 +428,17 @@ class PersonalPageAssetTest(unittest.TestCase):
         self.assertEqual(js.count("scopeResultLow:"), 2)
         self.assertIn("scope-banner", js)
         self.assertIsNone(re.search(r'<(?:script|link)[^>]+(?:src|href)="https?://', html, re.I))
+
+    def test_rank_adaptive_defaults_and_gain_note_hooks(self):
+        html = (ROOT / "personal.html").read_text(encoding="utf-8")
+        js = (ROOT / "personal.js").read_text(encoding="utf-8")
+        self.assertIn('id="gain-note"', html)
+        self.assertEqual(js.count("gainZeroNote:"), 2)
+        self.assertEqual(js.count("gainZeroTitle:"), 2)
+        self.assertEqual(js.count("unreachableTag:"), 2)
+        self.assertIn("suggestedSort", js)
+        self.assertIn("FILTER_VERSION", js)
+        self.assertIn("comfortSource", js)
 
     def test_index_links_personal_page(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")

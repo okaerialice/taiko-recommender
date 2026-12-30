@@ -1473,6 +1473,24 @@ body.lite .panel { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); }
   border-left-color: var(--accent);
   background: var(--accent-soft);
 }
+.gain-note {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border: 1px solid rgba(255, 160, 60, 0.28);
+  border-left: 3px solid #ff9f43;
+  border-radius: 8px;
+  background: rgba(255, 159, 67, 0.08);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.gain-zero-note {
+  display: block;
+  margin-top: 2px;
+  font-size: 10.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
 
 .personal-result { padding-top: clamp(18px, 3vw, 30px); }
 

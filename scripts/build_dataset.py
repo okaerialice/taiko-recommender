@@ -4,12 +4,17 @@
 Usage:
     export OSU_CLIENT_ID=...
     export OSU_CLIENT_SECRET=...
-    python scripts/build_dataset.py --limit 200
+    python scripts/build_dataset.py --limit 200 --hard-limit 120
 
 Methodology (public, non-personalized, stdlib only):
 
-* Beatmap pool: ranked osu!taiko beatmaps listed by /beatmapsets/search
-  (default sort: plays_desc, so community statistics have enough samples).
+* Beatmap pool: ranked osu!taiko beatmaps listed by /beatmapsets/search:
+  the --limit most-played maps (default sort: plays_desc, so community
+  statistics have enough samples) plus a deterministic high-star stratified
+  supplement (--hard-limit, default 120): 60% from the 7.2-8.2★ base-star
+  crossover band and the rest above 8.2★, picked by play count from a
+  difficulty_desc scan. The supplement lets top players see candidates whose
+  modded star rating (9.5-11.5★) and predicted PP are near their Top100.
 * Per-mod difficulty: POST /beatmaps/{id}/attributes with real modded
   attributes (star_rating, max_combo, mono_stamina_factor) for all 8
   HD/HR/DT mod combinations.
@@ -61,6 +66,15 @@ MOD_VARIANTS = [
     (["HR", "DT"], ["HR", "DT"]),
     (["HD", "HR", "DT"], ["HD", "HR", "DT"]),
 ]
+
+# High-star stratified supplement: ranked taiko maps whose base (NM) star is
+# above the popular pool's ceiling. 7.2-8.2 covers the 9.5-11.5 modded range
+# where top players actually gain PP; >8.2 adds NM/HR challenges for the very
+# top of the leaderboard. Selection is deterministic: top playcount within
+# each band from the difficulty_desc search.
+HARD_BAND_MIN = 7.2
+HARD_BAND_MAX = 8.2
+HARD_BAND_SHARE = 0.6
 
 _PACE = {"seconds": 1.05, "last": 0.0}
 
@@ -121,6 +135,12 @@ def _request_json(method: str, url: str, access_token: str = None, payload=None,
                 time.sleep(2 ** attempt)
                 continue
             raise RuntimeError(f"osu! API {method} {url} 失败：{err.reason}") from None
+        except OSError as err:
+            # Read timeouts / connection resets raise raw OSError (not URLError).
+            if attempt < retries:
+                time.sleep(2 ** attempt)
+                continue
+            raise RuntimeError(f"osu! API {method} {url} 失败：{err}") from None
 
 
 def token(client_id: str, client_secret: str) -> str:
@@ -164,6 +184,85 @@ def search_ranked_taiko(access: str, limit: int, sort: str = "plays_desc") -> li
         seen_cursors.add(next_cursor)
         cursor = next_cursor
     return ids
+
+
+def search_hard_taiko(access: str, limit: int, min_plays: int = 50, max_pages: int = 12) -> list:
+    """Deterministically pick high-star ranked taiko maps for the supplement.
+
+    Scans beatmapsets/search sorted by difficulty_desc and keeps ranked taiko
+    beatmaps with enough public plays, bucketed into the modded-crossover band
+    [7.2, 8.2] and the harder >8.2 band. Within each band the maps with the
+    most plays win (more reliable pass statistics). Returns up to `limit` IDs.
+    """
+    if limit <= 0:
+        return []
+    band = {}
+    high = {}
+    cursor = None
+    seen_cursors = set()
+    for _ in range(max_pages):
+        params = {"m": 1, "s": "ranked", "sort": "difficulty_desc"}
+        if cursor:
+            params["cursor_string"] = cursor
+        url = API + "/beatmapsets/search?" + urllib.parse.urlencode(params)
+        data = _request_json("GET", url, access)
+        for beatmapset in data.get("beatmapsets") or []:
+            for bm in beatmapset.get("beatmaps") or []:
+                mode_ok = bm.get("mode_int") == 1 or bm.get("mode") == "taiko"
+                status_ok = bm.get("status", "ranked") == "ranked"
+                if not (mode_ok and status_ok):
+                    continue
+                plays = int(bm.get("playcount") or 0)
+                star = float(bm.get("difficulty_rating") or 0.0)
+                if plays < min_plays or star <= 0:
+                    continue
+                entry = {"id": bm["id"], "star": star, "plays": plays}
+                if HARD_BAND_MIN <= star <= HARD_BAND_MAX:
+                    band[bm["id"]] = entry
+                elif star > HARD_BAND_MAX:
+                    high[bm["id"]] = entry
+        next_cursor = data.get("cursor_string")
+        if not next_cursor or next_cursor in seen_cursors:
+            break
+        seen_cursors.add(next_cursor)
+        cursor = next_cursor
+
+    def ranked(entries):
+        return sorted(entries.values(), key=lambda e: (-e["plays"], -e["star"], e["id"]))
+
+    band_ranked = ranked(band)
+    high_ranked = ranked(high)
+    band_quota = min(len(band_ranked), max(1, int(round(limit * HARD_BAND_SHARE))))
+    high_quota = min(len(high_ranked), limit - band_quota)
+    chosen = [e["id"] for e in band_ranked[:band_quota]]
+    chosen += [e["id"] for e in high_ranked[:high_quota]]
+    # Top up from whichever band still has candidates (e.g. small --limit).
+    if len(chosen) < limit:
+        picked = set(chosen)
+        for entries in (band_ranked, high_ranked):
+            for e in entries:
+                if len(chosen) >= limit:
+                    break
+                if e["id"] not in picked:
+                    picked.add(e["id"])
+                    chosen.append(e["id"])
+    return chosen[:limit]
+
+
+def _load_existing_items(path: str) -> dict:
+    """Load items from an existing dataset for --reuse-existing (best effort)."""
+    if not path or not os.path.isfile(path):
+        return {}
+    try:
+        with open(path, encoding="utf-8") as fd:
+            payload = json.load(fd)
+    except (OSError, ValueError):
+        return {}
+    out = {}
+    for item in payload.get("items") or []:
+        if isinstance(item, dict) and item.get("id") is not None:
+            out[(item["id"], tuple(item.get("mods") or []))] = item
+    return out
 
 
 def fetch_beatmaps(access: str, ids: list) -> dict:
@@ -348,6 +447,16 @@ def estimate(beatmap: dict, mods_label: list, mods_api: list, attributes: dict,
 
 def build(access: str, args) -> dict:
     ids = search_ranked_taiko(access, args.limit, args.sort)
+    known = set(ids)
+    hard_limit = int(getattr(args, "hard_limit", 0) or 0)
+    if hard_limit > 0:
+        hard_ids = search_hard_taiko(access, hard_limit, args.min_plays)
+        added = [bid for bid in hard_ids if bid not in known]
+        ids.extend(added)
+        print(
+            f"高星分层补充：候选 {len(hard_ids)} 张，新增 {len(added)} 张（池子共 {len(ids)} 张）",
+            file=sys.stderr,
+        )
     print(f"找到 {len(ids)} 张 ranked taiko 谱面，开始获取详情…", file=sys.stderr)
     if not ids:
         raise RuntimeError("未找到 ranked taiko 谱面，请检查 osu! API 返回或 --sort 参数")
@@ -377,23 +486,46 @@ def build(access: str, args) -> dict:
         file=sys.stderr,
     )
 
+    existing = {}
+    partial_path = args.output + ".partial"
+    if getattr(args, "reuse_existing", False):
+        existing.update(_load_existing_items(args.output))
+        existing.update(_load_existing_items(partial_path))
     items = []
-    total_work = len(beatmaps) * len(MOD_VARIANTS)
+    reused = 0
+    fetched = 0
     for index, bm in enumerate(beatmaps):
         passes = int(bm.get("passcount") or 0)
         plays = int(bm.get("playcount") or 0)
         pass_rate = smoothed_pass_rate(passes, plays, prior_rate, args.prior_plays)
         for mods_label, mods_api in MOD_VARIANTS:
+            cached = existing.get((bm["id"], tuple(mods_label)))
+            if cached is not None:
+                item = dict(cached)
+                item["passRate"] = pass_rate
+                items.append(item)
+                reused += 1
+                continue
             try:
                 attrs = fetch_attributes(access, bm["id"], mods_api)
             except RuntimeError as exc:
                 print(f"跳过 beatmap {bm['id']} {mods_label}: {exc}", file=sys.stderr)
                 continue
+            fetched += 1
             if not attrs or not attrs.get("star_rating"):
                 continue
             items.append(estimate(bm, mods_label, mods_api, attrs, pass_rate, args.reference_accuracy))
-        if (index + 1) % 10 == 0:
-            print(f"进度 {min((index + 1) * len(MOD_VARIANTS), total_work)}/{total_work}，已生成 {len(items)} 条", file=sys.stderr)
+        if (index + 1) % 10 == 0 or index == len(beatmaps) - 1:
+            print(
+                f"进度 {index + 1}/{len(beatmaps)} 张谱面，已生成 {len(items)} 条"
+                f"（复用 {reused}，新请求 {fetched}）",
+                file=sys.stderr,
+            )
+            if getattr(args, "reuse_existing", False):
+                # Crash-safe checkpoint: an interrupted incremental run resumes
+                # from this file instead of re-fetching every new map's mods.
+                with open(partial_path, "w", encoding="utf-8") as fd:
+                    json.dump({"generatedAt": datetime.date.today().isoformat(), "notice": "", "items": items}, fd, ensure_ascii=False)
 
     if not items:
         raise RuntimeError("没有任何条目生成成功")
@@ -414,6 +546,14 @@ def main():
     parser.add_argument("--client-id", default=os.environ.get("OSU_CLIENT_ID"))
     parser.add_argument("--client-secret", default=os.environ.get("OSU_CLIENT_SECRET"))
     parser.add_argument("--limit", type=int, default=200, help="最多拉取多少张 ranked taiko 谱面")
+    parser.add_argument(
+        "--hard-limit", type=int, default=120,
+        help="按难度分层补充的高星谱面数量（7.2-8.2★ 与 >8.2★ 两个区间，0 关闭）",
+    )
+    parser.add_argument(
+        "--reuse-existing", action="store_true",
+        help="复用 --output 文件中已有的谱面 × Mod 条目（仅补新谱面，本地增量重建用）",
+    )
     parser.add_argument("--sort", default="plays_desc", help="beatmapsets/search 排序，如 plays_desc / ranked_desc")
     parser.add_argument("--min-plays", type=int, default=50, help="低于该游玩次数的谱面不纳入")
     parser.add_argument("--prior-plays", type=int, default=50, help="存活率平滑的先验游玩次数")
@@ -434,6 +574,12 @@ def main():
     with open(args.output, "w", encoding="utf-8") as fd:
         json.dump(payload, fd, ensure_ascii=False, indent=2)
         fd.write("\n")
+    partial_path = args.output + ".partial"
+    if os.path.isfile(partial_path):
+        try:
+            os.remove(partial_path)
+        except OSError:
+            pass
     print(f"Wrote {len(payload['items'])} items to {args.output}", file=sys.stderr)
 
 

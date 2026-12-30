@@ -15,9 +15,13 @@ on:
   workflow_dispatch:
     inputs:
       limit:
-        description: "Number of ranked taiko beatmaps to fetch (each yields 8 mod combos)"
+        description: "Number of most-played ranked taiko beatmaps to fetch (each yields 8 mod combos)"
         required: false
         default: "200"
+      hard_limit:
+        description: "High-star stratified supplement (7.2-8.2★ and >8.2★ bands; 0 disables)"
+        required: false
+        default: "120"
 
 permissions:
   contents: write
@@ -54,7 +58,8 @@ jobs:
           OSU_CLIENT_ID: ${{ secrets.OSU_CLIENT_ID }}
           OSU_CLIENT_SECRET: ${{ secrets.OSU_CLIENT_SECRET }}
           LIMIT: ${{ github.event.inputs.limit || '200' }}
-        run: python scripts/build_dataset.py --limit "$LIMIT" --output data/recommend.json
+          HARD_LIMIT: ${{ github.event.inputs.hard_limit || '120' }}
+        run: python scripts/build_dataset.py --limit "$LIMIT" --hard-limit "$HARD_LIMIT" --output data/recommend.json
 
       - name: Validate dataset
         run: python scripts/validate_dataset.py
